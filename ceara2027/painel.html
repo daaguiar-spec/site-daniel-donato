@@ -47,7 +47,10 @@ td.d{white-space:nowrap;color:var(--soft)}
   <div class="row">
    <div><div class="big" id="tot">0</div><div class="sub" style="margin:0">cadastros</div></div>
    <span style="flex:1"></span>
-   <button class="btn" id="cp" type="button">Copiar lista</button>
+   <button class="btn" id="xl" type="button">Baixar Excel</button>
+   <button class="btn" id="pdf" type="button">Baixar PDF</button>
+   <button class="btn" id="doc" type="button">Baixar Word</button>
+   <button class="btn ghost" id="cp" type="button">Copiar lista</button>
    <button class="btn ghost" id="rf" type="button">Atualizar</button>
    <button class="btn ghost" id="out" type="button">Sair</button>
   </div>
@@ -56,6 +59,9 @@ td.d{white-space:nowrap;color:var(--soft)}
  </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" defer></script>
 <script>
 {
 const SB="https://ouxzzduwjxmtixfftpsy.supabase.co",KEY="sb_publishable_oWqksOTQBirkVbz2GQ7mKA_UUhttXlt";
@@ -81,6 +87,25 @@ $('cp').addEventListener('click',async()=>{const t='Data\tNome\tWhatsApp\n'+rows
 $('tb').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar?';return}
  const {error}=await sb.from('jornada_cadastros').delete().eq('id',b.dataset.id);if(error)$('am').textContent=error.message;else load()});
+const dt=r=>new Date(r.criado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const linhas=()=>rows.map((r,i)=>[i+1,dt(r),r.nome,fone(r.whatsapp),r.dispositivo||'']);
+const CAB=['#','Data','Nome','WhatsApp','Aparelho'];
+const nomeArq=ext=>'cadastros-jornada-ceara-2027-'+new Date().toISOString().slice(0,10)+'.'+ext;
+function baixa(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const vazio=()=>{if(!rows.length){$('am').textContent='Ainda não há cadastros para baixar.';return true}return false};
+$('xl').addEventListener('click',()=>{if(vazio())return;
+ const ws=XLSX.utils.aoa_to_sheet([CAB,...linhas()]);ws['!cols']=[{wch:5},{wch:18},{wch:36},{wch:18},{wch:12}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Cadastros');XLSX.writeFile(wb,nomeArq('xlsx'))});
+$('pdf').addEventListener('click',()=>{if(vazio())return;
+ const d=new jspdf.jsPDF({unit:'pt',format:'a4'});
+ d.setFontSize(16);d.text('Cadastros · Jornada Atender Bem 2027',40,50);
+ d.setFontSize(10);d.setTextColor(100);d.text('Visite Ceará · em parceria com Daniel Donato · '+rows.length+' cadastros · gerado em '+new Date().toLocaleString('pt-BR'),40,68);
+ d.autoTable({head:[CAB],body:linhas(),startY:84,styles:{fontSize:10,cellPadding:6},headStyles:{fillColor:[10,18,56],textColor:[255,194,26]},alternateRowStyles:{fillColor:[245,246,252]},margin:{left:40,right:40}});
+ d.save(nomeArq('pdf'))});
+$('doc').addEventListener('click',()=>{if(vazio())return;
+ const tr=linhas().map(l=>'<tr>'+l.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
+ const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Cadastros</title><style>body{font-family:Calibri,Arial;font-size:11pt}h1{font-size:16pt;color:#0a1238}table{border-collapse:collapse;width:100%}th{background:#0a1238;color:#ffc21a;text-align:left}th,td{border:1px solid #c8cdea;padding:5pt}</style></head><body><h1>Cadastros · Jornada Atender Bem 2027</h1><p>Visite Ceará · em parceria com Daniel Donato · '+rows.length+' cadastros · gerado em '+esc(new Date().toLocaleString('pt-BR'))+'</p><table><tr>'+CAB.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+tr+'</table></body></html>';
+ baixa(new Blob(['\ufeff',html],{type:'application/msword'}),nomeArq('doc'))});
 show();
 }
 </script>
