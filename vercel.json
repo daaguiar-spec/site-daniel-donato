@@ -1,6 +1,16 @@
 {
   "redirects": [
     {
+      "source": "/ceara2027",
+      "destination": "/ceara2027/",
+      "permanent": false
+    },
+    {
+      "source": "/ceara",
+      "destination": "/ceara2027/",
+      "permanent": false
+    },
+    {
       "source": "/raiox/index.html",
       "destination": "/raiox/",
       "permanent": false
