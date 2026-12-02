@@ -126,7 +126,8 @@ label.f{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-t
 
 /* Rodapé */
 footer{border-top:1px solid var(--line);padding:34px max(5vw,18px) calc(34px + env(safe-area-inset-bottom));text-align:center;color:#9aa3d6;font-size:13px}
-footer .lg{display:inline-flex;background:#fff;border-radius:12px;padding:8px 12px;margin-bottom:14px}
+footer .lgs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:14px}
+footer .lg{display:inline-flex;align-items:center;background:#fff;border-radius:12px;padding:8px 12px}
 footer .lg img{height:34px}
 footer p{margin:6px 0}
 footer a{color:#c8cdea}
@@ -235,7 +236,7 @@ footer a{color:#c8cdea}
 </section>
 
 <footer>
- <span class="lg"><img src="visite-ceara.png" alt="Visite Ceará"></span>
+ <div class="lgs"><span class="lg"><img src="visite-ceara.png" alt="Visite Ceará"></span><span class="lg"><img src="abeoc-ce.png" alt="ABEOC Brasil Ceará"></span></div>
  <p>Jornada Atender Bem 2027 · em parceria com Daniel Donato</p>
  <p>Conteúdo independente, sem vínculo oficial com The Walt Disney Company.</p>
  <p>Foto da orla: <a href="https://unsplash.com/photos/OF3Kmr0hO_A">Guilherme Hilton / Unsplash</a></p>
