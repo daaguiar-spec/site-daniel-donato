@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cadastros · Jornada Ceará 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0a1238;--gold:#ffc21a;--soft:#c8cdea;--line:#ffffff22}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:#fff;font:15px/1.5 Manrope,system-ui,sans-serif}
+.w{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+h1{font-family:"Playfair Display",serif;font-weight:500;font-size:clamp(26px,5vw,36px);margin:0}
+.sub{color:var(--soft);margin:4px 0 22px}
+.box{background:#0f1a4f;border:1px solid var(--line);border-radius:18px;padding:20px}
+input{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid #ffffff33;background:#ffffff10;color:#fff;font:16px Manrope,sans-serif;margin-top:8px}
+input:focus{outline:2px solid var(--gold)}
+.btn{min-height:46px;padding:0 20px;border-radius:99px;border:0;cursor:pointer;font:800 13px Manrope,sans-serif;letter-spacing:.06em;color:#0a1238;background:linear-gradient(180deg,#ffd84a,#ff9a1f)}
+.ghost{background:transparent;color:#fff;border:1.5px solid #ffffff44}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.big{font-family:"Playfair Display",serif;font-size:40px;color:var(--gold);line-height:1}
+.msg{color:#ff9f96;min-height:20px;margin-top:8px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--soft);font-weight:700}
+td a{color:var(--gold)}
+td.d{white-space:nowrap;color:var(--soft)}
+.x{background:none;border:0;color:#ff9f96;cursor:pointer;font:700 13px Manrope,sans-serif;min-height:36px}
+@media(max-width:600px){thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="w">
+ <h1>Cadastros · Jornada Ceará 2027</h1>
+ <p class="sub">Quem se cadastrou em danieldonato.com.br/ceara2027</p>
+
+ <form class="box" id="login">
+  <label>E-mail<input id="em" type="email" autocomplete="username"></label>
+  <label>Senha<input id="pw" type="password" autocomplete="current-password"></label>
+  <div class="row" style="margin:14px 0 0"><button class="btn">Entrar</button></div>
+  <div class="msg" id="lm"></div>
+ </form>
+
+ <section id="app" hidden>
+  <div class="row">
+   <div><div class="big" id="tot">0</div><div class="sub" style="margin:0">cadastros</div></div>
+   <span style="flex:1"></span>
+   <button class="btn" id="cp" type="button">Copiar lista</button>
+   <button class="btn ghost" id="rf" type="button">Atualizar</button>
+   <button class="btn ghost" id="out" type="button">Sair</button>
+  </div>
+  <div class="msg" id="am"></div>
+  <div class="box"><table><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>Aparelho</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+ </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB="https://ouxzzduwjxmtixfftpsy.supabase.co",KEY="sb_publishable_oWqksOTQBirkVbz2GQ7mKA_UUhttXlt";
+const sb=supabase.createClient(SB,KEY),$=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fone=d=>d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+let rows=[];
+async function load(){
+ $('am').textContent='';
+ const {data,error}=await sb.from('jornada_cadastros').select('*').order('criado_em',{ascending:false});
+ if(error){$('am').textContent='Não foi possível carregar: '+error.message;return}
+ rows=data||[];$('tot').textContent=rows.length;
+ $('tb').innerHTML=rows.length?rows.map(r=>`<tr><td class="d">${esc(new Date(r.criado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(r.nome)}</td><td><a href="https://wa.me/55${esc(r.whatsapp)}" target="_blank" rel="noopener">${esc(fone(r.whatsapp))}</a></td><td class="d">${esc(r.dispositivo||'')}</td><td><button class="x" data-id="${esc(r.id)}" type="button">Apagar</button></td></tr>`).join(''):'<tr><td colspan="5" class="d">Nenhum cadastro ainda.</td></tr>';
+}
+async function show(){const {data}=await sb.auth.getSession();const on=!!data.session;$('login').hidden=on;$('app').hidden=!on;if(on)load()}
+$('login').addEventListener('submit',async e=>{e.preventDefault();$('lm').textContent='Entrando…';
+ const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+ $('lm').textContent=error?'E-mail ou senha incorretos.':'';if(!error)show()});
+$('out').addEventListener('click',async()=>{await sb.auth.signOut();show()});
+$('rf').addEventListener('click',load);
+$('cp').addEventListener('click',async()=>{const t='Data\tNome\tWhatsApp\n'+rows.map(r=>[new Date(r.criado_em).toLocaleString('pt-BR'),r.nome,fone(r.whatsapp)].join('\t')).join('\n');
+ try{await navigator.clipboard.writeText(t);$('am').style.color='#9be3b0';$('am').textContent='Lista copiada. Cole numa planilha.'}catch(_){$('am').textContent='Não foi possível copiar.'}});
+$('tb').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)return;
+ if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar?';return}
+ const {error}=await sb.from('jornada_cadastros').delete().eq('id',b.dataset.id);if(error)$('am').textContent=error.message;else load()});
+show();
+}
+</script>
+</body>
+</html>

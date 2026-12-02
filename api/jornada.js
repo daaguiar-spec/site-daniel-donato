@@ -1,6 +1,6 @@
 // Cadastro de interesse da Jornada Atender Bem 2027 (Visite Ceará) — página /ceara2027/.
-// Grava na tabela site_eventos do Supabase com tipo "jornada2027" e avisa no canal NTFY_GERAL, se houver.
-const U = "https://ouxzzduwjxmtixfftpsy.supabase.co/rest/v1/site_eventos";
+// Grava na tabela jornada_cadastros do Supabase (criada por _fonte/supabase-jornada-ceara.sql) e avisa no canal NTFY_GERAL, se houver.
+const U = "https://ouxzzduwjxmtixfftpsy.supabase.co/rest/v1/jornada_cadastros";
 const K = "sb_publishable_oWqksOTQBirkVbz2GQ7mKA_UUhttXlt";
 const limpa = (v, n) => String(v || "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n);
 module.exports = async (req, res) => {
@@ -12,8 +12,7 @@ module.exports = async (req, res) => {
   if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   const nome = limpa(b.nome, 80), tel = limpa(b.telefone, 20), dig = tel.replace(/\D/g, "");
   if (nome.length < 2 || dig.length < 10 || dig.length > 11) { res.status(400).json({ erro: "dados" }); return; }
-  const d = { tipo: "jornada2027", pagina: "/ceara2027/", cliente: nome, dispositivo: limpa(b.dispositivo, 20),
-    detalhe: { telefone: tel, whatsapp: "55" + dig, consentimento: true } };
+  const d = { nome, whatsapp: dig, consentimento: true, dispositivo: limpa(b.dispositivo, 20) || null };
   try {
     const r = await fetch(U, { method: "POST", headers: { apikey: K, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(d) });
     if (!r.ok) { console.error("jornada", r.status, (await r.text()).slice(0, 300)); res.status(502).end(); return; }
