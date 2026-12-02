@@ -38,7 +38,7 @@ em{font-style:italic;color:var(--gold)}
 .ghost{background:transparent;color:#fff;border:1.5px solid #ffffff55;box-shadow:none}
 
 /* Barra */
-.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(5vw,16px) 10px;transition:background .3s,backdrop-filter .3s}
+.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:calc(10px + env(safe-area-inset-top)) max(5vw,16px) 10px;transition:background .3s,backdrop-filter .3s}
 .nav.solid{background:#0a1238e6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav .lg{background:#fff;border-radius:12px;padding:6px 10px;display:flex}
 .nav .lg img{height:30px;width:auto;display:block}
@@ -146,13 +146,12 @@ footer a{color:#c8cdea}
  .stats .in{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}
  .stats .in>div:nth-child(3){border-left:0}
 }
-@media(max-width:520px){.nav .btn{display:none}.cta .btn{flex:1 1 100%}}
+@media(max-width:520px){.nav{display:none}.cta .btn{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.hero .bg,.dust i{animation:none}.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <header class="nav" id="nav">
- <a class="lg" href="#topo" aria-label="Visite Ceará"><img src="visite-ceara.png" alt="Visite Ceará"></a>
  <a class="btn" href="#cadastro">Quero participar</a>
 </header>
 
