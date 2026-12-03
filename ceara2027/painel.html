@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Cadastros · Jornada Ceará 2027</title>
+<title>Cadastros · Jornada Terra que Encanta 2027</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--night:#0a1238;--gold:#ffc21a;--soft:#c8cdea;--line:#ffffff22}
@@ -33,7 +33,7 @@ td.d{white-space:nowrap;color:var(--soft)}
 </head>
 <body>
 <div class="w">
- <h1>Cadastros · Jornada Ceará 2027</h1>
+ <h1>Cadastros · Jornada Terra que Encanta 2027</h1>
  <p class="sub">Quem se cadastrou em danieldonato.com.br/ceara2027</p>
 
  <form class="box" id="login">
@@ -90,7 +90,7 @@ $('tb').addEventListener('click',async e=>{const b=e.target.closest('.x');if(!b)
 const dt=r=>new Date(r.criado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
 const linhas=()=>rows.map((r,i)=>[i+1,dt(r),r.nome,fone(r.whatsapp),r.dispositivo||'']);
 const CAB=['#','Data','Nome','WhatsApp','Aparelho'];
-const nomeArq=ext=>'cadastros-jornada-ceara-2027-'+new Date().toISOString().slice(0,10)+'.'+ext;
+const nomeArq=ext=>'cadastros-terra-que-encanta-2027-'+new Date().toISOString().slice(0,10)+'.'+ext;
 function baixa(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 const vazio=()=>{if(!rows.length){$('am').textContent='Ainda não há cadastros para baixar.';return true}return false};
 $('xl').addEventListener('click',()=>{if(vazio())return;
@@ -98,13 +98,13 @@ $('xl').addEventListener('click',()=>{if(vazio())return;
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Cadastros');XLSX.writeFile(wb,nomeArq('xlsx'))});
 $('pdf').addEventListener('click',()=>{if(vazio())return;
  const d=new jspdf.jsPDF({unit:'pt',format:'a4'});
- d.setFontSize(16);d.text('Cadastros · Jornada Atender Bem 2027',40,50);
+ d.setFontSize(16);d.text('Cadastros · Jornada Terra que Encanta 2027',40,50);
  d.setFontSize(10);d.setTextColor(100);d.text('Visite Ceará · em parceria com Daniel Donato · '+rows.length+' cadastros · gerado em '+new Date().toLocaleString('pt-BR'),40,68);
  d.autoTable({head:[CAB],body:linhas(),startY:84,styles:{fontSize:10,cellPadding:6},headStyles:{fillColor:[10,18,56],textColor:[255,194,26]},alternateRowStyles:{fillColor:[245,246,252]},margin:{left:40,right:40}});
  d.save(nomeArq('pdf'))});
 $('doc').addEventListener('click',()=>{if(vazio())return;
  const tr=linhas().map(l=>'<tr>'+l.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
- const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Cadastros</title><style>body{font-family:Calibri,Arial;font-size:11pt}h1{font-size:16pt;color:#0a1238}table{border-collapse:collapse;width:100%}th{background:#0a1238;color:#ffc21a;text-align:left}th,td{border:1px solid #c8cdea;padding:5pt}</style></head><body><h1>Cadastros · Jornada Atender Bem 2027</h1><p>Visite Ceará · em parceria com Daniel Donato · '+rows.length+' cadastros · gerado em '+esc(new Date().toLocaleString('pt-BR'))+'</p><table><tr>'+CAB.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+tr+'</table></body></html>';
+ const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Cadastros</title><style>body{font-family:Calibri,Arial;font-size:11pt}h1{font-size:16pt;color:#0a1238}table{border-collapse:collapse;width:100%}th{background:#0a1238;color:#ffc21a;text-align:left}th,td{border:1px solid #c8cdea;padding:5pt}</style></head><body><h1>Cadastros · Jornada Terra que Encanta 2027</h1><p>Visite Ceará · em parceria com Daniel Donato · '+rows.length+' cadastros · gerado em '+esc(new Date().toLocaleString('pt-BR'))+'</p><table><tr>'+CAB.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+tr+'</table></body></html>';
  baixa(new Blob(['\ufeff',html],{type:'application/msword'}),nomeArq('doc'))});
 show();
 }

@@ -1,4 +1,4 @@
-// Cadastro de interesse da Jornada Atender Bem 2027 (Visite Ceará) — página /ceara2027/.
+// Cadastro de interesse da Jornada Terra que Encanta 2027 (Visite Ceará) — página /ceara2027/.
 // Grava na tabela jornada_cadastros do Supabase (criada por _fonte/supabase-jornada-ceara.sql) e avisa no canal NTFY_GERAL, se houver.
 const U = "https://ouxzzduwjxmtixfftpsy.supabase.co/rest/v1/jornada_cadastros";
 const K = "sb_publishable_oWqksOTQBirkVbz2GQ7mKA_UUhttXlt";
@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
     const topic = String(process.env.NTFY_GERAL || "").trim();
     if (/^[A-Za-z0-9_-]{6,64}$/.test(topic)) {
       try { await fetch("https://ntfy.sh/", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, title: "Jornada Ceará 2027 · novo cadastro", message: nome + " · " + tel, tags: ["sparkles"] }) }); } catch (e) {}
+        body: JSON.stringify({ topic, title: "Jornada Terra que Encanta 2027 · novo cadastro", message: nome + " · " + tel, tags: ["sparkles"] }) }); } catch (e) {}
     }
     res.status(200).json({ ok: true });
   } catch (e) { console.error(e); res.status(502).end(); }

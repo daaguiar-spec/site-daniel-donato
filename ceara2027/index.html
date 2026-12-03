@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1238">
-<title>Jornada Atender Bem 2027</title>
-<meta name="description" content="2027 pode ser o ano em que atender bem ganha um novo significado. Cadastre seu interesse na jornada Visite Ceará com Daniel Donato.">
-<meta property="og:title" content="Jornada Atender Bem 2027 · Visite Ceará">
+<title>Jornada Terra que Encanta 2027</title>
+<meta name="description" content="Todo turista volta para casa com uma história do Ceará. Vamos fazer dela a melhor que ele já contou. Cadastre seu interesse.">
+<meta property="og:title" content="Jornada Terra que Encanta 2027 · Visite Ceará">
 <meta property="og:description" content="Cadastre seu interesse e acompanhe as novidades.">
-<meta property="og:image" content="https://www.danieldonato.com.br/ceara2027/capa.jpg?v=2">
+<meta property="og:image" content="https://www.danieldonato.com.br/ceara2027/capa.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://www.danieldonato.com.br/ceara2027/">
@@ -155,6 +155,15 @@ footer a{color:#c8cdea}
 .hero .htext{align-self:start;padding-top:clamp(0px,3vh,40px)}
 .hero .hwrap{padding-top:84px}
 @media(max-width:860px){.hero h1.h5{font-size:clamp(30px,9.3vw,56px)}.hero .hwrap{padding-top:28px}.hero .htext{padding-top:0}}
+.tagx{display:inline-block;padding:7px 14px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;border:1.5px solid var(--gold);border-radius:6px;font-weight:800;color:var(--gold)}
+.lockup{display:block}
+.lkj{font-size:13px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:#fff;margin:0 0 8px 2px}
+.lk1{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.lk2{font-size:12px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:#fff;opacity:.85}
+.lk3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lk3 span{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:clamp(22px,2.4vw,28px);line-height:1.1;color:var(--gold)}
+.lk3 b{font-size:11px;font-weight:800;letter-spacing:.18em;color:#0a1238;background:linear-gradient(180deg,#ffd84a,var(--gold2));padding:4px 9px;border-radius:99px}
+.lockup+h1{margin-top:22px}
 </style>
 </head>
 <body>
@@ -167,7 +176,7 @@ footer a{color:#c8cdea}
  <div class="dust" id="dust"></div>
  <div class="hwrap">
   <div class="htext rv">
-   <div class="eyebrow ey2"><span>Visite o Ceará<br>Jornada Atender<br>Bem 2027</span></div>
+   <div class="lockup"><div class="lkj">Jornada</div><b class="tagx">Terra que Encanta 2027</b></div>
    <h1 class="h5">Todo turista volta<br>para casa com uma<br>história do Ceará.<br><em>Vamos fazer dela<br>a melhor que ele<br>já contou.</em></h1>
    <p><b>Hospitalidade, atendimento e encantamento</b> em cada ponto da viagem.</p>
    <div class="cta">
@@ -243,7 +252,7 @@ footer a{color:#c8cdea}
 
 <footer>
  <div class="lgs"><span class="lg"><img src="visite-ceara.png" alt="Visite Ceará"></span><span class="lg"><img src="abeoc-ce.png" alt="ABEOC Brasil Ceará"></span></div>
- <p>Jornada Atender Bem 2027<br>Em parceria com Daniel Donato</p>
+ <p>Jornada Terra que Encanta 2027<br>Em parceria com Daniel Donato</p>
  <p>Conteúdo independente, sem vínculo oficial com The Walt Disney Company.</p>
  <p>Foto da orla: <a href="https://unsplash.com/photos/OF3Kmr0hO_A">Guilherme Hilton / Unsplash</a></p>
 </footer>
@@ -292,7 +301,7 @@ $('f').addEventListener('submit',async e=>{
 });
 
 $('share').addEventListener('click',async()=>{const u=location.href.split('#')[0];
- try{if(navigator.share){await navigator.share({title:'Jornada Atender Bem 2027',text:'Cadastre seu interesse na jornada:',url:u});return}
+ try{if(navigator.share){await navigator.share({title:'Jornada Terra que Encanta 2027',text:'Cadastre seu interesse na jornada:',url:u});return}
   await navigator.clipboard.writeText(u);$('sn').textContent='Link copiado! É só colar no WhatsApp.'}
  catch(_){$('sn').textContent='Compartilhe: '+u}});
 
