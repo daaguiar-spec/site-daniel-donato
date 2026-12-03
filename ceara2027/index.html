@@ -164,6 +164,14 @@ footer a{color:#c8cdea}
 .lk3 span{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:clamp(22px,2.4vw,28px);line-height:1.1;color:var(--gold)}
 .lk3 b{font-size:11px;font-weight:800;letter-spacing:.18em;color:#0a1238;background:linear-gradient(180deg,#ffd84a,var(--gold2));padding:4px 9px;border-radius:99px}
 .lockup+h1{margin-top:22px}
+.knw{display:block;margin-top:4px;color:var(--gold);font-weight:700;font-size:13px;text-decoration:none}
+.about{padding-top:0}
+.ab{display:flex;gap:clamp(20px,4vw,44px);align-items:center;max-width:900px;margin:0 auto;padding:clamp(24px,4vw,40px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,#121d58,#0c1544)}
+.ab img{width:clamp(120px,18vw,180px);aspect-ratio:1;object-fit:cover;object-position:50% 8%;border-radius:50%;border:3px solid var(--gold);background:radial-gradient(circle,#ffb13b,#c2410c);flex:none}
+.ab h2{font-family:"Playfair Display",serif;font-weight:500;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:10px 0 0}
+.ab p{color:var(--soft);margin:12px 0 0}
+.ab .cta{margin-top:20px}
+@media(max-width:600px){.ab{flex-direction:column;text-align:center}.ab .eyebrow{justify-content:center}.ab .cta{justify-content:center}}
 </style>
 </head>
 <body>
@@ -183,7 +191,7 @@ footer a{color:#c8cdea}
     <a class="btn" href="#cadastro">Quero fazer parte →</a>
     <a class="btn ghost" href="#jornada">Conhecer a jornada</a>
    </div>
-   <div class="partner"><span class="em3">Em<br>parceria<br>com</span><span class="ln"></span><span><strong>Daniel Donato</strong>especialista em Cultura Disney</span></div>
+   <div class="partner"><span class="em3">Em<br>parceria<br>com</span><span class="ln"></span><span><strong>Daniel Donato</strong>especialista em Cultura Disney<a class="knw" href="#conheca">Conheça o Daniel →</a></span></div>
   </div>
   <div class="dan rv"><img src="daniel.webp" alt="Daniel Donato segurando um microfone"></div>
  </div>
@@ -250,9 +258,15 @@ footer a{color:#c8cdea}
  </div>
 </section>
 
+<section class="sec about" id="conheca"><div class="ab rv">
+ <img src="daniel.webp" alt="Daniel Donato">
+ <div><div class="eyebrow">Quem conduz</div><h2>Conheça <em>Daniel Donato</em></h2>
+ <p>Palestrante e consultor em experiência do cliente, com mais de 20 visitas técnicas à Disney e +50 mil profissionais transformados.</p>
+ <div class="cta"><a class="btn" href="https://www.danieldonato.com.br/" target="_blank" rel="noopener">Ver site →</a><a class="btn ghost" href="https://www.danieldonato.com.br/apresentacao/" target="_blank" rel="noopener">Ver apresentação</a></div></div>
+</div></section>
 <footer>
  <div class="lgs"><span class="lg"><img src="visite-ceara.png" alt="Visite Ceará"></span><span class="lg"><img src="abeoc-ce.png" alt="ABEOC Brasil Ceará"></span></div>
- <p>Jornada Terra que Encanta 2027<br>Em parceria com Daniel Donato</p>
+ <p>Jornada Terra que Encanta 2027<br>Em parceria com Daniel Donato · <a href="https://www.danieldonato.com.br/" target="_blank" rel="noopener">danieldonato.com.br</a></p>
  <p>Conteúdo independente, sem vínculo oficial com The Walt Disney Company.</p>
  <p>Foto da orla: <a href="https://unsplash.com/photos/OF3Kmr0hO_A">Guilherme Hilton / Unsplash</a></p>
 </footer>
