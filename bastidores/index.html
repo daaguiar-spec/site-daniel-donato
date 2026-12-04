@@ -44,11 +44,12 @@ html{scroll-padding-top:80px}
 .big{display:flex;gap:20px;align-items:center;margin:8px 0 26px}
 .big b{flex:none;font:700 clamp(72px,10vw,120px)/1.1 Oswald,sans-serif;padding:.06em .12em .1em .02em;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
 .big span{border-left:2px solid var(--gold);padding-left:18px;font:700 clamp(16px,1.8vw,21px)/1.25 Montserrat,sans-serif;text-transform:uppercase;max-width:15em}.big em{color:var(--gold);font-style:normal}
-.by{font:600 14px Montserrat,sans-serif;letter-spacing:.3em;color:#f4ecda;margin:0 0 26px}
+.by{display:flex;align-items:center;gap:14px;font:700 15px Montserrat,sans-serif;letter-spacing:.28em;color:var(--gold);margin:0 0 18px}.by::before{content:"";width:42px;height:2px;background:var(--gold)}.by span{letter-spacing:.05em;font-weight:500;color:#cfd3e6;text-transform:lowercase}
 .scene{width:100%;aspect-ratio:5/6;max-height:640px}
 .lamp{animation:flick 3.4s infinite}@keyframes flick{0%,100%{opacity:1}45%{opacity:.82}50%{opacity:1}72%{opacity:.9}}
 .float{animation:fl 6s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}
 .prog{position:sticky;top:0;z-index:5;background:#070c24ee;backdrop-filter:blur(6px);color:#f4ecda;font:600 14px Montserrat,sans-serif;padding:10px max(5vw,16px);display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--line)}
+body.pre .prog,body.pre main,body.pre #diagnostico,body.pre [data-only],body.pre #principios{display:none!important}
 .mq{font:600 16px Montserrat,sans-serif;color:var(--gold);margin:0 0 10px}.mode{display:flex;flex-wrap:wrap;gap:12px}.btn.alt{background:transparent;color:var(--gold);border:2px solid var(--gold);animation:none}.mode{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;max-width:620px}.md{text-align:left;cursor:pointer;background:#ffffff0d;border:2px solid #f6c75a88;border-radius:18px;padding:16px 18px 16px 52px;color:#f4ecda;position:relative;min-height:72px;transition:.25s}.md b{display:block;font:700 18px Montserrat,sans-serif;color:var(--gold)}.md span{display:block;font-size:14px;color:#cfd3e6;margin-top:2px}.md::before{content:"";position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;border:2px solid var(--gold)}.md:hover{border-color:var(--gold);background:#f6c75a14}.md[aria-pressed=true]{background:linear-gradient(180deg,#fbd774,#d99a2b);border-color:#fbd774}.md[aria-pressed=true] b,.md[aria-pressed=true] span{color:#140c00}.md[aria-pressed=true]::before{content:"✓";display:grid;place-items:center;background:#0a1130;border-color:#0a1130;color:var(--gold);font:700 13px Montserrat,sans-serif}
 .prog #progTxt{white-space:nowrap}.sw{flex:none;font:600 13px Montserrat,sans-serif;color:var(--gold);background:none;border:1.5px solid var(--gold);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;white-space:nowrap}
 .cm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:22px 0}.cm label{display:flex;gap:10px;align-items:center;background:#111a45;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;font-weight:600}.cm input{width:20px;height:20px;accent-color:var(--gold)}.cm label:has(input:checked){border-color:var(--gold);box-shadow:0 0 14px #f6c75a44}
@@ -60,10 +61,10 @@ html{scroll-padding-top:80px}
 <header class="hero">
   <div class="wrap">
     <div class="rv">
-      <h1><span class="w">Além dos</span><span class="g">Bastidores</span></h1>
+      <p class="by"><span>por</span> DANIEL DONATO</p><h1><span class="w">Além dos</span><span class="g">Bastidores</span></h1>
       <svg class="arc" viewBox="0 0 460 40" aria-hidden="true"><path d="M4 34 Q220 -6 420 20" stroke="#f6c75a" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="translate(420 20)"><path d="M0-12L3-3 12 0 3 3 0 12-3 3-12 0-3-3z" fill="#fff6d0"/></g></svg>
       <div class="big"><b>27</b><span>detalhes invisíveis que <em>encantam</em> visitantes, e o que sua empresa aprende com eles</span></div>
-      <p class="by">DANIEL DONATO</p>
+      
       <p class="mq">Este material tem duas versões. Escolha a sua para começar:</p><div class="mode"><button type="button" class="md" data-m="g"><b>Sou líder ou gestor</b><span>Lições para aplicar na empresa</span></button><button type="button" class="md" data-m="e"><b>Faço parte da equipe</b><span>Atitudes para o dia a dia com o cliente</span></button></div>
     </div>
   </div>
@@ -79,7 +80,7 @@ html{scroll-padding-top:80px}
 </style>
 <section class="band" id="principios"><div class="wrap intro rv">
   <div><h2>Nada é por acaso. Cada detalhe foi pensado para ser sentido.</h2></div>
-  <div><p>Os parques da Disney são estudados no mundo inteiro por um motivo: a experiência do visitante é construída em centenas de pequenas decisões que quase ninguém percebe. Aqui elas foram organizadas em seis princípios. Toque em cada cartão para ver o bastidor e a lição para a sua empresa.</p>
+  <div><p>Os parques da Disney são estudados no mundo inteiro por um motivo: a experiência do visitante é construída em centenas de pequenas decisões que quase ninguém percebe. Aqui elas foram organizadas em seis princípios. Toque em cada cartão para ver o bastidor e a lição prática.</p>
   <nav class="idx" id="idx" aria-label="Princípios"></nav></div>
 </div></section>
 
@@ -244,7 +245,7 @@ const demos={
  chao:`<div><h3>O chão muda de mundo</h3><p>Escolha uma área e veja como piso e cor mudam a sensação.</p><div class="idx" id="cb"></div></div><svg viewBox="0 0 400 160" id="cs" aria-label="Amostra de piso"></svg>`
 };
 document.getElementById('idx').innerHTML=P.map((p,i)=>`<a href="#p${i+1}">${p.t}</a>`).join('');
-let M='g',CH=false;try{const v=localStorage.getItem('bb_mode');if(v){M=v;CH=true}}catch(x){}
+let M='g',CH=false;document.body.classList.add('pre');
 const renderCh=first=>{let seq=0;document.getElementById('chapters').innerHTML=P.map((p,i)=>`<section class="band chap" id="p${i+1}"><div class="wrap"><header class="rv${first?"":" vis"}"><span class="num">${i+1}</span><h2>${p.t}</h2><p>${p.s}</p></header>${i===0?`<p class="tip">✦ Cada quadro guarda um segredo. Toque nos quadros para abrir.</p>`:""}<div class="grid">${p.ids.map(n=>`<button class="card rv${first?"":" vis"}${seen.has(n)?' on':''}" style="transition-delay:${(p.ids.indexOf(n)%3)*.12}s" data-n="${n}" type="button" aria-label="${D[n][0]}"><div class="in"><div class="face front"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true">${IC[n]}</svg><span class="k">Detalhe ${++seq} · Você sabia?</span><h3>${D[n][0]}</h3><span class="hint"><span class="plus">+</span>Toque para descobrir o bastidor</span></div><div class="face back"><p>${D[n][1]}</p><div class="les" data-n="${n}"><b>${M==="e"?"Leve para o seu dia a dia":"Leve para sua empresa"}</b>${M==="e"?L2[n]:D[n][2]}</div><span class="close">Fechar ↑</span></div></div></button>`).join('')}${p.demo?`<div class="demo">${demos[p.demo]}</div>`:''}</div></div></section>`).join('');};renderCh(true);
 document.getElementById('chapters').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;c.classList.toggle('on');seen.add(+c.dataset.n);try{localStorage.setItem('bb_seen',JSON.stringify([...seen]))}catch(x){}prog()});
 prog();
@@ -280,7 +281,7 @@ document.getElementById('lead').addEventListener('submit',e=>{e.preventDefault()
  window.open(url,'_blank');
 });
 // modo de leitura
-const setM=(m,go,init)=>{M=m;if(!init){try{localStorage.setItem('bb_mode',m)}catch(x){}}document.body.dataset.m=m;if(!init)CH=true;document.querySelectorAll('.md').forEach(b=>b.setAttribute('aria-pressed',CH&&b.dataset.m===m));document.getElementById('sw').innerHTML=m==='e'?'⇄ <span class="lg">Ver versão para </span><span class="sm">Versão </span>líderes':'⇄ <span class="lg">Ver versão para </span><span class="sm">Versão </span>equipe';document.getElementById('dh').textContent=m==='e'?'E você, como está nos bastidores?':'E a sua empresa, como está nos bastidores?';document.getElementById('dl').textContent=m==='e'?'Dê uma nota de 1 a 5 para cada frase, pensando no seu dia a dia de trabalho. O resultado aparece na hora e fica só com você.':'Dê uma nota de 1 a 5 para cada princípio, pensando no dia a dia real da sua operação. O resultado aparece na hora e fica só com você.';document.querySelectorAll('.les').forEach(l=>{const n=+l.dataset.n;l.innerHTML=`<b>${m==='e'?'Leve para o seu dia a dia':'Leve para sua empresa'}</b>${m==='e'?L2[n]:D[n][2]}`});drawQ();drawR();res();if(go)document.getElementById('principios').scrollIntoView({behavior:'smooth'})};
+const setM=(m,go,init)=>{M=m;if(!init){document.body.classList.remove('pre');setTimeout(()=>{document.querySelectorAll('.rv').forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight)el.classList.add('vis')})},50)}document.body.dataset.m=m;if(!init)CH=true;document.querySelectorAll('.md').forEach(b=>b.setAttribute('aria-pressed',CH&&b.dataset.m===m));document.getElementById('sw').innerHTML=m==='e'?'⇄ <span class="lg">Ver versão para </span><span class="sm">Versão </span>líderes':'⇄ <span class="lg">Ver versão para </span><span class="sm">Versão </span>equipe';document.getElementById('dh').textContent=m==='e'?'E você, como está nos bastidores?':'E a sua empresa, como está nos bastidores?';document.getElementById('dl').textContent=m==='e'?'Dê uma nota de 1 a 5 para cada frase, pensando no seu dia a dia de trabalho. O resultado aparece na hora e fica só com você.':'Dê uma nota de 1 a 5 para cada princípio, pensando no dia a dia real da sua operação. O resultado aparece na hora e fica só com você.';document.querySelectorAll('.les').forEach(l=>{const n=+l.dataset.n;l.innerHTML=`<b>${m==='e'?'Leve para o seu dia a dia':'Leve para sua empresa'}</b>${m==='e'?L2[n]:D[n][2]}`});drawQ();drawR();res();if(go)setTimeout(()=>document.getElementById('principios').scrollIntoView({behavior:'smooth'}),60)};
 document.querySelectorAll('.md').forEach(b=>b.addEventListener('click',()=>setM(b.dataset.m,true)));
 document.getElementById('sw').addEventListener('click',()=>setM(M==='e'?'g':'e',false));
 const ord=P.flatMap(p=>p.ids);
