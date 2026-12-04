@@ -327,5 +327,34 @@ function confetti(){if(still)return;const c=$('confetti'),g=c.getContext('2d');c
  let t=0;(function fr(){g.clearRect(0,0,c.width,c.height);p.forEach(q=>{q.y+=q.v;q.x+=Math.sin(q.a+=.05);g.fillStyle=q.c;g.fillRect(q.x,q.y,q.s,q.s*.6)});if(++t<220)requestAnimationFrame(fr);else g.clearRect(0,0,c.width,c.height)})()}
 }
 </script>
+<script>
+/* Estatísticas anônimas: visitas, seções vistas e cliques (tabela site_eventos, como no resto do site) */
+(function(){
+var U='https://ouxzzduwjxmtixfftpsy.supabase.co/rest/v1/site_eventos',K='sb_publishable_oWqksOTQBirkVbz2GQ7mKA_UUhttXlt';
+try{if(localStorage.getItem('dd_admin')==='1')return}catch(e){}
+if(/^(localhost|127\.)/.test(location.hostname)||location.protocol==='file:')return;
+function vis(){try{var v=localStorage.getItem('ddv');if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ddv',v)}return v}catch(e){return 'anonimo'}}
+function disp(){var w=Math.min(innerWidth,screen.width||innerWidth);return w<=680?'Celular':w<=1024?'Tablet':'Computador'}
+function orig(){var q=new URLSearchParams(location.search).get('utm_source');if(q)return q.slice(0,40);var r=document.referrer;if(!r)return 'Acesso direto (QR Code ou link)';var h='';try{h=new URL(r).hostname.replace(/^www\./,'')}catch(e){}
+ if(!h)return 'Acesso direto (QR Code ou link)';if(h===location.host.replace(/^www\./,''))return 'Site Daniel Donato';if(/google\./.test(h))return 'Google';if(/whatsapp|wa\.me/.test(h))return 'WhatsApp';if(/instagram/.test(h))return 'Instagram';if(/facebook|fb\./.test(h))return 'Facebook';if(/linkedin|lnkd/.test(h))return 'LinkedIn';return 'Outros sites'}
+function env(d){d.visitante=vis();d.dispositivo=disp();d.pagina=(location.pathname||'/').slice(0,200);
+ try{fetch(U,{method:'POST',keepalive:true,headers:{'apikey':K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(d)}).catch(function(){})}catch(e){}}
+env({tipo:'visita',origem:orig()});
+var SEC={topo:'Abertura',jornada:'A jornada',cadastro:'Cadastro',conheca:'Conheça Daniel'},vistas={};
+var io=new IntersectionObserver(function(es){es.forEach(function(e){var id=e.target.id;if(e.isIntersecting&&!vistas[id]){vistas[id]=1;env({tipo:'secao',secao:id})}})},{threshold:.35});
+Object.keys(SEC).forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)});
+var ROT=[['.nav .btn','Quero participar (topo)'],['.hero .cta .btn:not(.ghost)','Quero fazer parte (abertura)'],['.hero .cta .ghost','Conhecer a jornada'],['.knw','Conheça o Daniel (topo)'],
+ ['.ab .btn:not(.ghost)','Ver site'],['.ab .ghost','Ver apresentação'],['#share','Convidar um colega'],['footer a[href*="danieldonato"]','Site (rodapé)']];
+var cliques=[],carga=Math.random().toString(36).slice(2,10),ini=Date.now(),ativo=0,marca=Date.now(),on=document.visibilityState!=='hidden',envios=0,ass='',cad=false;
+function conta(){if(on)ativo+=Date.now()-marca;marca=Date.now()}
+document.addEventListener('click',function(e){for(var i=0;i<ROT.length;i++){var a=e.target.closest&&e.target.closest(ROT[i][0]);if(a){cliques.push(ROT[i][1]);break}}},true);
+new MutationObserver(function(){var b=document.getElementById('box');if(b&&b.classList.contains('done')&&!cad&&document.getElementById('nome').value){cad=true;cliques.push('Cadastro enviado')}}).observe(document.getElementById('box'),{attributes:true});
+function resumo(){conta();if(ativo<3000||envios>=3)return;var sv=Object.keys(SEC).filter(function(k){return vistas[k]}).map(function(k){return SEC[k]});
+ var a=JSON.stringify([sv,cliques]);if(a===ass)return;ass=a;envios++;
+ env({tipo:'resumo',secao:'ceara2027',detalhe:{carga:carga,tempo:Math.round(ativo/1000),secoes:sv,cliques:cliques.slice(0,40),cadastrou:cad}})}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){resumo();on=false}else{marca=Date.now();on=true}});
+addEventListener('pagehide',resumo);
+})();
+</script>
 </body>
 </html>

@@ -29,6 +29,20 @@ td.d{white-space:nowrap;color:var(--soft)}
 .x{background:none;border:0;color:#ff9f96;cursor:pointer;font:700 13px Manrope,sans-serif;min-height:36px}
 @media(max-width:600px){thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}}
 [hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tb{min-height:42px;padding:0 18px;border-radius:99px;border:1.5px solid #ffffff33;background:none;color:#fff;font:700 14px Manrope,sans-serif;cursor:pointer}
+.tb.on{background:var(--gold);color:#0a1238;border-color:var(--gold)}
+.per{display:flex;align-items:center;gap:8px;color:var(--soft)}
+select{min-height:44px;border-radius:12px;border:1.5px solid #ffffff33;background:#0f1a4f;color:#fff;font:15px Manrope,sans-serif;padding:0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#0f1a4f;border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font-family:"Playfair Display",serif;font-size:32px;font-weight:500;color:var(--gold);line-height:1.1}
+.kpi span{font-size:13px;color:var(--soft)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
+.grid2 h3{margin:0 0 12px;font-size:15px}
+.bar{margin:0 0 10px}.bar .l{display:flex;justify-content:space-between;gap:10px;font-size:14px}.bar .l span:last-child{color:var(--soft);white-space:nowrap}
+.bar .t{height:8px;border-radius:8px;background:#ffffff14;margin-top:5px;overflow:hidden}.bar .t i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#ffd84a,#ff9a1f)}
+.vz{color:var(--soft);font-size:14px}
 </style>
 </head>
 <body>
@@ -44,6 +58,20 @@ td.d{white-space:nowrap;color:var(--soft)}
  </form>
 
  <section id="app" hidden>
+  <div class="tabs"><button type="button" class="tb on" data-t="cad">Cadastros</button><button type="button" class="tb" data-t="est">Estatísticas da página</button></div>
+  <div id="est" hidden>
+   <div class="row"><label class="per">Período <select id="per"><option value="1">Hoje</option><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="3650">Tudo</option></select></label><span style="flex:1"></span><button class="btn ghost" id="rf2" type="button">Atualizar</button></div>
+   <div class="msg" id="em"></div>
+   <div class="kpis" id="kpis"></div>
+   <div class="grid2">
+    <div class="box"><h3>Até onde as pessoas chegam</h3><div id="secs"></div></div>
+    <div class="box"><h3>Cliques</h3><div id="clis"></div></div>
+    <div class="box"><h3>Visitas por dia</h3><div id="dias"></div></div>
+    <div class="box"><h3>Aparelho e origem</h3><div id="orig"></div></div>
+   </div>
+   <p class="sub" style="margin-top:14px">Contagem anônima, sem nome nem telefone. Seus próprios acessos não entram quando você usa o aparelho marcado como administrador do site.</p>
+  </div>
+  <div id="cad">
   <div class="row">
    <div><div class="big" id="tot">0</div><div class="sub" style="margin:0">cadastros</div></div>
    <span style="flex:1"></span>
@@ -56,6 +84,7 @@ td.d{white-space:nowrap;color:var(--soft)}
   </div>
   <div class="msg" id="am"></div>
   <div class="box"><table><thead><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>Aparelho</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  </div>
  </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -106,6 +135,36 @@ $('doc').addEventListener('click',()=>{if(vazio())return;
  const tr=linhas().map(l=>'<tr>'+l.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('');
  const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Cadastros</title><style>body{font-family:Calibri,Arial;font-size:11pt}h1{font-size:16pt;color:#0a1238}table{border-collapse:collapse;width:100%}th{background:#0a1238;color:#ffc21a;text-align:left}th,td{border:1px solid #c8cdea;padding:5pt}</style></head><body><h1>Cadastros · Jornada Terra que Encanta 2027</h1><p>Visite Ceará · em parceria com Daniel Donato · '+rows.length+' cadastros · gerado em '+esc(new Date().toLocaleString('pt-BR'))+'</p><table><tr>'+CAB.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+tr+'</table></body></html>';
  baixa(new Blob(['\ufeff',html],{type:'application/msword'}),nomeArq('doc'))});
+/* ===== Estatísticas ===== */
+const SECS=[['topo','Abertura'],['jornada','A jornada'],['cadastro','Cadastro'],['conheca','Conheça Daniel']];
+document.querySelectorAll('.tb').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x===b));$('est').hidden=b.dataset.t!=='est';$('cad').hidden=b.dataset.t!=='cad';if(b.dataset.t==='est')stats()}));
+$('per').addEventListener('change',stats);$('rf2').addEventListener('click',stats);
+const barras=(arr,tot)=>{const mx=Math.max(1,...arr.map(x=>x[1]));return arr.length?arr.map(([n,v])=>{const p=tot?Math.round(v/tot*100):0,w=tot?p:Math.round(v/mx*100);return `<div class="bar"><div class="l"><span>${esc(n)}</span><span>${v.toLocaleString('pt-BR')}${tot?` · ${p}%`:''}</span></div><div class="t"><i style="width:${Math.min(w||0,100)}%"></i></div></div>`}).join(''):'<p class="vz">Ainda sem dados neste período.</p>'};
+async function stats(){
+ $('em').textContent='Carregando…';
+ const dias=+$('per').value,d0=new Date();d0.setHours(0,0,0,0);d0.setDate(d0.getDate()-(dias-1));const since=d0.toISOString();
+ const [ev,cd]=await Promise.all([
+  sb.from('site_eventos').select('criado_em,tipo,secao,origem,dispositivo,visitante,detalhe').like('pagina','/ceara2027%').gte('criado_em',since).order('criado_em',{ascending:true}).limit(20000),
+  sb.from('jornada_cadastros').select('criado_em').gte('criado_em',since)]);
+ if(ev.error){$('em').textContent='Não foi possível carregar: '+ev.error.message;return}
+ $('em').textContent='';
+ const E=ev.data||[],V=E.filter(e=>e.tipo==='visita'),nCad=(cd.data||[]).length;
+ const uniq=new Set(V.map(e=>e.visitante)).size;
+ const R={};E.filter(e=>e.tipo==='resumo'&&e.detalhe&&e.detalhe.carga).forEach(e=>R[e.detalhe.carga]=e.detalhe);const RS=Object.values(R);
+ const tm=RS.length?Math.round(RS.reduce((a,r)=>a+(+r.tempo||0),0)/RS.length):0;
+ const fmtT=s=>s<60?s+' s':Math.floor(s/60)+' min '+(s%60)+' s';
+ const conv=uniq?Math.round(nCad/uniq*100):0;
+ $('kpis').innerHTML=[[uniq,'visitantes'],[V.length,'visitas'],[nCad,'cadastros'],[conv+'%','viraram cadastro'],[RS.length?fmtT(tm):'—','tempo médio na página']].map(([v,l])=>`<div class="kpi"><b>${esc(typeof v==='number'?v.toLocaleString('pt-BR'):v)}</b><span>${esc(l)}</span></div>`).join('');
+ const sv={};E.filter(e=>e.tipo==='secao').forEach(e=>{(sv[e.secao]=sv[e.secao]||new Set()).add(e.visitante)});
+ $('secs').innerHTML=barras(SECS.map(([id,n])=>[n,sv[id]?sv[id].size:0]),uniq);
+ const cc={};RS.forEach(r=>(r.cliques||[]).forEach(c=>cc[c]=(cc[c]||0)+1));
+ $('clis').innerHTML=barras(Object.entries(cc).sort((a,b)=>b[1]-a[1]),0);
+ const pd={};V.forEach(e=>{const k=new Date(e.criado_em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});pd[k]=(pd[k]||0)+1});
+ const mx=Math.max(1,...Object.values(pd));$('dias').innerHTML=Object.keys(pd).length?Object.entries(pd).slice(-31).reverse().map(([k,v])=>`<div class="bar"><div class="l"><span>${esc(k)}</span><span>${v}</span></div><div class="t"><i style="width:${Math.round(v/mx*100)}%"></i></div></div>`).join(''):'<p class="vz">Ainda sem visitas neste período.</p>';
+ const ag=(f)=>{const o={};V.forEach(e=>{const k=e[f]||'—';o[k]=(o[k]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+ const og=V.filter(e=>e.origem);const oo={};og.forEach(e=>oo[e.origem]=(oo[e.origem]||0)+1);
+ $('orig').innerHTML='<p class="vz" style="margin:0 0 8px">Aparelho</p>'+barras(ag('dispositivo'),V.length)+'<p class="vz" style="margin:14px 0 8px">De onde vieram</p>'+barras(Object.entries(oo).sort((a,b)=>b[1]-a[1]),og.length);
+}
 show();
 }
 </script>
