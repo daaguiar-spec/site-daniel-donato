@@ -1,6 +1,16 @@
 {
   "redirects": [
     {
+      "source": "/bastidores",
+      "destination": "/bastidores/",
+      "permanent": false
+    },
+    {
+      "source": "/bastidores/index.html",
+      "destination": "/bastidores/",
+      "permanent": false
+    },
+    {
       "source": "/ceara2027",
       "destination": "/ceara2027/",
       "permanent": false

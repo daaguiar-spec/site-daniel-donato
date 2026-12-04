@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Além dos Bastidores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: encantado mas executivo, como um guia de bastidores para líderes
+   IDEA: um ingresso/guia de parque que, ao virar, revela a parte de trás do cenário
+   PICTURE: rua em perspectiva forçada rumo a um castelo estilizado, sob céu de fim de tarde
+   COLOUR and TYPE: azul noite dominante, chão terracota, dourado de luz; Sora + Source Sans 3
+   LAYOUT: hero de cena larga, capítulos em faixas, cartões que viram, diagnóstico, pitch com formulário */
+:root{color-scheme:dark;--bg:#0a1130;--card:#111a45;--ink:#f4ecda;--mute:#b3b8d2;--night:#070c24;--terra:#f2b544;--gold:#f6c75a;--line:#26306a;--goldg:linear-gradient(180deg,#fff1b8 0%,#f6c75a 38%,#c98a1f 70%,#fbd774 100%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#2a2d7a55,transparent),var(--bg);color:var(--ink);font:17px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0;letter-spacing:.01em}
+h2{padding:.06em .08em .08em 0;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.band{padding:clamp(40px,6vw,96px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.btn{font:700 16px Montserrat,sans-serif;border:0;border-radius:999px;padding:14px 28px;min-height:48px;cursor:pointer;background:linear-gradient(180deg,#fbd774,#d99a2b);color:#140c00;text-decoration:none;display:inline-flex;align-items:center;gap:8px;box-shadow:0 0 0 0 #f6c75a88;animation:pulse 2.6s infinite;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.sm{display:none}@media(max-width:600px){.lg{display:none}.sm{display:inline}}
+html{scroll-padding-top:80px}
+@keyframes pulse{70%{box-shadow:0 0 0 14px #f6c75a00}100%{box-shadow:0 0 0 0 #f6c75a00}}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease}.rv.vis{opacity:1;transform:none}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}main,section,header,footer,.prog{position:relative;z-index:1}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<style>
+.hero{min-height:min(100vh,860px);display:grid;align-items:center;background:radial-gradient(700px 420px at 70% 30%,#7a4fa055,transparent 70%),linear-gradient(180deg,#0b1240 0%,#1b1f5e 45%,#0a1130 85%);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);max-width:900px;align-items:center;gap:24px;padding:clamp(40px,6vw,90px) max(5vw,16px);width:100%}
+.hero h1{font-size:clamp(46px,13vw,112px);line-height:.92;text-transform:uppercase}
+.hero h1 .w{display:block;color:#f4ecda;font-size:.62em}
+.hero h1 .g{display:block;background:var(--goldg);background-size:100% 220%;-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic;padding:0 .14em .06em 0;margin-right:-.14em;animation:shine 5s ease-in-out infinite;filter:drop-shadow(0 4px 18px #f6c75a55)}
+@keyframes shine{50%{background-position:0 100%}}
+.arc{display:block;width:min(100%,460px);height:40px;margin:4px 0 18px}
+.arc path{stroke-dasharray:520;stroke-dashoffset:520;animation:draw 2.2s .4s ease forwards}@keyframes draw{to{stroke-dashoffset:0}}
+.big{display:flex;gap:20px;align-items:center;margin:8px 0 26px}
+.big b{font:700 clamp(72px,10vw,120px)/1 Oswald,sans-serif;padding:.04em .04em .06em 0;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big span{border-left:2px solid var(--gold);padding-left:18px;font:700 clamp(16px,1.8vw,21px)/1.25 Montserrat,sans-serif;text-transform:uppercase;max-width:15em}.big em{color:var(--gold);font-style:normal}
+.by{font:600 14px Montserrat,sans-serif;letter-spacing:.3em;color:#f4ecda;margin:0 0 26px}
+.scene{width:100%;aspect-ratio:5/6;max-height:640px}
+.lamp{animation:flick 3.4s infinite}@keyframes flick{0%,100%{opacity:1}45%{opacity:.82}50%{opacity:1}72%{opacity:.9}}
+.float{animation:fl 6s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}
+.prog{position:sticky;top:0;z-index:5;background:#070c24ee;backdrop-filter:blur(6px);color:#f4ecda;font:600 14px Montserrat,sans-serif;padding:10px max(5vw,16px);display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--line)}
+.mq{font:600 15px Montserrat,sans-serif;color:var(--gold);margin:0 0 10px}.mode{display:flex;flex-wrap:wrap;gap:12px}.btn.alt{background:transparent;color:var(--gold);border:2px solid var(--gold);animation:none}.btn.md[aria-pressed=true]{outline:3px solid #fff6;outline-offset:3px}
+.prog #progTxt{white-space:nowrap}.sw{flex:none;font:600 13px Montserrat,sans-serif;color:var(--gold);background:none;border:1.5px solid var(--gold);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+.cm{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:22px 0}.cm label{display:flex;gap:10px;align-items:center;background:#111a45;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;font-weight:600}.cm input{width:20px;height:20px;accent-color:var(--gold)}.cm label:has(input:checked){border-color:var(--gold);box-shadow:0 0 14px #f6c75a44}
+.mine{background:linear-gradient(160deg,#f6c75a,#c98a1f);color:#140c00;border-radius:20px;padding:22px;font-weight:600}.mine h3{color:#0a1130;font-size:26px;text-transform:uppercase;margin-bottom:8px}.mine ol{margin:0 0 14px;padding-left:22px}.mine .btn{background:#0a1130;color:var(--gold);animation:none}
+[data-only]{display:none}body[data-m=g] [data-only=g],body[data-m=e] [data-only=e]{display:block}
+.prog .bar{flex:1;height:6px;border-radius:9px;background:#ffffff1f;overflow:hidden}.prog .bar i{display:block;height:100%;width:0;background:var(--goldg);box-shadow:0 0 12px #f6c75a;transition:width .5s}
+
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="rv">
+      <h1><span class="w">Além dos</span><span class="g">Bastidores</span></h1>
+      <svg class="arc" viewBox="0 0 460 40" aria-hidden="true"><path d="M4 34 Q220 -6 420 20" stroke="#f6c75a" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="translate(420 20)"><path d="M0-12L3-3 12 0 3 3 0 12-3 3-12 0-3-3z" fill="#fff6d0"/></g></svg>
+      <div class="big"><b>27</b><span>detalhes invisíveis que <em>encantam</em> visitantes, e o que sua empresa aprende com eles</span></div>
+      <p class="by">DANIEL DONATO</p>
+      <p class="mq">Como você quer ler?</p><div class="mode"><button type="button" class="btn md" data-m="g">Sou líder ou gestor</button><button type="button" class="btn md alt" data-m="e">Faço parte da equipe</button></div>
+    </div>
+  </div>
+</header>
+<div class="prog" aria-live="polite"><button type="button" class="sw" id="sw"></button><span id="progTxt">0 de 27 bastidores descobertos</span><div class="bar"><i id="progBar"></i></div></div>
+
+<style>
+.intro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.intro h2{font-size:clamp(28px,3.6vw,40px)}
+.idx{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.idx a{font:600 14px Montserrat,sans-serif;color:var(--ink);text-decoration:none;transition:.25s;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px}
+.idx a:hover{border-color:var(--gold);color:var(--gold);box-shadow:0 0 14px #f6c75a55}
+</style>
+<section class="band" id="principios"><div class="wrap intro rv">
+  <div><h2>Nada é por acaso. Cada detalhe foi pensado para ser sentido.</h2></div>
+  <div><p>Os parques da Disney são estudados no mundo inteiro por um motivo: a experiência do visitante é construída em centenas de pequenas decisões que quase ninguém percebe. Aqui elas foram organizadas em seis princípios. Toque em cada cartão para ver o bastidor e a lição para a sua empresa.</p>
+  <nav class="idx" id="idx" aria-label="Princípios"></nav></div>
+</div></section>
+
+<style>
+.chap{border-top:1px solid var(--line)}
+.chap header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:end;margin-bottom:28px}
+.chap .num{font:700 clamp(64px,9vw,110px)/1 Oswald,sans-serif;padding:.04em .06em .06em 0;background:var(--goldg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chap h2{font-size:clamp(28px,3.6vw,42px)}.chap header p{grid-column:2;margin:0;color:var(--mute);max-width:40em}
+.grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.card{transition:transform .3s;border:0;padding:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;perspective:1200px;display:block;width:100%}
+.in{position:relative;display:grid;min-height:340px;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.card.on .in{transform:rotateY(180deg)}
+.face{grid-area:1/1;position:relative;border-radius:18px;padding:24px;backface-visibility:hidden;display:flex;flex-direction:column;gap:10px;border:1px solid var(--line)}
+.front{background:linear-gradient(160deg,#16205a,#0c1338);border-color:#f6c75a55;box-shadow:0 10px 30px #0006}.front .k{font:600 13px Montserrat,sans-serif;color:var(--gold)}.card:hover .front{border-color:var(--gold);box-shadow:0 0 26px #f6c75a44}
+.in{display:block!important;min-height:0!important;transform:none!important}
+.face{position:relative!important;backface-visibility:visible!important}
+.front{min-height:0}.card.on .front{border-radius:18px 18px 0 0;border-bottom:0}
+.back{display:none!important;transform:none!important;border-radius:0 0 18px 18px!important;overflow:visible!important}
+.card.on .back{display:flex!important;animation:open .5s ease}
+@keyframes open{from{opacity:0;transform:translateY(-10px)!important}to{opacity:1}}
+.card.on .hint{display:none}
+.front .hint{margin-top:14px;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;font:700 14px Montserrat,sans-serif;color:#140c00;background:linear-gradient(180deg,#fbd774,#d99a2b);border-radius:999px;padding:9px 16px 9px 9px;box-shadow:0 0 0 0 #f6c75a99;animation:pulse 2.4s infinite}
+.plus{width:26px;height:26px;border-radius:50%;background:#0a1130;color:var(--gold);display:grid;place-items:center;font:700 20px/1 Montserrat,sans-serif;animation:wig 2.4s infinite}
+@keyframes wig{0%,80%,100%{transform:none}85%{transform:rotate(90deg) scale(1.15)}}
+.front{position:relative;overflow:hidden}.front::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#f6c75a22 50%,transparent 65%);transform:translateX(-100%);animation:sweep 4s ease-in-out infinite;pointer-events:none}
+@keyframes sweep{60%,100%{transform:translateX(100%)}}
+.card.on .front::after{display:none}
+.close{display:none;margin-top:14px;align-self:center;font:700 13px Montserrat,sans-serif;color:#0a1130;border:1.5px solid #0a113066;border-radius:999px;padding:8px 16px}.card.on .close{display:inline-block}
+.tip{display:flex;align-items:center;gap:12px;background:#f6c75a1a;border:1px dashed var(--gold);border-radius:14px;padding:12px 16px;margin:0 0 22px;font-weight:600;color:var(--gold)}
+.ico{width:64px;height:64px;fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 8px #f6c75a66);margin-bottom:4px}.card:hover .ico{animation:bob 1.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}
+.front h3{overflow-wrap:break-word;font-size:clamp(22px,6vw,26px);text-transform:uppercase;color:#f4ecda}
+.back{background:linear-gradient(160deg,#f6c75a,#c98a1f);color:#140c00;transform:rotateY(180deg);overflow:auto;border-color:#fbd774}
+.back p{margin:0;font-size:16px;line-height:1.55}.back .les{margin-top:auto;border-top:1px solid #140c0040;padding-top:12px;font-size:15px;font-weight:600}.back .les b{color:#0a1130;font-family:Oswald,sans-serif;font-size:15px;text-transform:uppercase;display:block}
+.demo{grid-column:1/-1;background:linear-gradient(120deg,#131c4e,#0c1338);border:1px solid #f6c75a66;border-radius:18px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:center}
+.demo h3{font-size:26px;text-transform:uppercase;color:var(--gold)}.demo p{color:var(--mute);margin:.4em 0 0}
+.demo input[type=range]{width:100%;accent-color:var(--terra);height:44px}
+@media(max-width:700px){.demo{grid-template-columns:1fr}.chap header{grid-template-columns:1fr}.chap header p{grid-column:1}}
+</style>
+<main id="chapters"></main>
+
+<style>
+.diag{background:radial-gradient(600px 300px at 20% 0,#7a4fa044,transparent),var(--night);color:#fff;border-block:1px solid var(--line)}
+.diag h2{font-size:clamp(30px,4vw,46px)}.diag .lead{color:#c9cfe0;max-width:40em}
+.dg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;margin-top:28px;align-items:center}
+.q{margin-bottom:18px}.q label{display:flex;justify-content:space-between;font:600 15px Montserrat,sans-serif;gap:10px}.q output{color:var(--gold);white-space:nowrap}
+.q input{width:100%;accent-color:var(--gold);height:40px}
+.radar{position:relative;aspect-ratio:1;max-width:460px;width:100%;margin:0 auto}.radar svg{position:absolute;inset:0;width:100%;height:100%}
+.res{margin-top:18px;background:#ffffff12;border-radius:16px;padding:18px}.res b{color:var(--gold)}
+@media(max-width:760px){.dg{grid-template-columns:1fr}}
+</style>
+<section class="band diag" id="diagnostico"><div class="wrap">
+  <h2 class="rv" id="dh">E a sua empresa, como está nos bastidores?</h2>
+  <p class="lead" id="dl">Dê uma nota de 1 a 5 para cada princípio, pensando no dia a dia real da sua operação. O resultado aparece na hora e fica só com você.</p>
+  <div class="dg">
+    <div id="qs"></div>
+    <div><div class="radar"><svg id="rad" aria-label="Gráfico radar do diagnóstico"></svg></div><div class="res" id="res"></div></div>
+  </div>
+</div></section>
+
+<style>
+.pitch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px)}
+.pitch h2{font-size:clamp(32px,4.4vw,50px)}.pitch .t{font-size:19px}
+.ben{list-style:none;padding:0;margin:24px 0;display:grid;gap:14px}
+.ben li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}.ben svg{width:44px;height:44px}.ben b{font-family:Oswald,sans-serif;font-size:19px;text-transform:uppercase;color:var(--gold);display:block}
+form{background:linear-gradient(160deg,#16205a,#0c1338);border:1px solid #f6c75a88;box-shadow:0 0 40px #f6c75a22;border-radius:22px;padding:clamp(20px,3vw,32px);display:grid;gap:14px;align-self:start}
+form h3{font-size:28px;text-transform:uppercase;color:var(--gold)}.f{display:grid;gap:6px}.f label{font:600 14px Montserrat,sans-serif}
+.f input,.f select,.f textarea{font:16px Montserrat,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.err{color:var(--terra);font-size:14px;min-height:1em}
+.ok{text-align:center;padding:20px 0}.ok h3{font-size:26px;margin-bottom:8px}
+.copy{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:14px;font-size:14px;text-align:left}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+@media(max-width:760px){.pitch{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+<section class="band" id="contato" data-only="g"><div class="wrap pitch rv">
+  <div>
+    <h2>Detalhe nenhum nasce sozinho.</h2>
+    <p class="t">Por trás de cada gesto que você conheceu aqui existe uma cultura, um treinamento e um time que entende o porquê de cada escolha. É isso que eu levo para dentro das empresas: transformar esses bastidores na rotina da sua equipe, para que o seu cliente também sinta a magia, mesmo sem saber explicar por quê.</p>
+    <ul class="ben">
+      <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#f6c75a"/><path d="M13 23l6 6 12-13" stroke="#0a1130" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg><div><b>Equipe alinhada</b>Todos falando a mesma língua, do atendimento à operação.</div></li>
+      <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#e9b44c"/><path d="M22 11l3.4 7 7.6 1-5.5 5.3 1.3 7.6L22 28.3l-6.8 3.6 1.3-7.6L11 19l7.6-1z" fill="#14213d"/></svg><div><b>Atendimento que encanta</b>Protocolos simples que viram cuidado percebido.</div></li>
+      <li><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="21" fill="#1c2370" stroke="#f6c75a" stroke-width="2"/><path d="M12 28l7-7 5 5 8-9" stroke="#e9b44c" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg><div><b>Experiência que vira recomendação</b>Clientes que voltam e trazem outros.</div></li>
+    </ul>
+    <p id="gap" class="t"></p>
+  </div>
+  <form id="lead" novalidate>
+    <div id="formBody">
+      <h3>Quero levar para minha empresa</h3>
+      <div class="f"><label for="nome">Nome</label><input id="nome" autocomplete="name" required></div>
+      <div class="two">
+        <div class="f"><label for="empresa">Empresa</label><input id="empresa" autocomplete="organization" required></div>
+        <div class="f"><label for="cargo">Cargo</label><input id="cargo" autocomplete="organization-title"></div>
+      </div>
+      <div class="two">
+        <div class="f"><label for="zap">WhatsApp</label><input id="zap" type="tel" autocomplete="tel" required></div>
+        <div class="f"><label for="mail">E-mail</label><input id="mail" type="email" autocomplete="email" required></div>
+      </div>
+      <div class="f"><label for="equipe">Tamanho da equipe</label><select id="equipe"><option>Até 10 pessoas</option><option>11 a 50</option><option>51 a 200</option><option>Mais de 200</option></select></div>
+      <div class="f"><label for="msg">O que você gostaria de melhorar? (opcional)</label><textarea id="msg" rows="3"></textarea></div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" type="submit">Enviar pelo WhatsApp</button>
+    </div>
+  </form>
+</div></section>
+
+<section class="band" id="compromisso" data-only="e"><div class="wrap">
+  <h2>Meu compromisso com os bastidores</h2>
+  <p class="lead" style="color:var(--mute);max-width:40em">Escolha até 3 detalhes que você vai colocar em prática a partir desta semana. Pequenas atitudes, repetidas todos os dias, é que constroem a magia.</p>
+  <div class="cm" id="cm"></div>
+  <div class="mine" id="mine"></div>
+  <p style="margin-top:22px;color:var(--mute)">Gostou deste material? Mostre para o seu gestor e conversem sobre o que a equipe pode aplicar junta.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">Conteúdo baseado nos estudos e nas experiências de Daniel Donato · danieldonato.com.br. Sem qualquer relação comercial com a Walt Disney World.</div></footer>
+
+<script>
+{
+const P=[
+ {t:"Linguagem que acalma",s:"As palavras escolhidas mudam a emoção de quem ouve.",ids:[1,2,7,17]},
+ {t:"O cliente sente antes de entender",s:"Cheiro, som e textura chegam antes de qualquer explicação.",ids:[3,8,12,13,15],demo:"chao"},
+ {t:"O operacional é invisível",s:"O cliente vê o resultado, nunca o esforço.",ids:[16,18,19,24],demo:"passos"},
+ {t:"O show nunca para",s:"Até as tarefas mais comuns fazem parte da experiência.",ids:[4,10,21]},
+ {t:"Coerência total da marca",s:"Um único deslize quebra o encanto inteiro.",ids:[5,6,14,20,26]},
+ {t:"Empatia na altura do cliente",s:"Projetar a partir do olhar de quem vive a experiência.",ids:[9,22,23,25,27],demo:"persp"}
+];
+const D={
+1:["O “Disney Point”","Nos parques, os cast members (como a Disney chama seus funcionários) nunca apontam com apenas um dedo. Eles usam dois dedos juntos ou a mão aberta. O motivo: em algumas culturas, apontar com um único dedo é considerado rude. Num lugar que recebe visitantes do mundo inteiro, esse gesto simples garante que ninguém se sinta desrespeitado. É o acolhimento começando pela ponta dos dedos.","Padronize gestos e posturas que respeitem qualquer cliente, de qualquer origem."],
+2:["Ninguém está “perdido”","Na Disney, uma criança nunca está “perdida”. Ela é um “pequeno convidado desencontrado”. Parece só uma troca de palavras, mas faz toda a diferença: a linguagem mais leve ajuda a manter a calma dos pais e da equipe. Assim que um cast member identifica uma criança sozinha, o protocolo é acionado na hora, com segurança e tranquilidade, sem alarde e sem pânico ao redor.","Revise o vocabulário das situações de crise. A palavra certa reduz o pânico."],
+3:["O cheiro da magia","A Disney espalha aromas de propósito pelos parques. Na Main Street, o ar tem cheiro de pipoca e baunilha. Em atrações como Piratas do Caribe, você sente um leve cheiro de água salgada. Nada disso é coincidência: o olfato é o sentido mais ligado à memória e à emoção. Anos depois, um simples cheiro de pipoca pode levar o visitante de volta àquele dia.","Qual é o cheiro, o som ou a sensação da sua marca no primeiro contato?"],
+4:["Limpeza também é espetáculo","Na Disney, até a limpeza faz parte do espetáculo. Os profissionais da limpeza são treinados para entreter enquanto trabalham: desenham personagens no chão usando apenas água e uma vassoura, fazem truques e brincam com os visitantes. O resultado é que uma tarefa operacional vira um momento de encanto, e a magia não para nem por um segundo.","Toda função que encontra o cliente é parte da experiência, não só a linha de frente."],
+5:["Só existe um Mickey","Os personagens nunca são vistos “fora do papel”. E existe uma regra de ouro: se um Mickey precisa sair por qualquer motivo, outro nunca aparece no mesmo local ao mesmo tempo. Isso preserva a ideia de que existe um único Mickey, um único Pateta, uma única Cinderela. Para uma criança, ver dois Mickeys lado a lado quebraria a magia na hora. E, convenhamos, para muitos adultos também.","Proteja a coerência: duas respostas diferentes para a mesma pergunta quebram a confiança."],
+6:["A psicologia das cores","A Disney usa a psicologia das cores até nos uniformes. Os da equipe de limpeza são em tons neutros, para não chamar atenção e se misturar ao ambiente. Já os uniformes dos cast members de cada área combinam com a atmosfera da atração em que trabalham. Assim, cada pessoa vira parte do cenário, e nada destoa da história que está sendo contada.","Uniformes e materiais também comunicam. Eles reforçam ou contradizem sua proposta?"],
+7:["A linguagem secreta","Os funcionários usam códigos internos para falar de problemas com discrição. Um “Código V”, por exemplo, pode indicar que alguém vomitou e que é preciso uma limpeza rápida. A equipe resolve tudo sem que os visitantes percebam o que está acontecendo. O problema existe, mas fica nos bastidores, onde deve ficar.","Crie códigos para a equipe tratar problemas sem expor o cliente ao bastidor."],
+8:["O chão fala com você","Os pisos dos parques foram pensados para estimular a experiência. No Magic Kingdom, o chão muda de textura e de cor conforme a área temática. Sem placa nenhuma, o visitante “sente” com os pés que acabou de atravessar de um mundo para outro. É a transição acontecendo antes mesmo de o cérebro perceber.","Marque as etapas da jornada do cliente de forma sensorial, não só com placas."],
+9:["A ilusão da distância","A Disney usa um truque arquitetônico chamado perspectiva forçada. O Castelo da Cinderela parece gigantesco, mas os andares de cima são menores que os de baixo, criando a ilusão de altura. O mesmo truque faz a Main Street parecer mais longa na entrada, aumentando a expectativa, e mais curta na saída, deixando a volta para casa mais leve ao fim de um dia cansativo.","Desenhe a jornada pensando em como ela é sentida, não só em como é medida."],
+10:["Lixeiras que falam","Em alguns parques, existem lixeiras interativas que falam, contam piadas e brincam com quem joga o lixo. Um gesto banal, que ninguém faz com prazer, vira um momento divertido que as crianças querem repetir e os adultos acabam filmando. Até o lixo, ali, vira história para contar.","Transforme um momento chato da jornada em algo memorável."],
+11:["Pegadas escondidas","Em algumas atrações e calçadas, você encontra pegadas secretas de personagens. No Animal Kingdom, há marcas de dinossauros; no Magic Kingdom, rastros da carruagem da Cinderela. São detalhes que quase ninguém nota de primeira, mas que recompensam quem presta atenção e tornam o ambiente ainda mais imersivo.","Pequenas surpresas para quem presta atenção criam fãs."],
+12:["Cascos na Main Street","Mesmo sem cavalos circulando por toda a Main Street, você ouve o som de cascos batendo no chão. É um efeito sonoro criado para reforçar a ambientação de época e deixar tudo mais realista. O visitante talvez nunca perceba conscientemente, mas sente que está em outro tempo.","O ambiente sonoro do seu espaço está contando a história certa?"],
+13:["Música que não incomoda","Cada área dos parques tem sua própria trilha sonora, criada sob medida. E o volume da música é ajustado de acordo com a movimentação dos visitantes, para que ela nunca seja intrusiva, mas esteja sempre presente e envolvente. A música certa, no volume certo, conduz a emoção sem pedir licença.","Ambiente bom é aquele que o cliente sente, mas não nota."],
+14:["Personagens sabem tudo","Pergunte qualquer coisa a um personagem e ele sempre vai responder de dentro do seu próprio universo. O Aladdin fala de Agrabah, a Elsa conta sobre Arendelle e o Mickey sempre diz que mora no Magic Kingdom. Nenhuma resposta quebra a fantasia, e é justamente essa coerência que mantém a imersão viva.","Treine a equipe para responder dentro da linguagem e da identidade da marca."],
+15:["Os pássaros cantam de verdade?","No Magic Kingdom, alto-falantes camuflados nas árvores tocam cantos de pássaros compatíveis com a fauna da região. O ambiente fica mais natural e acolhedor, e quase ninguém percebe que o som é artificial. A melhor tecnologia é aquela que trabalha escondida e deixa só a sensação.","A tecnologia ideal trabalha escondida e deixa só a sensação."],
+16:["30 passos até a lixeira","Conta a história que Walt Disney fez um experimento para definir quantas lixeiras o parque deveria ter. Ele observou quanto tempo uma pessoa caminhava procurando uma lixeira antes de desistir e jogar o lixo no chão. O resultado? Cerca de 30 passos. Por isso, nos parques, sempre há uma lixeira por perto. Uma decisão baseada no comportamento real das pessoas, não em achismo.","Meça o comportamento real do cliente antes de decidir. Dados vencem achismos."],
+17:["Nunca dizer “não sei”","Se um cast member não sabe responder alguma coisa, ele nunca diz “eu não sei”. A regra é encontrar a resposta ou levar o visitante até alguém que possa ajudar. Para quem pergunta, a sensação é de cuidado, não de abandono. Esse é um dos pilares do atendimento impecável da Disney.","Troque “não sei” por “vou descobrir para você”. Isso é uma regra, não um favor."],
+18:["Não se vende chiclete","Para manter o parque sempre limpo e sem resíduos grudados no chão, a Disney simplesmente não vende chiclete. Se você vir alguém mascando por lá, pode apostar: trouxe de fora. Em vez de limpar o problema todos os dias, a Disney decidiu que ele não deveria nem começar.","Às vezes a melhor solução é eliminar a causa do problema, não remediá-lo."],
+19:["Segurança disfarçada","Você nunca verá um segurança uniformizado circulando pelos parques. Os profissionais de segurança se vestem como visitantes comuns e observam tudo com discrição. A proteção está lá, o tempo todo, mas sem quebrar o clima de leveza e fantasia que o visitante foi buscar.","Controle não precisa ser intimidador. Ele pode ser discreto e eficiente."],
+20:["Cada um no seu universo","Se você encontrar a Cinderela e perguntar sobre um filme da Pixar, ela não vai saber responder. Cada personagem conhece apenas o próprio universo. Esse cuidado mantém a experiência mágica para as crianças, e também para os adultos que, por algumas horas, escolheram acreditar.","Limites claros de papel deixam cada pessoa da equipe mais segura e consistente."],
+21:["Chuva? Nada para","Diferente de muitos parques, a Disney não fecha atrações por causa de uma chuva leve. Muitas continuam funcionando normalmente, e os cast members distribuem capas para quem quiser seguir aproveitando. Além disso, as calçadas foram projetadas para drenar a água rapidamente. O imprevisto já estava no plano.","Planeje o imprevisto antes que ele aconteça. É isso que o cliente chama de confiança."],
+22:["Chão feito para fotos","Nada ali é fruto do acaso. A cor meio marrom, meio terracota do chão perto do Castelo da Cinderela foi escolhida depois de vários testes e estudos feitos em parceria com a Kodak, para deixar as fotos dos visitantes mais bonitas. Repare no contraste com o azul do céu quando for à Disney: a sua foto já foi pensada antes de você chegar.","Ajude o cliente a compartilhar a sua experiência. O que ele fotografa ao sair?"],
+23:["O prato secreto","No restaurante Be Our Guest, há uma sobremesa secreta que não aparece no cardápio. Para prová-la, é preciso dizer uma senha e pedir pela “The Grey Stuff”. O nome é uma referência a um trecho musical de A Bela e a Fera. Quem conhece o segredo se sente parte de um clube especial, e sai contando para todo mundo.","Segredos para clientes fiéis criam pertencimento e conversa."],
+24:["Vida no subsolo","Debaixo dos parques existe uma complexa rede de túneis. É por ali que circulam entregas, funcionários e personagens. É por isso que você nunca vê caminhões de entrega, nem um personagem sem máscara, comendo, conversando com personagens de outras histórias ou fora do seu território. O palco fica em cima; o bastidor, embaixo.","Separe o palco do bastidor. O cliente não precisa ver a cozinha."],
+25:["Centenas de Mickeys escondidos","Em pedrinhas ao redor de um bueiro, escondidas numa parede, pintadas no tampo de uma mesa, no tapa-olho dos cavalos, em cordas enroladas ou no formato de um espelho: há centenas de Mickeys escondidos pelos parques, de todos os tamanhos e nos lugares mais inesperados. Não, você não está ficando louco se começar a vê-los por todo lado. Você já encontrou algum?","Assinaturas sutis da marca transformam o ambiente em descoberta."],
+26:["Barba no tamanho certo","Por muitos anos, os funcionários da Disney não podiam ter barba nem bigode. Hoje eles estão liberados, mas com regras bem precisas: os pelos não podem passar de 0,6 cm, bigodes sem barba podem ir só até o canto da boca, e costeletas ou bigodes que se ligam às costeletas não são permitidos. O padrão é tão claro que não deixa espaço para dúvidas.","Padrões claros e objetivos evitam interpretações e cobranças injustas."],
+27:["De joelhos, como uma criança","Os Imagineers, responsáveis por criar parques, atrações e experiências, são conhecidos pela obsessão com a excelência. Um dos exemplos mais marcantes: eles usam joelheiras para testar tudo na altura de uma criança. A Disney tem como princípio a “empatia total”, ver o mundo pelos olhos do visitante. E quem são os visitantes mais valiosos para a Disney? As crianças, claro.","Já viveu a jornada do seu cliente do ponto de vista dele? Literalmente?"]
+};
+const L2={1: "Repare em como você indica um caminho ou entrega algo. Gestos abertos acolhem.", 2: "Em momentos tensos, escolha palavras que acalmam antes de resolver o problema.", 3: "Cuide do primeiro contato: o ambiente, o tom de voz e o cuidado com o espaço.", 4: "Mesmo numa tarefa de rotina, você está sendo visto. Faça com presença e simpatia.", 5: "Responda como a equipe toda responderia. Na dúvida, alinhe antes com seu gestor.", 6: "Seu uniforme e sua aparência também falam pela empresa. Cuide deles.", 7: "Combine com o time sinais discretos para pedir ajuda sem expor o cliente.", 8: "Perceba em que momento da jornada o cliente está e adapte o seu atendimento.", 9: "A espera parece menor quando o cliente é bem tratado. Encurte a jornada com atenção.", 10: "Uma brincadeira leve ou um elogio sincero transformam um momento comum.", 11: "Pequenas surpresas e cuidados extras são lembrados por muito tempo.", 12: "Fique atento ao barulho e às conversas paralelas perto do cliente.", 13: "Bom atendimento é sentido, não forçado. Seja natural.", 14: "Conheça bem a empresa e os produtos para responder com segurança e orgulho.", 15: "Faça o seu trabalho bem feito mesmo quando ninguém está vendo.", 16: "Antecipe o que o cliente vai precisar antes que ele precise pedir.", 17: "Troque “não sei” por “vou descobrir para você”. E descubra de verdade.", 18: "Viu um problema pequeno? Resolva na origem antes que ele cresça.", 19: "Esteja atento ao ambiente sem deixar o cliente desconfortável.", 20: "Conheça o seu papel e faça muito bem feito o que é seu.", 21: "Imprevistos acontecem. Mantenha a calma e mostre que existe um plano.", 22: "Ajude o cliente a ter um bom momento para lembrar e contar aos outros.", 23: "Trate o cliente fiel como especial. Lembre do nome e das preferências dele.", 24: "Problemas internos ficam no bastidor. Na frente do cliente, só o melhor.", 25: "Deixe a sua marca nos detalhes do que você entrega.", 26: "Siga os padrões da empresa: eles existem para que todos sejam vistos igualmente bem.", 27: "Coloque-se no lugar do cliente. Como você gostaria de ser atendido?"};
+const Q2=["Escolho palavras que acalmam o cliente, mesmo sob pressão.", "Cuido do ambiente e das sensações que o cliente percebe.", "Resolvo problemas sem que o cliente veja a bagunça.", "Mantenho a energia e a simpatia até nas tarefas comuns.", "Atendo de forma coerente com a equipe e a empresa.", "Me coloco no lugar do cliente antes de agir."];
+const IC={1: `<path d="M16 42V26l-4-6 4-2 5 5V8a3 3 0 0 1 6 0v12V6a3 3 0 0 1 6 0v18l3-4a3 3 0 0 1 5 3l-6 12v7"/>`, 2: `<circle cx="17" cy="14" r="5"/><circle cx="33" cy="18" r="4"/><path d="M8 40c0-8 4-14 9-14s9 6 9 14M26 40c0-7 3-12 7-12s7 5 7 12"/><path d="M22 6l4-2" />`, 3: `<path d="M14 44h20l3-22H11z"/><path d="M11 22c0-5 4-8 7-6 1-4 7-5 9-1 3-3 9-1 8 5"/><path d="M20 10c-2-3 2-5 0-8M28 10c-2-3 2-5 0-8"/>`, 4: `<path d="M30 4l-4 26"/><path d="M18 30h16l2 12H16z"/><path d="M8 44c4-4 8 0 12-3"/><circle cx="38" cy="12" r="2"/><circle cx="42" cy="20" r="1.5"/>`, 5: `<circle cx="24" cy="26" r="11"/><circle cx="12" cy="12" r="7"/><circle cx="36" cy="12" r="7"/><path d="M20 30c2 2 6 2 8 0"/>`, 6: `<path d="M17 6l-9 6 4 8 4-2v24h16V18l4 2 4-8-9-6c-1 4-4 6-7 6s-6-2-7-6z"/>`, 7: `<path d="M6 10h28v18H18l-8 7v-7H6z"/><path d="M12 17h16M12 22h10"/><path d="M38 18h4v14h-4v6l-6-6h-8"/>`, 8: `<path d="M4 40l10-14h20l10 14z"/><path d="M14 26l-3 14M24 26v14M34 26l3 14M8 34h32"/>`, 9: `<path d="M24 4v8M16 44V22h16v22M19 22V12h10v10M12 44V30h4M36 44V30h-4"/><path d="M20 4l4 6 4-6"/>`, 10: `<path d="M12 14h24l-3 30H15z"/><path d="M8 14h32M20 8h8v6"/><circle cx="20" cy="26" r="1.5"/><circle cx="28" cy="26" r="1.5"/><path d="M19 33c3 3 7 3 10 0"/>`, 11: `<path d="M14 30c-4 0-6 4-6 8s4 6 6 6 6-2 6-6-2-8-6-8z"/><circle cx="8" cy="24" r="2"/><circle cx="14" cy="22" r="2"/><circle cx="20" cy="24" r="2"/><path d="M34 12c-4 0-6 4-6 8s4 6 6 6 6-2 6-6-2-8-6-8z"/><circle cx="28" cy="6" r="2"/><circle cx="34" cy="4" r="2"/><circle cx="40" cy="6" r="2"/>`, 12: `<path d="M14 40V22a10 10 0 0 1 20 0v18h-6V22a4 4 0 0 0-8 0v18z"/><path d="M8 8c4 2 4 6 0 8M40 8c-4 2-4 6 0 8"/>`, 13: `<path d="M18 36V10l20-5v26"/><circle cx="13" cy="36" r="5"/><circle cx="33" cy="31" r="5"/><path d="M18 16l20-5"/>`, 14: `<circle cx="24" cy="24" r="18"/><path d="M24 24l8-10M24 24l-6 8"/><path d="M24 6v4M42 24h-4M24 42v-4M6 24h4"/>`, 15: `<path d="M10 28c0-8 8-14 18-12l10-6-2 10c2 8-4 16-14 16-6 0-12-3-12-8z"/><circle cx="30" cy="20" r="1.5"/><path d="M20 36l-2 8M26 36v8"/>`, 16: `<path d="M8 40h4M16 36h4M24 32h4"/><path d="M32 18h10l-2 24h-6z"/><path d="M30 18h14M35 14h4"/>`, 17: `<circle cx="24" cy="24" r="18"/><path d="M18 18a6 6 0 1 1 9 5c-2 1-3 3-3 5"/><circle cx="24" cy="34" r="1.5"/>`, 18: `<circle cx="24" cy="24" r="16"/><path d="M13 13l22 22"/><path d="M18 22h12v6H18z"/>`, 19: `<path d="M8 22h32"/><path d="M12 22l4-12h16l4 12"/><circle cx="16" cy="32" r="6"/><circle cx="32" cy="32" r="6"/><path d="M22 32h4"/>`, 20: `<path d="M24 4l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1z"/>`, 21: `<path d="M6 24a18 18 0 0 1 36 0z"/><path d="M24 24v14a4 4 0 0 1-8 0"/><path d="M12 32l-2 4M36 32l-2 4M30 36l-2 4"/>`, 22: `<rect x="6" y="14" width="36" height="26" rx="4"/><circle cx="24" cy="27" r="8"/><path d="M16 14l3-6h10l3 6"/>`, 23: `<path d="M8 28h32a16 16 0 0 1-32 0z"/><path d="M14 20c2-6 8-8 10-4 2-4 8-2 10 4"/><path d="M24 8v4"/>`, 24: `<path d="M4 18h40"/><path d="M10 44V30a14 14 0 0 1 28 0v14"/><path d="M16 44V32a8 8 0 0 1 16 0v12"/><path d="M14 10h20"/>`, 25: `<circle cx="24" cy="28" r="12"/><circle cx="12" cy="14" r="7"/><circle cx="36" cy="14" r="7"/>`, 26: `<path d="M12 18a12 12 0 0 1 24 0v6c0 10-6 18-12 18s-12-8-12-18z"/><path d="M18 30c4-3 8-3 12 0"/><circle cx="19" cy="22" r="1.5"/><circle cx="29" cy="22" r="1.5"/>`, 27: `<circle cx="24" cy="8" r="4"/><path d="M24 12v12l-8 8v10M24 24l8 8"/><path d="M12 36h8M28 36h8"/><circle cx="16" cy="36" r="3"/>`};
+const seen=new Set(JSON.parse((()=>{try{return localStorage.getItem('bb_seen')||'[]'}catch(e){return'[]'}})()));
+const prog=()=>{document.getElementById('progTxt').innerHTML=seen.size+' de 27<span class="lg"> bastidores descobertos</span>';document.getElementById('progBar').style.width=(seen.size/27*100)+'%'};
+const demos={
+ persp:`<div><h3>Experimente a perspectiva forçada</h3><p>Arraste para caminhar pela rua. Na chegada, ela parece longa; na volta para casa, encurta.</p><input type="range" id="pr" min="0" max="100" value="0" aria-label="Posição na rua"></div><svg viewBox="0 0 400 200" id="pv" aria-label="Rua em perspectiva"></svg>`,
+ passos:`<div><h3>Quantos passos até a lixeira?</h3><p>Toque para caminhar. Antes de 30 passos, sempre haverá uma lixeira.</p><p><button class="btn" id="pb" type="button">Dar um passo</button></p></div><svg viewBox="0 0 400 120" id="psv" aria-label="Caminho até a lixeira"></svg>`,
+ chao:`<div><h3>O chão muda de mundo</h3><p>Escolha uma área e veja como piso e cor mudam a sensação.</p><div class="idx" id="cb"></div></div><svg viewBox="0 0 400 160" id="cs" aria-label="Amostra de piso"></svg>`
+};
+document.getElementById('idx').innerHTML=P.map((p,i)=>`<a href="#p${i+1}">${p.t}</a>`).join('');
+let M='g';try{M=localStorage.getItem('bb_mode')||'g'}catch(x){}
+const renderCh=first=>{let seq=0;document.getElementById('chapters').innerHTML=P.map((p,i)=>`<section class="band chap" id="p${i+1}"><div class="wrap"><header class="rv${first?"":" vis"}"><span class="num">${i+1}</span><h2>${p.t}</h2><p>${p.s}</p></header>${i===0?`<p class="tip">✦ Cada quadro guarda um segredo. Toque nos quadros para abrir.</p>`:""}<div class="grid">${p.ids.map(n=>`<button class="card rv${first?"":" vis"}${seen.has(n)?' on':''}" style="transition-delay:${(p.ids.indexOf(n)%3)*.12}s" data-n="${n}" type="button" aria-label="${D[n][0]}"><div class="in"><div class="face front"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true">${IC[n]}</svg><span class="k">Detalhe ${++seq} · Você sabia?</span><h3>${D[n][0]}</h3><span class="hint"><span class="plus">+</span>Toque para descobrir o bastidor</span></div><div class="face back"><p>${D[n][1]}</p><div class="les" data-n="${n}"><b>${M==="e"?"Leve para o seu dia a dia":"Leve para sua empresa"}</b>${M==="e"?L2[n]:D[n][2]}</div><span class="close">Fechar ↑</span></div></div></button>`).join('')}${p.demo?`<div class="demo">${demos[p.demo]}</div>`:''}</div></div></section>`).join('');};renderCh(true);
+document.getElementById('chapters').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;c.classList.toggle('on');seen.add(+c.dataset.n);try{localStorage.setItem('bb_seen',JSON.stringify([...seen]))}catch(x){}prog()});
+prog();
+// perspectiva
+const pv=document.getElementById('pv'),pr=document.getElementById('pr');
+const drawP=()=>{const v=+pr.value/100,len=180-v*90,top=100-len/2;let h=`<rect width="400" height="200" fill="#2b3a67"/><polygon points="${200-8},${top} ${200+8},${top} 360,200 40,200" fill="#c8553d"/>`;for(let k=0;k<6;k++){const y=top+(200-top)*(k/6)**1.6,w=8+k*14;h+=`<rect x="${200-w-40-k*12}" y="${y-10-k*6}" width="${30+k*5}" height="${14+k*8}" fill="#e9b44c" opacity=".85"/><rect x="${200+w+10+k*7}" y="${y-10-k*6}" width="${30+k*5}" height="${14+k*8}" fill="#e9b44c" opacity=".85"/>`}h+=`<polygon points="200,${top-34} 210,${top} 190,${top}" fill="#f3ead8"/><text x="20" y="28" fill="#fff" font-family="Oswald" font-size="15">${v<.5?'Chegada: a rua parece longa':'Saída: a rua parece curta'}</text>`;pv.innerHTML=h};
+pr.addEventListener('input',drawP);drawP();
+// passos
+let st=0;const psv=document.getElementById('psv'),pb=document.getElementById('pb');
+const drawS=()=>{const x=20+st*11.5;psv.innerHTML=`<rect width="400" height="120" rx="14" fill="#f3ead8"/><line x1="20" y1="90" x2="380" y2="90" stroke="#c8553d" stroke-width="4" stroke-dasharray="2 9"/><rect x="362" y="52" width="24" height="34" rx="4" fill="#14213d"/><rect x="358" y="46" width="32" height="8" rx="3" fill="#2b3a67"/><circle cx="${x}" cy="56" r="9" fill="#c8553d"/><rect x="${x-6}" y="66" width="12" height="20" rx="5" fill="#c8553d"/><text x="20" y="30" fill="#14213d" font-family="Oswald" font-size="16" font-weight="700">${st} de 30 passos${st>=30?' · Achou a lixeira!':''}</text>`};
+pb.addEventListener('click',()=>{st=st>=30?0:st+1;pb.textContent=st>=30?'Recomeçar':'Dar um passo';drawS()});drawS();
+// chao
+const Z=[["Rua principal","#b86a4b","Tijolo terracota, clima de cidade antiga"],["Aventura","#8a6b3e","Terra batida e pedras irregulares"],["Fantasia","#d9a9b8","Tons suaves, como um conto"],["Futuro","#7f8fa6","Concreto liso e frio, tecnológico"]];
+const cs=document.getElementById('cs'),cb=document.getElementById('cb');
+const drawC=i=>{const[n,c,d]=Z[i];let t='';for(let r=0;r<4;r++)for(let k=0;k<9;k++)t+=`<rect x="${k*46+(r%2)*23-10}" y="${40+r*30}" width="44" height="28" rx="${i==2?10:i==3?0:3}" fill="${c}" opacity="${.75+((k+r)%3)*.1}"/>`;cs.innerHTML=`<rect width="400" height="160" rx="14" fill="${c}" opacity=".35"/>${t}<text x="16" y="26" fill="currentColor" font-family="Oswald" font-size="15" font-weight="700">${n}: ${d}</text>`;[...cb.children].forEach((b,j)=>b.style.borderColor=j==i?'#c8553d':'')};
+cb.innerHTML=Z.map((z,i)=>`<a href="#" data-i="${i}">${z[0]}</a>`).join('');cb.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();drawC(+a.dataset.i)});drawC(0);
+// diagnóstico
+const sc=P.map(()=>3);
+const drawQ=()=>{document.getElementById('qs').innerHTML=P.map((p,i)=>`<div class="q"><label for="q${i}">${M==='e'?Q2[i]:p.t}<output id="o${i}">3</output></label><input type="range" id="q${i}" min="1" max="5" value="${sc[i]}"></div>`).join('')};drawQ();
+const rad=document.getElementById('rad');
+const drawR=()=>{const W=rad.clientWidth||400,c=W/2,R=c*.62,N=6,pt=(i,r)=>[c+r*Math.sin(i*2*Math.PI/N),c-r*Math.cos(i*2*Math.PI/N)];let h='';for(let g=1;g<=5;g++)h+=`<polygon points="${[...Array(N)].map((_,i)=>pt(i,R*g/5).join(',')).join(' ')}" fill="none" stroke="#ffffff30"/>`;h+=`<polygon points="${sc.map((v,i)=>pt(i,R*v/5).join(',')).join(' ')}" fill="#e9b44c55" stroke="#e9b44c" stroke-width="2.5"/>`;const sm=W<380;P.forEach((p,i)=>{const[x,y]=pt(i,R+(sm?16:22));const a=Math.abs(x-c)<4?'middle':x>c?'start':'end';const lbl=sm?p.t.split(' ').slice(0,2).join(' '):p.t;h+=`<text x="${x}" y="${y+4}" text-anchor="${a}" fill="#dfe4f2" font-size="${sm?11:13}" font-family="Montserrat">${lbl.length>24?lbl.slice(0,22)+'…':lbl}</text>`});rad.innerHTML=h};
+const res=()=>{const tot=sc.reduce((a,b)=>a+b,0),mi=Math.min(...sc),low=P.filter((_,i)=>sc[i]===mi).map(p=>p.t);document.getElementById('res').innerHTML=`<b>${tot} de 30 pontos.</b> ${M==='e'?(tot>=25?'Você já faz muita diferença na experiência do cliente. Continue sendo exemplo para o time.':tot>=17?'Você tem uma boa base. Alguns detalhes podem deixar seu atendimento ainda mais marcante.':'Há muitas oportunidades para você encantar mais. Comece pequeno, um detalhe por vez.'):(tot>=25?'Sua empresa já cuida bem dos bastidores. O próximo passo é tornar isso cultura em toda a equipe.':tot>=17?'Há uma boa base, mas alguns bastidores ainda aparecem para o cliente.':'Há muitas oportunidades de transformar a experiência do seu cliente.')} Comece por: <b>${low.join(', ')}</b>.`;document.getElementById('gap').textContent=`Viu onde sua empresa pode crescer? Comece por “${low[0]}”: é exatamente aí que o trabalho começa.`};
+document.getElementById('qs').addEventListener('input',e=>{const i=+e.target.id.slice(1);sc[i]=+e.target.value;document.getElementById('o'+i).textContent=e.target.value;drawR();res()});
+const ro=new ResizeObserver(drawR);ro.observe(rad);res();
+// formulário
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('lead').addEventListener('submit',e=>{e.preventDefault();const g=id=>document.getElementById(id).value.trim();const er=document.getElementById('err');
+ const d={nome:g('nome'),empresa:g('empresa'),cargo:g('cargo'),whatsapp:g('zap'),email:g('mail'),equipe:g('equipe'),mensagem:g('msg')};
+ if(!d.nome||!d.empresa||!d.whatsapp||!/^\S+@\S+\.\S+$/.test(d.email)){er.textContent='Preencha nome, empresa, WhatsApp e um e-mail válido.';return}
+ const txt=`Olá, Daniel! Li o material Além dos Bastidores e quero levar o treinamento para minha empresa.\n\nNome: ${d.nome}\nEmpresa: ${d.empresa}${d.cargo?'\nCargo: '+d.cargo:''}\nWhatsApp: ${d.whatsapp}\nE-mail: ${d.email}\nEquipe: ${d.equipe}${d.mensagem?'\nMensagem: '+d.mensagem:''}`;
+ const url='https://api.whatsapp.com/send?phone=5585999711108&text='+encodeURIComponent(txt);
+ document.getElementById('formBody').innerHTML=`<div class="ok"><h3>Quase lá!</h3><p>Toque no botão abaixo para enviar sua mensagem pelo WhatsApp. Ela já está pronta.</p><p><a class="btn" href="${url}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a></p><p style="font-size:14px;color:var(--mute)">Se não abrir, chame no (85) 99971-1108.</p></div>`;
+ window.open(url,'_blank');
+});
+// modo de leitura
+const setM=(m,go,init)=>{M=m;try{localStorage.setItem('bb_mode',m)}catch(x){}document.body.dataset.m=m;document.querySelectorAll('.md').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));document.getElementById('sw').innerHTML=m==='e'?'⇄ <span class="lg">Ver versão para </span><span class="sm">Versão </span>líderes':'⇄ <span class="lg">Ver versão para </span><span class="sm">Versão </span>equipe';document.getElementById('dh').textContent=m==='e'?'E você, como está nos bastidores?':'E a sua empresa, como está nos bastidores?';document.getElementById('dl').textContent=m==='e'?'Dê uma nota de 1 a 5 para cada frase, pensando no seu dia a dia de trabalho. O resultado aparece na hora e fica só com você.':'Dê uma nota de 1 a 5 para cada princípio, pensando no dia a dia real da sua operação. O resultado aparece na hora e fica só com você.';document.querySelectorAll('.les').forEach(l=>{const n=+l.dataset.n;l.innerHTML=`<b>${m==='e'?'Leve para o seu dia a dia':'Leve para sua empresa'}</b>${m==='e'?L2[n]:D[n][2]}`});drawQ();drawR();res();if(go)document.getElementById('principios').scrollIntoView({behavior:'smooth'})};
+document.querySelectorAll('.md').forEach(b=>b.addEventListener('click',()=>setM(b.dataset.m,true)));
+document.getElementById('sw').addEventListener('click',()=>setM(M==='e'?'g':'e',false));
+const ord=P.flatMap(p=>p.ids);
+document.getElementById('cm').innerHTML=ord.map((n,k)=>`<label><input type="checkbox" value="${n}">${k+1}. ${D[n][0]}</label>`).join('');
+const pick=[];const mine=document.getElementById('mine');
+const drawMine=()=>{if(!pick.length){mine.innerHTML='<h3>Minha lista</h3><p>Marque acima os detalhes que você quer praticar.</p>';return}const txt='Meu compromisso com os bastidores:\n'+pick.map((n,k)=>`${k+1}. ${D[n][0]}: ${L2[n]}`).join('\n');mine.innerHTML=`<h3>Minha lista</h3><ol>${pick.map(n=>`<li><b>${D[n][0]}</b>: ${L2[n]}</li>`).join('')}</ol><button class="btn" type="button" id="cpm">Copiar minha lista</button>`;document.getElementById('cpm').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText(txt);ev.target.textContent='Copiado!'}catch(x){ev.target.textContent='Não foi possível copiar'}})};
+document.getElementById('cm').addEventListener('change',e=>{const n=+e.target.value;if(e.target.checked){if(pick.length>=3){e.target.checked=false;return}pick.push(n)}else pick.splice(pick.indexOf(n),1);drawMine()});
+drawMine();setM(M,false,true);
+// estrelas e revelação
+const cv=document.getElementById('stars'),cx=cv.getContext('2d'),mo=matchMedia('(prefers-reduced-motion:reduce)').matches;let S=[];
+const sz=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;S=[...Array(Math.round(innerWidth/9))].map(()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:(Math.random()*1.3+.3)*devicePixelRatio,p:Math.random()*6.3,v:Math.random()*.02+.005}))};
+const tw=()=>{cx.clearRect(0,0,cv.width,cv.height);for(const t of S){t.p+=t.v;cx.globalAlpha=.25+.6*Math.abs(Math.sin(t.p));cx.fillStyle=t.r>1.6?'#ffe6a3':'#ffffff';cx.beginPath();cx.arc(t.x,t.y,t.r,0,6.3);cx.fill()}if(!mo)requestAnimationFrame(tw)};
+addEventListener('resize',sz);sz();tw();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+// faísca ao virar cartão
+document.addEventListener('click',e=>{if(mo||!e.target.closest('.card,.btn'))return;for(let i=0;i<10;i++){const d=document.createElement('i');const a=Math.random()*6.3,r=30+Math.random()*40;d.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:6px;height:6px;border-radius:50%;background:#ffe08a;box-shadow:0 0 8px #f6c75a;pointer-events:none;z-index:9;transition:transform .7s ease-out,opacity .7s`;document.body.appendChild(d);requestAnimationFrame(()=>{d.style.transform=`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px)`;d.style.opacity=0});setTimeout(()=>d.remove(),750)}});
+}
+</script>
+</body>
+</html>
