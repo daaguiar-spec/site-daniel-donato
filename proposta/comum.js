@@ -52,8 +52,15 @@ P.opcaoDe = function(prop){
 P.efetivo = function(prop){
   var o = P.opcaoDe(prop); return o ? P.dadosOpcao(prop.dados, o) : (prop.dados || {});
 };
+P.pct = function(n){ return String(Math.round(P.num(n) * 10) / 10).replace('.', ',') + '%'; };
+/* parcelas em R$ (valores fixos; a última é o restante) só valem sem opções */
+P.parcelasEmReais = function(d){ return (d || {}).pagamentoTipo === 'rs' && !(d.opcoes && d.opcoes.ativo && P.opcoesValidas(d).length > 1); };
 P.parcelas = function(d){
   var t = P.total(d), lista = d.pagamento || [], soma = 0;
+  if (P.parcelasEmReais(d)) return lista.map(function(p, i){
+    var v = i === lista.length - 1 ? Math.round((t - soma) * 100) / 100 : Math.round(P.num(p.valor) * 100) / 100;
+    soma += v; return { percentual: t ? Math.round(v / t * 1000) / 10 : 0, quando: p.quando || '', valor: v };
+  });
   return lista.map(function(p, i){
     var v = i === lista.length - 1 ? Math.round((t - soma) * 100) / 100 : Math.round(t * P.num(p.percentual)) / 100;
     soma += v; return { percentual: P.num(p.percentual), quando: p.quando || '', valor: v };
@@ -147,10 +154,10 @@ P.ajustaViagem = function(texto, d){
 P.campos = function(prop, modelo){
   var d = P.efetivo(prop), det = d.detalhes || {}, ct = prop.contratante || {}, cd = (modelo && modelo.contratada) || {}, pgc = (modelo && modelo.pagamento) || {};
   var lista = P.parcelas(d);
-  var parc = lista.map(function(p){ return p.percentual + '% (' + P.brl(p.valor) + ') ' + p.quando; });
+  var parc = lista.map(function(p){ return P.pct(p.percentual) + ' (' + P.brl(p.valor) + ') ' + p.quando; });
   var pg = parc.length > 1 ? parc.slice(0, -1).join('; ') + ' e ' + parc[parc.length - 1] : (parc[0] || '');
   var ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
-  var itens = lista.map(function(p, i){ return (ROM[i] || (i + 1)) + '. ' + P.brl(p.valor) + ' (' + P.extenso(p.valor) + '), correspondentes a ' + p.percentual + '% do valor total, ' + p.quando + (i === lista.length - 1 ? '.' : ';'); }).join('\n');
+  var itens = lista.map(function(p, i){ return (ROM[i] || (i + 1)) + '. ' + P.brl(p.valor) + ' (' + P.extenso(p.valor) + '), correspondentes a ' + P.pct(p.percentual) + ' do valor total, ' + p.quando + (i === lista.length - 1 ? '.' : ';'); }).join('\n');
   function semPonto(x){ return String(x || '').trim().replace(/[.;]+$/, ''); }
   var banco = [pgc.titular, pgc.pixExibido ? 'Chave Pix (' + (pgc.pixTipo || 'chave') + '): ' + pgc.pixExibido : '', pgc.banco ? 'Banco: ' + pgc.banco : '', pgc.agencia ? 'Agência: ' + pgc.agencia : '', pgc.conta ? 'Conta: ' + pgc.conta : ''].filter(Boolean).join(' · ');
   return {

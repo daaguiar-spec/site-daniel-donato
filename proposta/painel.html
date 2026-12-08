@@ -148,9 +148,9 @@ input:focus,textarea:focus,select:focus{border-color:#C9A45C;outline:none}
 <main id="app"><div class="carreg">Carregando…</div></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/apresentacao/conteudo.js?v=20261127b"></script>
-<script src="modelo.js?v=20261127b"></script>
-<script src="comum.js?v=20261127b"></script>
+<script src="/apresentacao/conteudo.js?v=20261208a"></script>
+<script src="modelo.js?v=20261208a"></script>
+<script src="comum.js?v=20261208a"></script>
 <script>
 (function(){
 var P = window.PROPOSTA_UTIL, C = window.CONTEUDO || {}, M = window.MODELO_PROPOSTA || {}, esc = P.esc;
@@ -376,7 +376,7 @@ function blocoPagamentos(p){
   parc.forEach(function(x, i){
     var pg = pagos.filter(function(y){ return y.parcela === i && y.pago; })[0];
     h += '<div class="pedido" style="border-color:' + (pg ? 'rgba(127,192,143,.5)' : '#3A3226') + ';background:none;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">' +
-      '<span><b>' + (i + 1) + 'ª parcela · ' + P.brl(x.valor) + '</b><br><small style="color:#9C8F78;text-transform:none;letter-spacing:0;font-size:13px;display:inline">' + x.percentual + '% ' + esc(x.quando) + (pg ? ' · recebida em ' + P.data(pg.quando) : '') + '</small></span>' +
+      '<span><b>' + (i + 1) + 'ª parcela · ' + P.brl(x.valor) + '</b><br><small style="color:#9C8F78;text-transform:none;letter-spacing:0;font-size:13px;display:inline">' + P.pct(x.percentual) + ' ' + esc(x.quando) + (pg ? ' · recebida em ' + P.data(pg.quando) : '') + '</small></span>' +
       '<span class="links" style="margin:0">' + (pg ? '<button class="sec" data-pago="' + i + '" data-v="0">Desmarcar</button>' :
         '<button class="sec" data-cobrar="' + i + '">Cobrar no WhatsApp</button><button class="g" data-pago="' + i + '" data-v="1">Marcar como recebida</button>') + '</span></div>';
   });
@@ -730,7 +730,7 @@ function editor(){
     inp('fMotDesc', 'Motivo do desconto (aparece para o cliente)', d.motivoDesconto, 'text', 'motdesc', 'placeholder="Ex.: Condição especial para quem participou do Almoço Mágico"') +
     blocoViagem(d) +
     '<div class="tot" id="tot"></div>' +
-    '<h2 style="margin-top:20px">Parcelas <span class="pd" data-pd="dados.pagamento"></span></h2><div id="parcelas"></div><button class="add" data-acao="addParc">+ Parcela</button><p class="dica" id="somaPct"></p>' +
+    '<h2 style="margin-top:20px">Parcelas <span class="dtipo ptipo" id="ptipo"><button type="button" data-pt="pct">%</button><button type="button" data-pt="rs">R$</button></span> <span class="pd" data-pd="dados.pagamento"></span></h2><div id="parcelas"></div><button class="add" data-acao="addParc">+ Parcela</button><p class="dica" id="somaPct"></p>' +
     '<div style="margin-top:14px">' + area('fObs', 'Observações (opcional)', d.observacoes) + '</div></section>' +
 
     blocoPagamentos(p) +
@@ -774,6 +774,13 @@ app.addEventListener('change', function(e){
   if (!S.atual) return;
   if (e.target.id === 'fOpAtivo'){ var on = e.target.checked; ['modoOpcoes'].forEach(function(id){ document.getElementById(id).classList.toggle('hidden', !on); }); ['modoItens','caixaDesc'].forEach(function(id){ document.getElementById(id).classList.toggle('hidden', on); }); }
   if (e.target.name === 'viaModo' || e.target.name === 'viaIt'){ mudouViagem(); marcaSujo(e); }
+  if (e.target.id === 'fOpAtivo' && e.target.checked && document.querySelector('#parcelas [data-k=valor]')){
+    /* com opções, parcelas voltam para percentual */
+    e.target.checked = false; var c0 = coleta(), pr = P.parcelas(c0.dados), acc = 0; e.target.checked = true;
+    S.atual.dados = coleta().dados; delete S.atual.dados.pagamentoTipo;
+    S.atual.dados.pagamento = pr.map(function(x, i){ var pc = i === pr.length - 1 ? Math.round((100 - acc) * 10) / 10 : Math.round(x.percentual * 10) / 10; acc += pc; return { percentual: pc, quando: x.quando }; });
+    desenhaParcelas(); toast('Com opções, as parcelas ficam em percentual.');
+  } else if (e.target.id === 'fOpAtivo') desenhaParcelas();
   if (e.target.id === 'fOpAtivo' || e.target.name === 'opRec') marcaSujo(e);
 });
 addEventListener('beforeunload', function(e){ if (S.sujo){ e.preventDefault(); e.returnValue = ''; } });
@@ -787,8 +794,16 @@ function desenhaItens(){
   }).join('');
 }
 function desenhaParcelas(){
-  document.getElementById('parcelas').innerHTML = (S.atual.dados.pagamento || []).map(function(pg, i){
-    return '<div class="linha pg" data-p="' + i + '"><input aria-label="Percentual" inputmode="decimal" value="' + esc(pg.percentual) + '" data-k="percentual" placeholder="%"><input aria-label="Quando" value="' + esc(pg.quando) + '" data-k="quando" placeholder="Quando (ex.: na assinatura)"><button class="mini" data-acao="tiraParc" data-i="' + i + '" aria-label="Remover parcela">×</button></div>';
+  var d = S.atual.dados, rs = d.pagamentoTipo === 'rs', l = d.pagamento || [];
+  var opc = d.opcoes && d.opcoes.ativo; if (opc && rs){ rs = false; d.pagamentoTipo = ''; }
+  var pt = document.getElementById('ptipo');
+  if (pt){ [].forEach.call(pt.children, function(b){ b.classList.toggle('on', (b.dataset.pt === 'rs') === rs); b.disabled = !!opc && b.dataset.pt === 'rs'; b.title = opc && b.dataset.pt === 'rs' ? 'Com opções, as parcelas são em percentual' : ''; }); }
+  document.getElementById('parcelas').innerHTML = l.map(function(pg, i){
+    var ult = i === l.length - 1;
+    var campo = rs ? (ult ? '<input aria-label="Valor" value="restante" data-k="valor" readonly title="A última parcela é sempre o restante" style="color:#9C8F78">' :
+        '<input aria-label="Valor em reais" inputmode="decimal" value="' + esc(P.num(pg.valor) ? String(pg.valor).replace('.', ',') : '') + '" data-k="valor" placeholder="R$">') :
+      '<input aria-label="Percentual" inputmode="decimal" value="' + esc(pg.percentual == null ? '' : String(pg.percentual).replace('.', ',')) + '" data-k="percentual" placeholder="%">';
+    return '<div class="linha pg" data-p="' + i + '">' + campo + '<input aria-label="Quando" value="' + esc(pg.quando) + '" data-k="quando" placeholder="Quando (ex.: na assinatura)"><button class="mini" data-acao="tiraParc" data-i="' + i + '" aria-label="Remover parcela">×</button></div>';
   }).join('');
 }
 function desenhaResultados(){
@@ -823,8 +838,10 @@ function coleta(){
     return { nome: l.querySelector('[data-k=nome]').value.trim(), descricao: l.querySelector('[data-k=descricao]').value.trim(), valor: P.num(l.querySelector('[data-k=valor]').value) };
   });
   d.pagamento = [].map.call(document.querySelectorAll('#parcelas .linha'), function(l){
-    return { percentual: P.num(l.querySelector('[data-k=percentual]').value), quando: l.querySelector('[data-k=quando]').value.trim() };
+    var pc = l.querySelector('[data-k=percentual]'), vl = l.querySelector('[data-k=valor]');
+    return pc ? { percentual: P.num(pc.value), quando: l.querySelector('[data-k=quando]').value.trim() } : { valor: vl.readOnly ? 0 : P.num(vl.value), quando: l.querySelector('[data-k=quando]').value.trim() };
   });
+  if (document.querySelector('#parcelas [data-k=valor]')) d.pagamentoTipo = 'rs'; else delete d.pagamentoTipo;
   var ld = lerDesc('fDesc', P.subtotal(d)); d.desconto = ld.valor; if (ld.pct) d.descontoPct = ld.pct; else delete d.descontoPct; d.formaPagamento = v('fForma'); d.motivoDesconto = v('fMotDesc');
   if (opAtivo){ var vs = P.opcoesValidas(d); if (vs.length){ var o0 = vs.filter(function(o){ return o.recomendada; })[0] || vs[0];
     d.itens = [{ nome: o0.nome, descricao: [o0.carga_horaria, o0.participantes].filter(Boolean).join(' · '), valor: P.num(o0.valor) }]; d.desconto = P.num(o0.desconto); if (o0.descontoPct) d.descontoPct = o0.descontoPct; else delete d.descontoPct;
@@ -871,6 +888,15 @@ document.addEventListener('click', function(e){
   marcaSujo();
 }, true);
 
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('#ptipo button'); if (!b || b.disabled || !S.atual) return;
+  e.preventDefault(); e.stopPropagation();
+  var c = coleta(), d = c.dados, novo = b.dataset.pt, ant = P.parcelas(d);
+  if ((novo === 'rs') === (d.pagamentoTipo === 'rs')) return;
+  if (novo === 'rs'){ d.pagamentoTipo = 'rs'; d.pagamento = ant.map(function(x){ return { valor: x.valor, quando: x.quando }; }); }
+  else { delete d.pagamentoTipo; var acc = 0; d.pagamento = ant.map(function(x, i){ var pc = i === ant.length - 1 ? Math.round((100 - acc) * 10) / 10 : Math.round(x.percentual * 10) / 10; acc += pc; return { percentual: pc, quando: x.quando }; }); }
+  S.atual.dados = d; desenhaParcelas(); marcaSujo();
+}, true);
 function recalcula(){
   if (!document.getElementById('tot')) return;
   mostraDescCalc();
@@ -878,19 +904,26 @@ function recalcula(){
   var vsR = P.opcoesValidas(d);
   if (d.opcoes && d.opcoes.ativo){
     document.getElementById('tot').innerHTML = vsR.length ? vsR.map(function(o){ return '<span>' + esc(o.nome) + (o.recomendada ? ' ★' : '') + ' <b>' + P.brl(P.total(P.dadosOpcao(d, o))) + '</b></span>'; }).join('') : '<span style="color:#F0B4A6">Preencha nome e valor de pelo menos uma opção.</span>';
-    document.getElementById('somaPct').innerHTML = vsR.map(function(o){ return esc(o.nome) + ': ' + P.parcelas(P.dadosOpcao(d, o)).map(function(x){ return x.percentual + '% = ' + P.brl(x.valor); }).join(' + '); }).join('<br>');
+    document.getElementById('somaPct').innerHTML = vsR.map(function(o){ return esc(o.nome) + ': ' + P.parcelas(P.dadosOpcao(d, o)).map(function(x){ return P.pct(x.percentual) + ' = ' + P.brl(x.valor); }).join(' + '); }).join('<br>');
     return;
   }
   document.getElementById('tot').innerHTML = (P.num(d.desconto) ? '<span>Subtotal ' + P.brl(P.subtotal(d)) + '</span>' : '') + '<span>Total <b>' + P.brl(P.total(d)) + '</b></span>';
-  var soma = (d.pagamento || []).reduce(function(a, x){ return a + P.num(x.percentual); }, 0);
-  document.getElementById('somaPct').innerHTML = P.parcelas(d).map(function(x){ return x.percentual + '% = ' + P.brl(x.valor); }).join(' · ') + (soma !== 100 ? ' <b style="color:#F0B4A6">· As parcelas somam ' + soma + '%, não 100%.</b>' : '');
+  if (P.parcelasEmReais(d)){
+    var pr = P.parcelas(d), ult = pr[pr.length - 1];
+    document.getElementById('somaPct').innerHTML = pr.map(function(x, i){ return (i === pr.length - 1 && pr.length > 1 ? 'restante ' : '') + P.brl(x.valor) + ' (' + P.pct(x.percentual) + ')'; }).join(' · ') +
+      (ult && ult.valor < 0 ? ' <b style="color:#F0B4A6">· As parcelas passam do total.</b>' : ult && pr.length > 1 && ult.valor === 0 ? ' <b style="color:#F0B4A6">· Não sobra nada para a última parcela.</b>' : '');
+    return;
+  }
+  var soma = Math.round((d.pagamento || []).reduce(function(a, x){ return a + P.num(x.percentual); }, 0) * 10) / 10;
+  document.getElementById('somaPct').innerHTML = P.parcelas(d).map(function(x){ return P.pct(x.percentual) + ' = ' + P.brl(x.valor); }).join(' · ') + (soma !== 100 ? ' <b style="color:#F0B4A6">· As parcelas somam ' + soma + '%, não 100%.</b>' : '');
 }
 
 /* salvar / publicar */
 function valida(c){
   if (c.dados.opcoes && c.dados.opcoes.ativo){ if (!P.opcoesValidas(c.dados).length) return 'Preencha nome e valor de pelo menos uma opção.'; }
   else if (!c.dados.itens.length || !c.dados.itens.some(function(i){ return i.nome && i.valor > 0; })) return 'Coloque pelo menos um item com valor.';
-  var soma = c.dados.pagamento.reduce(function(a, x){ return a + x.percentual; }, 0);
+  if (P.parcelasEmReais(c.dados)){ var pr = P.parcelas(c.dados); if (pr.length && pr[pr.length - 1].valor <= 0 && pr.length > 1) return 'As parcelas em R$ passam do total (ou não sobra valor para a última).'; return ''; }
+  var soma = Math.round(c.dados.pagamento.reduce(function(a, x){ return a + x.percentual; }, 0) * 10) / 10;
   if (c.dados.pagamento.length && soma !== 100) return 'As parcelas precisam somar 100% (hoje somam ' + soma + '%).';
   return '';
 }
@@ -989,7 +1022,7 @@ app.addEventListener('click', function(e){
   var a = b.dataset.acao; if (!a) return;
   var c, i = +b.dataset.i;
   if (a === 'addItem' || a === 'tiraItem'){ c = coleta(); S.atual.dados = c.dados; if (a === 'addItem') c.dados.itens.push({ nome: '', descricao: '', valor: '' }); else c.dados.itens.splice(i, 1); desenhaItens(); marcaSujo(); }
-  else if (a === 'addParc' || a === 'tiraParc'){ c = coleta(); S.atual.dados = c.dados; if (a === 'addParc') c.dados.pagamento.push({ percentual: 0, quando: '' }); else c.dados.pagamento.splice(i, 1); desenhaParcelas(); marcaSujo(); }
+  else if (a === 'addParc' || a === 'tiraParc'){ c = coleta(); S.atual.dados = c.dados; if (a === 'addParc') c.dados.pagamento.push({ percentual: 0, valor: 0, quando: '' }); else c.dados.pagamento.splice(i, 1); desenhaParcelas(); marcaSujo(); }
   else if (a === 'addRes' || a === 'tiraRes'){ c = coleta(); S.atual.dados = c.dados; if (a === 'addRes') c.dados.resultados.push({ titulo: '', texto: '' }); else c.dados.resultados.splice(i, 1); desenhaResultados(); marcaSujo(); }
   else if (a === 'addCl' || a === 'tiraCl' || a === 'sobe'){
     c = coleta(); S.atual.contrato = c.contrato; var cl = c.contrato.clausulas;

@@ -356,10 +356,10 @@ mark.falta{background:#FFE7B0;color:#7A5200;padding:0 4px;border-radius:3px}
 
 <main id="app"><div class="carreg">Carregando a sua proposta…</div></main>
 
-<script src="/apresentacao/conteudo.js?v=20261127b"></script>
-<script src="modelo.js?v=20261127b"></script>
-<script src="comum.js?v=20261127b"></script>
-<script src="qrcode.js?v=20261127b"></script>
+<script src="/apresentacao/conteudo.js?v=20261208a"></script>
+<script src="modelo.js?v=20261208a"></script>
+<script src="comum.js?v=20261208a"></script>
+<script src="qrcode.js?v=20261208a"></script>
 <script>
 (function(){
 var P = window.PROPOSTA_UTIL, C = window.CONTEUDO || {}, M = window.MODELO_PROPOSTA || {};
@@ -574,7 +574,7 @@ function vistaProposta(p, d, st, mud){
           '<h3>' + esc(o.nome) + '</h3>' + ([o.carga_horaria, o.participantes].filter(Boolean).length ? '<p class="op-det">' + esc([o.carga_horaria, o.participantes].filter(Boolean).join(' · ')) + '</p>' : '') +
           (o.descricao ? '<p class="op-desc">' + esc(o.descricao) + '</p>' : '') +
           (P.num(o.desconto) ? '<s class="op-de">' + P.brl(o.valor) + '</s>' : '') + '<b class="op-val">' + P.brl(P.total(dd)) + '</b>' + seloDesconto(o.valor, o.desconto, d.motivoDesconto) +
-          '<ul class="op-parc">' + pc.map(function(x){ return '<li><b>' + x.percentual + '% · ' + P.brl(x.valor) + '</b> ' + esc(x.quando) + '</li>'; }).join('') + '</ul></div>';
+          '<ul class="op-parc">' + pc.map(function(x){ return '<li><b>' + P.pct(x.percentual) + ' · ' + P.brl(x.valor) + '</b> ' + esc(x.quando) + '</li>'; }).join('') + '</ul></div>';
       }).join('') + '</div>';
   } else {
   if (vsOp.length === 1) d = P.dadosOpcao(d, vsOp[0]);
@@ -590,7 +590,7 @@ function vistaProposta(p, d, st, mud){
   h += '<div class="total"><small>Investimento total</small><b>' + (mud.campos.total ? '<s>' + P.brl(mud.campos.total.antes) + '</s>' : '') + P.brl(P.total(d)) + '</b></div>';
   if (P.num(d.desconto)) h += seloDesconto(P.subtotal(d), d.desconto, d.motivoDesconto);
   var parc = P.parcelas(d);
-  if (parc.length) h += '<div class="parc">' + parc.map(function(x){ return '<div><small>' + x.percentual + '%' + (mud.campos.pagamento ? ' <span class="mudou">alterado</span>' : '') + '</small><b>' + P.brl(x.valor) + '</b><span>' + esc(x.quando) + '</span></div>'; }).join('') + '</div>';
+  if (parc.length) h += '<div class="parc">' + parc.map(function(x){ return '<div><small>' + P.pct(x.percentual) + '' + (mud.campos.pagamento ? ' <span class="mudou">alterado</span>' : '') + '</small><b>' + P.brl(x.valor) + '</b><span>' + esc(x.quando) + '</span></div>'; }).join('') + '</div>';
   }
   h += '<div class="cond">' + (String(d.motivoDesconto || '').trim() && (P.num(d.desconto) || P.opcoesValidas(d).some(function(o){ return P.num(o.desconto); })) ? '<span><b>Condição especial:</b> ' + esc(d.motivoDesconto) + (mud.campos.motivoDesconto ? '<span class="mudou">alterado</span>' : '') + '</span>' : '') + (d.formaPagamento ? '<span><b>Forma de pagamento:</b> ' + esc(d.formaPagamento) + (mud.campos.formaPagamento ? '<span class="mudou">alterado</span>' : '') + '</span>' : '') +
     (P.viagemModo(d) && P.viagemModo(d) !== 'sem' ? '<span><b>Despesas de viagem:</b> ' + esc((d.viagem.texto || '').trim() || P.viagemTextoCliente(d)) + (mud.campos.viagem ? '<span class="mudou">alterado</span>' : '') + '</span>' : '') +
@@ -680,7 +680,7 @@ function blocoPagamento(p){
   var h = '<section class="bloco noprint" id="pagamento"><div class="kicker">Pagamento</div><h2>' + (prox < 0 ? 'Tudo <em>pago.</em> Obrigado!' : 'Pague com <em>Pix</em>.') + '</h2><div class="parcs">';
   parc.forEach(function(x, i){
     var pg = pago(i);
-    h += '<div class="' + (i === prox ? 'prox' : '') + '"><span><b>' + (i + 1) + 'ª parcela · ' + P.brl(x.valor) + '</b><small>' + x.percentual + '% ' + esc(x.quando) + '</small></span>' +
+    h += '<div class="' + (i === prox ? 'prox' : '') + '"><span><b>' + (i + 1) + 'ª parcela · ' + P.brl(x.valor) + '</b><small>' + P.pct(x.percentual) + ' ' + esc(x.quando) + '</small></span>' +
       (pg ? '<span class="chip verde">Paga' + (pg.quando ? ' em ' + esc(P.data(pg.quando)) : '') + '</span>' : (i === prox ? '<span class="chip ouro">A pagar</span>' : '<span class="chip cinza">Depois</span>')) + '</div>';
   });
   h += '</div>';
@@ -932,7 +932,7 @@ function pdfProposta(){
   if (gerandoPdf) return; gerandoPdf = true;
   toast('Gerando o PDF da proposta…');
   responder('baixou_pdf_proposta', {}).catch(function(){});
-  var V = '?v=20261127b';
+  var V = '?v=20261208a';
   var libs = (window.html2canvas ? Promise.resolve() : carregaScript('vendor/html2canvas.min.js?v=1'))
     .then(function(){ return window.jspdf ? null : carregaScript('vendor/jspdf.umd.min.js?v=1'); })
     .then(function(){ return window.PDF_PROPOSTA ? null : carregaScript('pdf.js' + V); });

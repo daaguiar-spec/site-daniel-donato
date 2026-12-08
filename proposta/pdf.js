@@ -123,7 +123,7 @@ function blocos(p, d, info){
         '<div class="hd"><h3>' + esc(o.nome) + '</h3><div class="val">' + (P.num(o.desconto) ? '<s>' + P.brl(o.valor) + '</s>' : '') + P.brl(P.total(dd)) + '</div></div>' +
         ([o.carga_horaria, o.participantes].filter(Boolean).length ? '<p>' + esc([o.carga_horaria, o.participantes].filter(Boolean).join(' · ')) + '</p>' : '') +
         (o.descricao ? '<p>' + esc(o.descricao) + '</p>' : '') +
-        (pc.length ? '<ul>' + pc.map(function(x){ return '<li><b>' + x.percentual + '% · ' + P.brl(x.valor) + '</b> ' + esc(x.quando) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+        (pc.length ? '<ul>' + pc.map(function(x){ return '<li><b>' + P.pct(x.percentual) + ' · ' + P.brl(x.valor) + '</b> ' + esc(x.quando) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
     }).join('') + '</div>';
   } else {
     var dv = vsOp.length === 1 ? P.dadosOpcao(d, vsOp[0]) : d, itens = (dv.itens || []).filter(function(it){ return it && (it.nome || P.num(it.valor)); });
@@ -131,7 +131,7 @@ function blocos(p, d, info){
     if (itens.length > 1 || P.num(dv.desconto)) h += '<table>' + itens.map(function(it){ return '<tr><td>' + esc(it.nome) + (it.descricao ? '<small>' + esc(it.descricao) + '</small>' : '') + '</td><td class="v">' + P.brl(it.valor) + '</td></tr>'; }).join('') +
       (P.num(dv.desconto) ? '<tr><td>Desconto</td><td class="v" style="color:#2F6B3B">− ' + P.brl(dv.desconto) + '</td></tr>' : '') + '</table>';
     var pc = P.parcelas(dv);
-    if (pc.length) h += '<table>' + pc.map(function(x){ return '<tr><td>' + x.percentual + '% ' + esc(x.quando) + '</td><td class="v">' + P.brl(x.valor) + '</td></tr>'; }).join('') + '</table>';
+    if (pc.length) h += '<table>' + pc.map(function(x){ return '<tr><td>' + P.pct(x.percentual) + ' ' + esc(x.quando) + '</td><td class="v">' + P.brl(x.valor) + '</td></tr>'; }).join('') + '</table>';
     if (P.num(dv.desconto) && P.subtotal(dv)){ var pct = Math.round(P.num(dv.desconto) / P.subtotal(dv) * 1000) / 10; h += '<span class="selo">' + String(pct).replace('.', ',') + '% de desconto' + (String(d.motivoDesconto || '').trim() ? ' · ' + esc(d.motivoDesconto) : '') + '</span>'; }
     h += info.cond + '</div>';
   }
