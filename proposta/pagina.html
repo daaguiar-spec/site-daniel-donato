@@ -356,10 +356,10 @@ mark.falta{background:#FFE7B0;color:#7A5200;padding:0 4px;border-radius:3px}
 
 <main id="app"><div class="carreg">Carregando a sua proposta…</div></main>
 
-<script src="/apresentacao/conteudo.js?v=20261208b"></script>
-<script src="modelo.js?v=20261208b"></script>
-<script src="comum.js?v=20261208b"></script>
-<script src="qrcode.js?v=20261208b"></script>
+<script src="/apresentacao/conteudo.js?v=20261210a"></script>
+<script src="modelo.js?v=20261210a"></script>
+<script src="comum.js?v=20261210a"></script>
+<script src="qrcode.js?v=20261210a"></script>
 <script>
 (function(){
 var P = window.PROPOSTA_UTIL, C = window.CONTEUDO || {}, M = window.MODELO_PROPOSTA || {};
@@ -558,7 +558,7 @@ function vistaProposta(p, d, st, mud){
 
   /* o que inclui */
   var vsOp = P.opcoesValidas(d), multi = vsOp.length > 1;
-  var campos = [['Formato', det.formato], ['Data', det.data_evento], ['Local', det.local]].concat(multi ? [] : [['Carga horária', vsOp.length ? (vsOp[0].carga_horaria || det.carga_horaria) : det.carga_horaria], ['Participantes', vsOp.length ? (vsOp[0].participantes || det.participantes) : det.participantes]]).filter(function(x){ return x[1]; });
+  var vmd = P.viagemModo(d), campos = [['Formato', det.formato], ['Data', det.data_evento], ['Local', det.local]].concat(vmd && vmd !== 'sem' && P.viagemOrigem(d) ? [['Saída', P.viagemOrigem(d)]] : []).concat(multi ? [] : [['Carga horária', vsOp.length ? (vsOp[0].carga_horaria || det.carga_horaria) : det.carga_horaria], ['Participantes', vsOp.length ? (vsOp[0].participantes || det.participantes) : det.participantes]]).filter(function(x){ return x[1]; });
   if (campos.length || (d.inclui || []).length){
     h += '<section class="bloco"><div class="kicker">O que você recebe' + (mud.campos.detalhes || mud.campos.inclui ? ' <span class="mudou">alterado</span>' : '') + '</div><h2>Tudo o que está <em>incluído.</em></h2>';
     if (campos.length) h += '<div class="det">' + campos.map(function(x){ return '<div><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>';
@@ -942,7 +942,7 @@ function pdfProposta(){
   if (gerandoPdf) return; gerandoPdf = true;
   toast('Gerando o PDF da proposta…');
   responder('baixou_pdf_proposta', {}).catch(function(){});
-  var V = '?v=20261208b';
+  var V = '?v=20261210a';
   var libs = (window.html2canvas ? Promise.resolve() : carregaScript('vendor/html2canvas.min.js?v=1'))
     .then(function(){ return window.jspdf ? null : carregaScript('vendor/jspdf.umd.min.js?v=1'); })
     .then(function(){ return window.PDF_PROPOSTA ? null : carregaScript('pdf.js' + V); });

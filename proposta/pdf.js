@@ -92,7 +92,7 @@ function blocos(p, d, info){
   function num(){ n++; return (n < 10 ? '0' : '') + n; }
   var vsOp = P.opcoesValidas(d), multi = vsOp.length > 1;
   var ficha = [['Formato', det.formato], ['Carga horária', multi ? '' : (vsOp.length ? (vsOp[0].carga_horaria || det.carga_horaria) : det.carga_horaria)],
-    ['Participantes', multi ? '' : (vsOp.length ? (vsOp[0].participantes || det.participantes) : det.participantes)], ['Local', det.local], ['Data', det.data_evento]].filter(function(x){ return x[1]; });
+    ['Participantes', multi ? '' : (vsOp.length ? (vsOp[0].participantes || det.participantes) : det.participantes)], ['Local', det.local], ['Saída', P.viagemModo(d) && P.viagemModo(d) !== 'sem' ? P.viagemOrigem(d) : ''], ['Data', det.data_evento]].filter(function(x){ return x[1]; });
   if (ficha.length) out.push('<div class="blk"><div class="ficha" style="grid-template-columns:repeat(' + ficha.length + ',1fr)">' + ficha.map(function(x){ return '<div><small>' + esc(x[0]) + '</small><span>' + esc(x[1]) + '</span></div>'; }).join('') + '</div></div>');
 
   var ex = d.experiencia || {}, viv = (ex.vivenciado || []).filter(Boolean), fmt = (ex.formato || []).filter(Boolean);

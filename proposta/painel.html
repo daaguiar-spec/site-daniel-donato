@@ -148,9 +148,9 @@ input:focus,textarea:focus,select:focus{border-color:#C9A45C;outline:none}
 <main id="app"><div class="carreg">Carregando…</div></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/apresentacao/conteudo.js?v=20261208b"></script>
-<script src="modelo.js?v=20261208b"></script>
-<script src="comum.js?v=20261208b"></script>
+<script src="/apresentacao/conteudo.js?v=20261210a"></script>
+<script src="modelo.js?v=20261210a"></script>
+<script src="comum.js?v=20261210a"></script>
 <script>
 (function(){
 var P = window.PROPOSTA_UTIL, C = window.CONTEUDO || {}, M = window.MODELO_PROPOSTA || {}, esc = P.esc;
@@ -511,13 +511,17 @@ function blocoViagem(d){
     (!v.modo && (d.naoInclui || []).some(function(x){ return /passage|hosped|aliment|transporte/i.test(x); }) ? '<p class="dica" style="margin:0 0 8px">Esta proposta fala de viagem no campo "Não incluso". Ao escolher uma opção aqui, apague aquela linha lá para não repetir.</p>' : '') +
     VIA_OPS.map(function(o){ return '<label class="vop' + (v.modo === o[0] ? ' on' : '') + '"><input type="radio" name="viaModo" value="' + o[0] + '"' + (v.modo === o[0] ? ' checked' : '') + '><span><b>' + o[1] + '</b><small>' + o[2] + '</small></span></label>' +
       (o[0] === 'dividido' ? '<div class="vck' + (v.modo === 'dividido' ? '' : ' hidden') + '" id="viaCk">' + P.VIAGEM_ITENS.map(function(x){ return '<label class="' + (sel.indexOf(x[0]) > -1 ? 'on' : '') + '"><input type="checkbox" name="viaIt" value="' + x[0] + '"' + (sel.indexOf(x[0]) > -1 ? ' checked' : '') + '>' + (sel.indexOf(x[0]) > -1 ? '✓ ' : '') + P.esc(x[1].charAt(0).toUpperCase() + x[1].slice(1)) + '</label>'; }).join('') + '</div>' : ''); }).join('') +
-    '<div id="viaTxtCx"' + (v.modo && v.modo !== 'sem' ? '' : ' class="hidden"') + '>' + area('fViaTxt', 'Texto que o cliente vê (montado sozinho, pode editar)', v.texto || P.viagemTextoCliente(d)) +
+    '<div id="viaTxtCx"' + (v.modo && v.modo !== 'sem' ? '' : ' class="hidden"') + '>' +
+    '<div class="g2">' + inp('fViaOri', 'Saída de', v.origem == null ? P.VIAGEM_ORIGEM : v.origem, 'text', '', 'placeholder="Fortaleza/CE"') + inp('fViaDes', 'Cidade do evento', v.destino || '', 'text', '', 'placeholder="Ex.: São Paulo/SP"') +
+    inp('fViaPes', 'Quem viaja', v.pessoas || '', 'text', '', 'placeholder="Ex.: 1 pessoa (palestrante)"') + inp('fViaLog', 'Ida e volta (opcional)', v.logistica || '', 'text', '', 'placeholder="Ex.: chegada na véspera, retorno no dia seguinte"') + '</div>' +
+    area('fViaTxt', 'Texto que o cliente vê (montado sozinho, pode editar)', v.texto || P.viagemTextoCliente(d)) +
     '<p class="dica">O contrato (Parágrafo terceiro da cláusula de pagamento) acompanha a opção escolhida.</p></div></div>';
 }
 function coletaViagem(d){
   var r = document.querySelector('input[name="viaModo"]:checked');
   if (!r){ if (d.viagem && d.viagem.modo) {} else delete d.viagem; return; }
-  d.viagem = { modo: r.value, contratante: [].map.call(document.querySelectorAll('input[name="viaIt"]:checked'), function(x){ return x.value; }), texto: v('fViaTxt') };
+  d.viagem = { modo: r.value, contratante: [].map.call(document.querySelectorAll('input[name="viaIt"]:checked'), function(x){ return x.value; }), texto: v('fViaTxt'),
+    origem: v('fViaOri'), destino: v('fViaDes'), pessoas: v('fViaPes'), logistica: v('fViaLog') };
   if (d.viagem.modo !== 'dividido') d.viagem.contratante = [];
 }
 function mudouViagem(){
@@ -526,9 +530,18 @@ function mudouViagem(){
   document.getElementById('viaCk').classList.toggle('hidden', modo !== 'dividido');
   [].forEach.call(document.querySelectorAll('#viaCk label'), function(l){ var i = l.querySelector('input'); l.classList.toggle('on', i.checked); l.lastChild.textContent = (i.checked ? '✓ ' : '') + l.lastChild.textContent.replace(/^✓ /, ''); });
   document.getElementById('viaTxtCx').classList.toggle('hidden', !modo || modo === 'sem');
-  var d = { viagem: { modo: modo, contratante: [].map.call(document.querySelectorAll('input[name="viaIt"]:checked'), function(x){ return x.value; }) } };
-  document.getElementById('fViaTxt').value = P.viagemTextoCliente(d);
+  atualizaTxtViagem(true);
 }
+/* o texto do cliente se refaz sozinho, a não ser que você tenha editado à mão */
+function atualizaTxtViagem(forcar){
+  var r = document.querySelector('input[name="viaModo"]:checked'), t = document.getElementById('fViaTxt'); if (!t) return;
+  var g = function(id){ var e = document.getElementById(id); return e ? e.value : ''; };
+  var d = { viagem: { modo: r ? r.value : '', contratante: [].map.call(document.querySelectorAll('input[name="viaIt"]:checked'), function(x){ return x.value; }), origem: g('fViaOri'), destino: g('fViaDes'), pessoas: g('fViaPes'), logistica: g('fViaLog') } };
+  var auto = t.dataset.auto;
+  if (forcar || !t.value.trim() || t.value === auto || (auto === undefined && t.value === P.viagemTextoCliente({ viagem: { modo: d.viagem.modo, contratante: d.viagem.contratante } }))){ t.value = P.viagemTextoCliente(d); }
+  t.dataset.auto = P.viagemTextoCliente(d);
+}
+document.addEventListener('input', function(e){ if (/^fVia(Ori|Des|Pes|Log)$/.test(e.target.id)) atualizaTxtViagem(false); }, true);
 
 /* ---- padrões das propostas novas ("Tornar padrão") ---- */
 if (M.contrato && M.contrato.cidadeForo === undefined) M.contrato.cidadeForo = M.cidadeForo || '';
@@ -575,7 +588,8 @@ document.addEventListener('click', function(e){
   var c = coleta(), cam = b.dataset.pdsalva || b.dataset.pdvolta, nome = rotuloPadrao(cam);
   if (b.dataset.pdsalva){
     if (!confirm('Usar o que está em "' + nome + '" como padrão das próximas propostas novas?\n\nAs propostas que já existem não mudam.')) return;
-    gravaPadrao(cam, P.copia(pega({ dados: c.dados, contrato: c.contrato }, cam))).then(function(){ toast('Pronto: "' + nome + '" virou padrão.'); }, function(){});
+    var valP = P.copia(pega({ dados: c.dados, contrato: c.contrato }, cam)); if (cam === 'dados.viagem' && valP){ delete valP.destino; delete valP.texto; }
+    gravaPadrao(cam, valP).then(function(){ toast('Pronto: "' + nome + '" virou padrão.'); }, function(){});
   } else {
     if (!confirm('Voltar "' + nome + '" ao padrão original do sistema nas próximas propostas novas?\n\nEsta proposta não muda.')) return;
     gravaPadrao(cam, undefined).then(function(){ toast('"' + nome + '" voltou ao padrão original.'); }, function(){});

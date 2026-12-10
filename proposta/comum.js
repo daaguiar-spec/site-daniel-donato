@@ -123,18 +123,33 @@ P.viagemPartes = function(d){
   return { deles: P.VIAGEM_ITENS.filter(function(x){ return sel.indexOf(x[0]) > -1; }).map(function(x){ return x[1]; }),
            meus: P.VIAGEM_ITENS.filter(function(x){ return sel.indexOf(x[0]) < 0; }).map(function(x){ return x[1]; }) };
 };
+P.VIAGEM_ORIGEM = 'Fortaleza/CE';
+P.viagemOrigem = function(d){ var v = (d || {}).viagem || {}; return String(v.origem == null ? P.VIAGEM_ORIGEM : v.origem).trim(); };
+function trecho(d){ var v = d.viagem || {}, o = P.viagemOrigem(d), de = String(v.destino || '').trim(); return o && de ? o + ' ⇄ ' + de : ''; }
+function trechoC(d){ var v = d.viagem || {}, o = P.viagemOrigem(d), de = String(v.destino || '').trim(); return o && de ? 'trecho ' + o + ' – ' + de + ', ida e volta' : (o ? 'saindo de ' + o : ''); }
+function pessoas(d){ return String(((d.viagem || {}).pessoas) || '').trim(); }
+function logi(d){ return String(((d.viagem || {}).logistica) || '').trim().replace(/\.$/, ''); }
 P.viagemTextoCliente = function(d){
-  var m = P.viagemModo(d), pt = P.viagemPartes(d);
-  if (m === 'minha') return 'Já incluídas no valor: transporte, passagens, hospedagem e alimentação do palestrante, sem custo adicional para o contratante.';
-  if (m === 'contratante') return 'Passagens aéreas, hospedagem, alimentação e transporte local do palestrante ficam por conta do contratante.';
-  if (m === 'dividido') return maiusc(listaPt(pt.deles)) + ' do palestrante ' + (pt.deles.length > 1 ? 'ficam' : 'fica') + ' por conta do contratante. ' + maiusc(listaPt(pt.meus)) + (pt.meus.length > 1 ? ' já estão incluídos' : ' já está incluído') + ' no valor.';
+  var m = P.viagemModo(d), pt = P.viagemPartes(d), tr = trecho(d), o = P.viagemOrigem(d), ps = pessoas(d), lg = logi(d);
+  var quem = ps ? ' para ' + ps : ' do palestrante', fim = lg ? ' ' + maiusc(lg) + '.' : '';
+  if (m === 'minha') return 'Já incluídas no valor as despesas de deslocamento' + (tr ? ' de ' + o + ' a ' + d.viagem.destino.trim() + ' (ida e volta)' : (o ? ' saindo de ' + o : '')) + ', hospedagem e alimentação' + quem + ', sem custo adicional para o contratante.' + fim;
+  if (m === 'contratante') return 'Passagens aéreas' + (tr ? ' de ida e volta ' + tr : (o ? ' saindo de ' + o : '')) + ', hospedagem, alimentação e transporte local' + quem + ' ficam por conta do contratante.' + fim;
+  if (m === 'dividido'){
+    var deles = pt.deles.map(function(x){ return x === 'passagens' && tr ? 'passagens (ida e volta ' + tr + ')' : x; });
+    var plD = pt.deles.length > 1 || pt.deles[0] === 'passagens', plM = pt.meus.length > 1 || pt.meus[0] === 'passagens';
+    return maiusc(listaPt(deles)) + quem + ' ' + (plD ? 'ficam' : 'fica') + ' por conta do contratante. ' + maiusc(listaPt(pt.meus)) + (plM ? ' já estão incluídos' : ' já está incluído') + ' no valor.' + fim;
+  }
   return '';
 };
 P.viagemContrato = function(d){
-  var m = P.viagemModo(d), pt = P.viagemPartes(d);
-  if (m === 'minha') return 'As despesas de deslocamento, hospedagem e alimentação da CONTRATADA já estão incluídas no valor total, sem custo adicional para a CONTRATANTE.';
-  if (m === 'contratante') return 'As despesas de passagens, hospedagem, alimentação e transporte local da CONTRATADA ficarão a cargo da CONTRATANTE, que as providenciará com antecedência, em comum acordo com a CONTRATADA.';
-  if (m === 'dividido') return 'As despesas de ' + listaPt(pt.deles) + ' da CONTRATADA ficarão a cargo da CONTRATANTE, que as providenciará com antecedência, em comum acordo com a CONTRATADA. As demais despesas de viagem já estão incluídas no valor total.';
+  var m = P.viagemModo(d), pt = P.viagemPartes(d), tc = trechoC(d), ps = pessoas(d), lg = logi(d);
+  var pq = ps ? ', para ' + ps + ',' : '', lgc = lg ? ', prevendo ' + lg.charAt(0).toLowerCase() + lg.slice(1) : '';
+  if (m === 'minha') return 'As despesas de deslocamento' + (tc ? ' (' + tc + ')' : '') + ', hospedagem e alimentação da CONTRATADA' + pq + ' já estão incluídas no valor total, sem custo adicional para a CONTRATANTE.';
+  if (m === 'contratante') return 'As despesas de passagens' + (tc ? ' (' + tc + ')' : '') + ', hospedagem, alimentação e transporte local da CONTRATADA' + pq + ' ficarão a cargo da CONTRATANTE, que as providenciará com antecedência, em comum acordo com a CONTRATADA' + lgc + '.';
+  if (m === 'dividido'){
+    var deles = pt.deles.map(function(x){ return x === 'passagens' && tc ? 'passagens (' + tc + ')' : x; });
+    return 'As despesas de ' + listaPt(deles) + ' da CONTRATADA' + pq + ' ficarão a cargo da CONTRATANTE, que as providenciará com antecedência, em comum acordo com a CONTRATADA' + lgc + '. As demais despesas de viagem já estão incluídas no valor total.';
+  }
   if (m === 'sem') return '';
   return P.VIAGEM_LEGADO;
 };
