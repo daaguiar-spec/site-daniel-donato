@@ -148,9 +148,9 @@ input:focus,textarea:focus,select:focus{border-color:#C9A45C;outline:none}
 <main id="app"><div class="carreg">Carregando…</div></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/apresentacao/conteudo.js?v=20261210c"></script>
-<script src="modelo.js?v=20261210c"></script>
-<script src="comum.js?v=20261210c"></script>
+<script src="/apresentacao/conteudo.js?v=20261210d"></script>
+<script src="modelo.js?v=20261210d"></script>
+<script src="comum.js?v=20261210d"></script>
 <script>
 (function(){
 var P = window.PROPOSTA_UTIL, C = window.CONTEUDO || {}, M = window.MODELO_PROPOSTA || {}, esc = P.esc;
@@ -334,8 +334,10 @@ function abrir(id){
   DB.abrir(id).then(function(r){ S.atual = r[0]; S.salvo = P.copia(r[0]); S.eventos = r[1]; S.sujo = false; editor(); scrollTo(0, 0); })
     .catch(function(e){ app.innerHTML = '<div class="w painel"><div class="aviso">' + esc(erroTxt(e)) + '</div></div>'; });
 }
-function linkProposta(p){ return ORIGEM + '/proposta/?p=' + p.codigo; }
+/* links curtos: /p/CODIGO (proposta) e /a/CODIGO (apresentação personalizada com os dados da proposta) */
+function linkProposta(p){ return DEMO ? ORIGEM + '/proposta/?p=' + p.codigo + '&demo' : ORIGEM + '/p/' + p.codigo; }
 function linkApres(p){
+  if (!DEMO) return ORIGEM + '/a/' + p.codigo;
   var q = new URLSearchParams(); q.set('cliente', p.cliente); if ((p.dados || {}).contato) q.set('contato', p.dados.contato); if (p.vendedor) q.set('vendedor', p.vendedor); if (p.fone) q.set('fone', p.fone); q.set('proposta', p.codigo);
   return ORIGEM + '/apresentacao/?' + q.toString();
 }
@@ -984,7 +986,7 @@ function mensagem(tipo){
   if (tipo === 'nova') return 'Olá! Preparamos a apresentação e a proposta do Daniel Donato para ' + p.cliente + '.\n\nApresentação: ' + apres + '\n\nProposta: ' + link + '\n\nPor lá você pode aceitar, pedir ajustes e baixar em PDF.';
   if (tipo === 'versao') return 'Olá! Atualizamos a proposta para ' + p.cliente + ' conforme conversamos. Os pontos alterados estão marcados:\n' + link;
   if (tipo === 'contrato') return 'Olá! Obrigado por aceitar a proposta. O contrato já está disponível na aba "Contrato":\n' + link + '\n\nDá para ler, sugerir alterações ou baixar o PDF e assinar gratuitamente pelo gov.br.';
-  return 'Olá! Atualizamos o contrato conforme as suas sugestões. As cláusulas alteradas estão marcadas:\n' + link + '&ver=contrato';
+  return 'Olá! Atualizamos o contrato conforme as suas sugestões. As cláusulas alteradas estão marcadas:\n' + link + (link.indexOf('?') > -1 ? '&' : '?') + 'ver=contrato';
 }
 function foneCliente(p){
   var ev = S.eventos.filter(function(e){ return e.detalhe && e.detalhe.fone; })[0];

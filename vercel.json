@@ -158,6 +158,14 @@
   ],
   "rewrites": [
     {
+      "source": "/a/:codigo",
+      "destination": "/api/a?c=:codigo"
+    },
+    {
+      "source": "/p/:codigo",
+      "destination": "/api/a?t=p&c=:codigo"
+    },
+    {
       "source": "/apresentacao/",
       "destination": "/api/og?pagina=apresentacao"
     },
