@@ -87,6 +87,7 @@ em{color:var(--gold);font-style:italic}
 .nao b{color:var(--txt2)}
 
 .itens{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.item.item-so{grid-template-columns:1fr}
 .item{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
 .item b{font-weight:600;font-size:16px}
 .item span{color:var(--txt3);font-size:14px}
@@ -358,10 +359,10 @@ mark.falta{background:#FFE7B0;color:#7A5200;padding:0 4px;border-radius:3px}
 
 <main id="app"><div class="carreg">Carregando a sua proposta…</div></main>
 
-<script src="/apresentacao/conteudo.js?v=20261210d"></script>
-<script src="modelo.js?v=20261210d"></script>
-<script src="comum.js?v=20261210d"></script>
-<script src="qrcode.js?v=20261210d"></script>
+<script src="/apresentacao/conteudo.js?v=20261210e"></script>
+<script src="modelo.js?v=20261210e"></script>
+<script src="comum.js?v=20261210e"></script>
+<script src="qrcode.js?v=20261210e"></script>
 <script>
 (function(){
 var P = window.PROPOSTA_UTIL, C = window.CONTEUDO || {}, M = window.MODELO_PROPOSTA || {};
@@ -596,8 +597,13 @@ function vistaProposta(p, d, st, mud){
   } else {
   if (vsOp.length === 1) d = P.dadosOpcao(d, vsOp[0]);
   h += '<div class="itens">';
+  var itensV = (d.itens || []).filter(function(it){ return it && (it.nome || P.num(it.valor)); }), soUm = itensV.length === 1 && !P.num(d.desconto);
   (d.itens || []).forEach(function(it, i){
     var m = mud.itens[i];
+    if (soUm){ /* um item só e sem desconto: o valor já aparece no total grande */
+      h += '<div class="item item-so"><b>' + esc(it.nome) + (m ? '<span class="mudou">' + (m.novo ? 'novo' : 'alterado') + '</span>' : '') + '</b>' + (it.descricao ? '<span>' + esc(it.descricao) + '</span>' : '') + '</div>';
+      return;
+    }
     h += '<div class="item"><b>' + esc(it.nome) + (m ? '<span class="mudou">' + (m.novo ? 'novo' : 'alterado') + '</span>' : '') + '</b>' +
       '<div class="v">' + (m && m.antes && P.num(m.antes.valor) !== P.num(it.valor) ? '<s>' + P.brl(m.antes.valor) + '</s>' : '') + P.brl(it.valor) + '</div>' +
       (it.descricao ? '<span>' + esc(it.descricao) + '</span>' : '<span></span>') + '</div>';
@@ -949,7 +955,7 @@ function pdfProposta(){
   if (gerandoPdf) return; gerandoPdf = true;
   toast('Gerando o PDF da proposta…');
   responder('baixou_pdf_proposta', {}).catch(function(){});
-  var V = '?v=20261210d';
+  var V = '?v=20261210e';
   var libs = (window.html2canvas ? Promise.resolve() : carregaScript('vendor/html2canvas.min.js?v=1'))
     .then(function(){ return window.jspdf ? null : carregaScript('vendor/jspdf.umd.min.js?v=1'); })
     .then(function(){ return window.PDF_PROPOSTA ? null : carregaScript('pdf.js' + V); });

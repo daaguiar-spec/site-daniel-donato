@@ -133,7 +133,8 @@ function blocos(p, d, info){
     }).join('') + '</div>';
   } else {
     var dv = vsOp.length === 1 ? P.dadosOpcao(d, vsOp[0]) : d, itens = (dv.itens || []).filter(function(it){ return it && (it.nome || P.num(it.valor)); });
-    h += '<div class="inv"><div class="tot"><span>INVESTIMENTO TOTAL</span><b>' + P.brl(P.total(dv)) + '</b></div>';
+    h += '<div class="inv">' + (itens.length === 1 && !P.num(dv.desconto) ? '<div style="font-family:\'Playfair Display\',serif;font-size:18px;color:#2A2520;margin-bottom:2px">' + esc(itens[0].nome) + '</div>' + (itens[0].descricao ? '<div style="font-size:12.5px;color:#7D725F;margin-bottom:12px">' + esc(itens[0].descricao) + '</div>' : '<div style="height:10px"></div>') : '') +
+      '<div class="tot"><span>INVESTIMENTO TOTAL</span><b>' + P.brl(P.total(dv)) + '</b></div>';
     if (itens.length > 1 || P.num(dv.desconto)) h += '<table>' + itens.map(function(it){ return '<tr><td>' + esc(it.nome) + (it.descricao ? '<small>' + esc(it.descricao) + '</small>' : '') + '</td><td class="v">' + P.brl(it.valor) + '</td></tr>'; }).join('') +
       (P.num(dv.desconto) ? '<tr><td>Desconto</td><td class="v" style="color:#2F6B3B">− ' + P.brl(dv.desconto) + '</td></tr>' : '') + '</table>';
     var pc = P.parcelas(dv);
