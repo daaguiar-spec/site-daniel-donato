@@ -148,9 +148,9 @@ input:focus,textarea:focus,select:focus{border-color:#C9A45C;outline:none}
 <main id="app"><div class="carreg">Carregando…</div></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/apresentacao/conteudo.js?v=20261210b"></script>
-<script src="modelo.js?v=20261210b"></script>
-<script src="comum.js?v=20261210b"></script>
+<script src="/apresentacao/conteudo.js?v=20261210c"></script>
+<script src="modelo.js?v=20261210c"></script>
+<script src="comum.js?v=20261210c"></script>
 <script>
 (function(){
 var P = window.PROPOSTA_UTIL, C = window.CONTEUDO || {}, M = window.MODELO_PROPOSTA || {}, esc = P.esc;
@@ -393,7 +393,7 @@ function statusCompleto(d, aceita){
   [['data_evento','Data'],['local','Local'],['carga_horaria','Carga horária'],['formato','Formato'],['participantes','Participantes']].forEach(function(x){
     var v = String(det[x[0]] || '').trim(); if (!v || /^(a combinar|a definir|\[a preencher\])$/i.test(v)) falta.push(x[1]); });
   if (!(d.estrutura || []).length) falta.push('Estrutura necessária');
-  if (!(d.inclui || []).length) falta.push('O que está incluído');
+  if (!(d.inclui || []).length) falta.push('Bônus');
   if (aceita) return falta.length
     ? '<div class="pedido" style="margin-bottom:14px">⏳ <b>Proposta aceita. Antes de liberar o contrato, preencha:</b> ' + esc(falta.join(', ')) + '. Depois toque em <b>Liberar contrato</b>.</div>'
     : '<div class="pedido" style="margin-bottom:14px;border-color:rgba(127,192,143,.5);background:rgba(127,192,143,.07)">✅ <b>Proposta aceita e contrato completo.</b> Confira e toque em <b>Liberar contrato</b>.</div>';
@@ -729,7 +729,7 @@ function editor(){
     '<section class="bloco"><h2>Proposta</h2><div class="g2">' + inp('fSeg', 'Segmento do cliente · para a IA (o cliente não vê)', d.segmento, 'text', 'full', 'placeholder="Ex.: restaurante, hospital, rede de farmácias, concessionária"') +
     inp('fSol', 'Solução', d.solucao, 'text', 'full') + area('fAp', 'Texto de apresentação <button type="button" class="ia" data-ia="apresentacao">✨ Gerar com IA</button>', d.apresentacao, 'full') + '</div>' +
     '<div class="g3" style="margin-top:12px">' + inp('fFor', 'Formato', det.formato) + inp('fData', 'Data', det.data_evento) + inp('fLocal', 'Local', det.local) + inp('fCh', 'Carga horária', det.carga_horaria) + inp('fPart', 'Participantes', det.participantes) + '</div>' +
-    '<div class="g2" style="margin-top:12px">' + area('fInc', 'O que está incluído (um por linha)', (d.inclui || []).join('\n')) + area('fNao', 'Não incluso (um por linha) · viagem fica em Valores', (d.naoInclui || []).join('\n'), '', 'placeholder="Ex.: Coffee break dos participantes"') +
+    '<div class="g2" style="margin-top:12px">' + area('fInc', 'Bônus (um por linha)', (d.inclui || []).join('\n')) + area('fNao', 'Não incluso (um por linha) · viagem fica em Valores', (d.naoInclui || []).join('\n'), '', 'placeholder="Ex.: Coffee break dos participantes"') +
     area('fEst', 'Estrutura necessária (um por linha)', (d.estrutura || []).join('\n'), 'full', 'placeholder="Ex.: Projetor com HDMI"') + '</div></section>' +
 
     '<section class="bloco"><h2>A experiência <button type="button" class="ia" data-ia="experiencia">✨ Gerar com IA</button></h2><div class="g2">' + inp('eTit', 'Título (o trecho entre *asteriscos* fica dourado)', (d.experiencia || {}).titulo, 'text', 'full') + area('eTxt', 'Texto', (d.experiencia || {}).texto, 'full') +

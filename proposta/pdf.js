@@ -42,6 +42,7 @@ var CSS = '' +
 '.pdfp .k{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#8A7F6E;margin-bottom:6px}' +
 '.pdfp .lista{list-style:none;margin:0;padding:0}.pdfp .lista li{display:flex;gap:10px;font-size:13px;line-height:1.5;padding:7px 0;border-bottom:1px solid #F0E9DC;color:#3A342C}' +
 '.pdfp .lista li:before{content:"\\2726";color:#B8964F;font-size:10px;margin-top:3px;flex:none}' +
+'.pdfp .lista.bonus li:before{content:"";width:14px;height:14px;margin-top:2px;background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'14\' height=\'14\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23C9A24A\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'%3E%3Crect x=\'3\' y=\'8\' width=\'18\' height=\'4\' rx=\'1\'/%3E%3Cpath d=\'M12 8v13\'/%3E%3Cpath d=\'M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\'/%3E%3Cpath d=\'M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5\'/%3E%3C/svg%3E") center/14px no-repeat}' +
 '.pdfp .lista.ok li:before{content:"\\2713";color:#6F9A5B;font-weight:800;font-size:12px;margin-top:1px}' +
 '.pdfp .obj{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}' +
 '.pdfp .obj li{display:flex;gap:12px;font-size:13px;line-height:1.5;color:#3A342C}.pdfp .obj li i{font-style:normal;font-family:"Playfair Display",serif;color:#B8964F;font-size:18px;line-height:1.1;flex:none;width:24px}' +
@@ -113,6 +114,11 @@ function blocos(p, d, info){
       '<div class="passos" style="grid-template-columns:repeat(' + col + ',1fr);' + (rs.length > 5 ? 'row-gap:22px' : '') + '">' + rs.map(function(r){ return '<div><b>' + esc(r.titulo) + '</b><span>' + esc(r.texto) + '</span></div>'; }).join('') + '</div></div>');
   }
 
+  var inc = (d.inclui || []).filter(Boolean), est = (d.estrutura || []).filter(Boolean);
+  if (inc.length || est.length) out.push('<div class="blk"><div class="g2" style="margin-top:0">' +
+    (est.length ? '<div><div class="k">Estrutura necessária no local</div><ul class="lista">' + est.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '<div></div>') +
+    (inc.length ? '<div><div class="k">Bônus · sua equipe ainda leva</div><ul class="lista bonus">' + inc.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '<div></div>') + '</div></div>');
+
   /* investimento */
   var h = '<div class="blk"><div class="sec"><b>' + num() + '</b><h2>Investimento</h2></div>';
   if (multi){
@@ -138,11 +144,6 @@ function blocos(p, d, info){
   if (multi) h += '<div class="inv" style="margin-top:14px;padding:14px 20px">' + info.cond + '</div>';
   h += '</div>';
   out.push(h);
-
-  var inc = (d.inclui || []).filter(Boolean), est = (d.estrutura || []).filter(Boolean);
-  if (inc.length || est.length) out.push('<div class="blk"><div class="g2" style="margin-top:0">' +
-    (inc.length ? '<div><div class="k">Está incluído</div><ul class="lista ok">' + inc.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '<div></div>') +
-    (est.length ? '<div><div class="k">Estrutura necessária no local</div><ul class="lista">' + est.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '<div></div>') + '</div></div>');
 
   out.push('<div class="blk"><div class="prox"><div><div class="eb" style="color:#C9A45C">Próximos passos</div><h3>Para confirmar, é simples:</h3><ol>' +
     '<li><i>1</i><span>Aponte a câmera do celular para o código ao lado</span></li><li><i>2</i><span>Toque em <b>Aceitar a proposta</b></span></li><li><i>3</i><span>Receba o contrato e assine pelo gov.br, sem custo</span></li></ol></div>' +
