@@ -234,6 +234,26 @@
       "source": "/resumida-masterclass-atm-02",
       "destination": "/palestra-atendimento-magico.html",
       "permanent": true
+    },
+    {
+      "source": "/master",
+      "destination": "/palestra-atendimento-magico.html",
+      "permanent": true
+    },
+    {
+      "source": "/lp-masterclass-atm26",
+      "destination": "/palestra-atendimento-magico.html",
+      "permanent": true
+    },
+    {
+      "source": "/paywall",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/contato-palestras-e-treinamentos",
+      "destination": "/palestras.html",
+      "permanent": true
     }
   ],
   "rewrites": [
