@@ -156,6 +156,16 @@
       "permanent": true
     },
     {
+      "source": "/post/cliente-reclama-demais-talvez-o-problema-não-esteja-no-cliente",
+      "destination": "/blog/cliente-reclama-demais-talvez-o-problema-nao-esteja-no-cliente",
+      "permanent": true
+    },
+    {
+      "source": "/post/cliente-reclama-demais-talvez-o-problema-n%C3%A3o-esteja-no-cliente",
+      "destination": "/blog/cliente-reclama-demais-talvez-o-problema-nao-esteja-no-cliente",
+      "permanent": true
+    },
+    {
       "source": "/post/:path*",
       "destination": "/blog",
       "permanent": true
