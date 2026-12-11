@@ -2,7 +2,7 @@
 const SB = "https://ouxzzduwjxmtixfftpsy.supabase.co";
 const KEY = "sb_publishable_oWqksOTQBirkVbz2GQ7mKA_UUhttXlt";
 const B = "https://www.danieldonato.com.br";
-const FIXAS = [["/", "1.0"], ["/palestras.html", "0.9"], ["/consultoria.html", "0.9"], ["/palestra-atendimento-magico.html", "0.8"], ["/palestra-lideranca-que-inspira.html", "0.8"], ["/palestra-walt-disney-area-da-saude.html", "0.8"], ["/imersao-magicday.html", "0.8"], ["/blog", "0.8"], ["/apresentacao/", "0.5"]];
+const FIXAS = [["/", "1.0"], ["/palestras.html", "0.9"], ["/consultoria.html", "0.9"], ["/palestra-atendimento-magico.html", "0.8"], ["/palestra-lideranca-que-inspira.html", "0.8"], ["/palestra-walt-disney-area-da-saude.html", "0.8"], ["/imersao-magicday.html", "0.8"], ["/blog", "0.8"], ["/livro.html", "0.8"], ["/apresentacao/", "0.5"]];
 module.exports = async (req, res) => {
   let l = [];
   try { const r = await fetch(`${SB}/rest/v1/materias?status=eq.publicado&dados->>siteDaniel=eq.true&select=id,publicado_em,atualizado_em&order=publicado_em.desc&limit=5000`, { headers: { apikey: KEY } }); if (r.ok) l = await r.json(); } catch (e) { console.error(e); }

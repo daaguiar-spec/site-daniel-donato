@@ -102,12 +102,12 @@
     },
     {
       "source": "/checklist-feliz-livro-digital",
-      "destination": "https://checklist-cliente-feliz.vercel.app/",
-      "permanent": false
+      "destination": "/livro.html",
+      "permanent": true
     },
     {
       "source": "/livro",
-      "destination": "/#livro",
+      "destination": "/livro.html",
       "permanent": true
     },
     {
