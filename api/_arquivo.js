@@ -3,6 +3,16 @@
 // Formato do corpo: parágrafos separados por linha em branco; "## " título; "- " lista; "> " citação; **negrito**.
 module.exports = [
   {
+    id: "voce-nunca-vai-ver-2-mickeys-ao-mesmo-tempo",
+    antigo: "/post/você-nunca-vai-ver-2-mickeys-ao-mesmo-tempo",
+    titulo: "Você nunca vai ver 2 Mickeys ao mesmo tempo!",
+    linhaFina: "A regra “One Character, One Location” e o que ela ensina sobre consistência e atenção aos detalhes no atendimento.",
+    editoria: "experiencia",
+    imagem: "/img/imersao.webp",
+    corpo: "Já imaginou estar na Disney e de repente ver dois Mickeys caminhando lado a lado? Parece impossível, não é? E é exatamente esse o objetivo!\n\nEsse detalhe, aparentemente simples, é parte da filosofia impecável de encantamento e atenção aos detalhes que faz da Disney um lugar verdadeiramente mágico.\n\n## “One Character, One Location”\n\nNa Disney, existe uma regra de ouro chamada **“One Character, One Location”** (um personagem, um local). Isso significa que cada personagem só pode estar presente em um lugar por vez, para preservar a magia e garantir que a experiência seja sempre autêntica.\n\nPor trás dessa regra, existe uma estratégia cuidadosa:\n\n- **Consistência:** para as crianças, Mickey é real. Ver dois Mickeys destruiria a magia e a imersão que a Disney se esforça tanto para criar.\n- **Planejamento:** os horários e deslocamentos dos personagens são milimetricamente planejados para evitar encontros acidentais.\n- **Encantamento:** ao manter a “ilusão” de que cada personagem é único, a Disney proporciona uma experiência inesquecível e mágica para os visitantes.\n\n## A lição para a sua empresa\n\nEssa atenção ao detalhe é um lembrete poderoso para qualquer negócio: **cuidar da experiência do cliente nos mínimos detalhes faz toda a diferença.**\n\n> A consistência em tudo o que você entrega é o que transforma momentos comuns em experiências memoráveis.\n\nLeve essa lição para a sua empresa: seja o Mickey do seu negócio e garanta que cada interação com o cliente seja mágica e única!\n\nGrande abraço,\nDaniel Donato",
+    palestra: { url: "/palestra-atendimento-magico.html", nome: "Atendimento Mágico: um case Disney" }
+  },
+  {
     id: "cliente-reclama-demais-talvez-o-problema-nao-esteja-no-cliente",
     antigo: "/post/cliente-reclama-demais-talvez-o-problema-não-esteja-no-cliente",
     titulo: "Cliente reclama demais? Talvez o problema não esteja no cliente",

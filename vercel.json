@@ -166,6 +166,16 @@
       "permanent": true
     },
     {
+      "source": "/post/você-nunca-vai-ver-2-mickeys-ao-mesmo-tempo",
+      "destination": "/blog/voce-nunca-vai-ver-2-mickeys-ao-mesmo-tempo",
+      "permanent": true
+    },
+    {
+      "source": "/post/voc%C3%AA-nunca-vai-ver-2-mickeys-ao-mesmo-tempo",
+      "destination": "/blog/voce-nunca-vai-ver-2-mickeys-ao-mesmo-tempo",
+      "permanent": true
+    },
+    {
       "source": "/post/:path*",
       "destination": "/blog",
       "permanent": true
