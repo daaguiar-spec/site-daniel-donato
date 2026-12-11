@@ -126,6 +126,26 @@
       "permanent": true
     },
     {
+      "source": "/post/uma-equipe-%C3%A9-o-espelho-do-lider",
+      "destination": "/blog/uma-equipe-e-o-espelho-do-lider",
+      "permanent": true
+    },
+    {
+      "source": "/post/uma-equipe-é-o-espelho-do-lider",
+      "destination": "/blog/uma-equipe-e-o-espelho-do-lider",
+      "permanent": true
+    },
+    {
+      "source": "/post/aff-véi-que-cliente-chato",
+      "destination": "/blog/aff-vei-que-cliente-chato",
+      "permanent": true
+    },
+    {
+      "source": "/post/aff-v%C3%A9i-que-cliente-chato",
+      "destination": "/blog/aff-vei-que-cliente-chato",
+      "permanent": true
+    },
+    {
       "source": "/post/:path*",
       "destination": "/blog",
       "permanent": true
