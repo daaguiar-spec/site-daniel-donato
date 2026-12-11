@@ -146,6 +146,16 @@
       "permanent": true
     },
     {
+      "source": "/post/seu-atendimento-está-fazendo-você-perder-clientes-9-sinais-que-você-precisa-identificar",
+      "destination": "/blog/seu-atendimento-esta-fazendo-voce-perder-clientes",
+      "permanent": true
+    },
+    {
+      "source": "/post/seu-atendimento-est%C3%A1-fazendo-voc%C3%AA-perder-clientes-9-sinais-que-voc%C3%AA-precisa-identificar",
+      "destination": "/blog/seu-atendimento-esta-fazendo-voce-perder-clientes",
+      "permanent": true
+    },
+    {
       "source": "/post/:path*",
       "destination": "/blog",
       "permanent": true
