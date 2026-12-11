@@ -154,6 +154,36 @@
       "source": "/palestra-walt-disney-area-da-saude",
       "destination": "/palestra-walt-disney-area-da-saude.html",
       "permanent": true
+    },
+    {
+      "source": "/produtos-digitais",
+      "destination": "/palestras.html",
+      "permanent": true
+    },
+    {
+      "source": "/portifolio",
+      "destination": "/palestras.html",
+      "permanent": true
+    },
+    {
+      "source": "/home-nova",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/sobre-nos",
+      "destination": "/#sobre",
+      "permanent": true
+    },
+    {
+      "source": "/contato-1",
+      "destination": "/",
+      "permanent": true
     }
   ],
   "rewrites": [
