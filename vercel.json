@@ -184,6 +184,56 @@
       "source": "/contato-1",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/imersao-magic-day-fortaleza",
+      "destination": "/imersao-magicday.html",
+      "permanent": true
+    },
+    {
+      "source": "/masterclass-beneficente",
+      "destination": "/palestra-atendimento-magico.html",
+      "permanent": true
+    },
+    {
+      "source": "/palestras-e-treinamentos",
+      "destination": "/palestras.html",
+      "permanent": true
+    },
+    {
+      "source": "/lp-leed-treinamento-disney",
+      "destination": "/palestra-atendimento-magico.html",
+      "permanent": true
+    },
+    {
+      "source": "/expoprag-norte-nordeste-2025",
+      "destination": "/blog/daniel-donato-expoprag-2025",
+      "permanent": true
+    },
+    {
+      "source": "/go-clinic",
+      "destination": "/palestra-walt-disney-area-da-saude.html",
+      "permanent": true
+    },
+    {
+      "source": "/incompany-lp",
+      "destination": "/palestras.html",
+      "permanent": true
+    },
+    {
+      "source": "/cópia-masterclass-atm-sp",
+      "destination": "/palestra-atendimento-magico.html",
+      "permanent": true
+    },
+    {
+      "source": "/c%C3%B3pia-masterclass-atm-sp",
+      "destination": "/palestra-atendimento-magico.html",
+      "permanent": true
+    },
+    {
+      "source": "/resumida-masterclass-atm-02",
+      "destination": "/palestra-atendimento-magico.html",
+      "permanent": true
     }
   ],
   "rewrites": [
