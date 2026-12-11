@@ -254,6 +254,66 @@
       "source": "/contato-palestras-e-treinamentos",
       "destination": "/palestras.html",
       "permanent": true
+    },
+    {
+      "source": "/resumida-inscrições-palestra03",
+      "destination": "/palestra-atendimento-magico.html",
+      "permanent": true
+    },
+    {
+      "source": "/resumida-inscri%C3%A7%C3%B5es-palestra03",
+      "destination": "/palestra-atendimento-magico.html",
+      "permanent": true
+    },
+    {
+      "source": "/treinamentos-incompany",
+      "destination": "/palestras.html",
+      "permanent": true
+    },
+    {
+      "source": "/lp-escolas",
+      "destination": "/palestras.html",
+      "permanent": true
+    },
+    {
+      "source": "/jornada-inicial",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/whats-inscricoes-palestra-presencial",
+      "destination": "/palestra-atendimento-magico.html",
+      "permanent": true
+    },
+    {
+      "source": "/edr-distribuidora",
+      "destination": "/#clientes",
+      "permanent": true
+    },
+    {
+      "source": "/treinamento-aquaville-resort",
+      "destination": "/#clientes",
+      "permanent": true
+    },
+    {
+      "source": "/v-convencao-acs-2018",
+      "destination": "/#clientes",
+      "permanent": true
+    },
+    {
+      "source": "/colegio-christus",
+      "destination": "/#clientes",
+      "permanent": true
+    },
+    {
+      "source": "/cópia-shopping-del-paseo",
+      "destination": "/#clientes",
+      "permanent": true
+    },
+    {
+      "source": "/c%C3%B3pia-shopping-del-paseo",
+      "destination": "/#clientes",
+      "permanent": true
     }
   ],
   "rewrites": [
