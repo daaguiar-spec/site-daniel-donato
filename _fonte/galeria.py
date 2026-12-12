@@ -1,8 +1,8 @@
 import json,sys
 fotos=[('04','Expoprag Norte e Nordeste 2025','Fortaleza (CE)'),('05','Homenagem na Expoprag 2025','Fortaleza (CE)'),('03','Palestra na Expoprag 2025','Fortaleza (CE)'),
-('06','Palestra em evento corporativo',''),('11','O que as grandes marcas ensinam sobre experiência',''),('15','Turma do Atendimento Mágico',''),
-('14','Interação com a plateia',''),('12','Treinamento in company',''),('17','Palestra Atendimento Mágico',''),('10','Entrevista sobre experiência do cliente',''),
-('13','Treinamento para equipes',''),('18','Plateia em palestra','')]
+('06','Palestra em evento corporativo',''),('11','O que as grandes marcas ensinam sobre experiência',''),('15','Treinamento Praiano Hotel',''),
+('14','Interação com a plateia',''),('12','Masterclass Atendimento Mágico',''),('17','Palestra Atendimento Mágico',''),('10','Entrevista sobre experiência do cliente',''),
+('13','Treinamento JAP Roteiros Exclusivos','Ribeirão Preto (SP)'),('18','Plateia em palestra','')]
 def sec(pid,mob):
     figs=''.join(f'<button type="button" class="gl-item" data-i="{k}" aria-label="Ampliar foto: {t}"><img src="img/galeria/daniel-donato-evento-{n}.webp" alt="Daniel Donato – {t}{", "+c if c else ""}" loading="lazy" decoding="async" height="560"><span class="gl-cap"><b>{t}</b>{f"<small>{c}</small>" if c else ""}</span></button>' for k,(n,t,c) in enumerate(fotos))
     return f'''<section id="{pid}" class="gl{' gl-m' if mob else ''}" aria-label="Galeria de eventos">
