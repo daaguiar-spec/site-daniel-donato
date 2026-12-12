@@ -13,8 +13,8 @@ CSS='''<style id="gl-css">
 .gl{background:#0B0A08;color:#EDE6D8;padding:96px 0 104px;overflow:hidden;position:relative}
 .gl::before{content:"";position:absolute;left:50%;top:0;width:900px;height:420px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(201,164,92,.12),transparent);pointer-events:none}
 .gl-head{position:relative;max-width:1240px;margin:0 auto 44px;padding:0 48px;display:grid;grid-template-columns:1fr auto;gap:12px 48px;align-items:end}
-.gl-kick{grid-column:1/-1;display:flex;align-items:center;gap:14px;font-size:14px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#C9A45C}.gl-kick::before{content:"";width:40px;height:1px;background:#C9A45C}
-.gl h2{margin:0;font-family:'Cormorant',Georgia,serif;font-weight:500;font-size:60px;line-height:1;text-transform:uppercase;letter-spacing:.01em}.gl h2 em{color:#E2C58C;font-style:italic}
+.gl-kick{grid-column:1/-1;display:block;font-size:15px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:#9C8F78}
+.gl h2{margin:0;font-family:'Cormorant',Georgia,serif;font-weight:500;font-size:72px;line-height:.92;text-transform:uppercase;color:#C9A45C}.gl h2 em{color:inherit;font-style:normal}
 .gl-head p{margin:0;max-width:360px;font-size:16px;line-height:1.65;color:#B5AA95}
 .gl-reel{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;outline:none}.gl-reel::-webkit-scrollbar{display:none}.gl-reel.drag{cursor:grabbing}
 .gl-track{display:flex;gap:18px;padding:6px 48px 10px;width:max-content}
