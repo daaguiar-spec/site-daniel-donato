@@ -1025,7 +1025,7 @@ em{color:var(--gold);font-style:italic}
   /* ---------- navegação e animações ---------- */
   var telas = [].slice.call(document.querySelectorAll('.tela')).filter(function(t){ return !t.classList.contains('hidden'); });
   telas.forEach(function(t){
-    var a = el('a'); a.href = '#' + t.id; a.setAttribute('aria-label', t.dataset.nome); a.title = t.dataset.nome;
+    var a = el('a'); a.href = '#' + t.id; a.setAttribute('aria-label', t.dataset.nome); a.title = t.dataset.nome; a.onclick = function(e){ e.preventDefault(); rolaPara(t); };
     $('pontos').appendChild(a);
   });
   var pontos = [].slice.call($('pontos').children);
@@ -1067,7 +1067,17 @@ em{color:var(--gold);font-style:italic}
     telas.forEach(function(t,i){ if (t.getBoundingClientRect().top <= meio) idx = i; });
     return idx;
   }
-  function vai(d){ var i = Math.max(0, Math.min(telas.length-1, atual()+d)); telas[i].scrollIntoView({behavior: reduz?'auto':'smooth'}); }
+  /* rolagem programada: no Safari do iPad o scroll-snap cancela o scrollIntoView suave e a tela volta pro lugar;
+     por isso desliga o snap durante a rolagem e usa window.scrollTo com a posição calculada */
+  var html = document.documentElement, tSnap = null;
+  function rolaPara(t){
+    var y = Math.max(0, t.getBoundingClientRect().top + window.pageYOffset);
+    html.style.scrollSnapType = 'none';
+    clearTimeout(tSnap);
+    window.scrollTo({top: y, behavior: reduz ? 'auto' : 'smooth'});
+    tSnap = setTimeout(function(){ html.style.scrollSnapType = ''; }, 1200);
+  }
+  function vai(d){ var i = Math.max(0, Math.min(telas.length-1, atual()+d)); rolaPara(telas[i]); }
   document.addEventListener('keydown', function(e){
     if (/INPUT|TEXTAREA|IFRAME/.test(document.activeElement.tagName) || document.querySelector('.modal-v')) return;
     if (['ArrowDown','ArrowRight','PageDown',' '].indexOf(e.key) > -1){ e.preventDefault(); vai(1); }
@@ -1090,7 +1100,7 @@ em{color:var(--gold);font-style:italic}
     convite.classList.toggle('some', window.scrollY > 60);
   }
   btnProx.onclick = function(){
-    if (btnProx.classList.contains('volta')) telas[0].scrollIntoView({behavior: reduz?'auto':'smooth'});
+    if (btnProx.classList.contains('volta')) rolaPara(telas[0]);
     else vai(1);
   };
   window.addEventListener('scroll', estadoRolagem, {passive:true});
