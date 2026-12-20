@@ -1,6 +1,26 @@
 {
   "redirects": [
     {
+      "source": "/cartao/",
+      "destination": "/cartao",
+      "permanent": true
+    },
+    {
+      "source": "/cart%C3%A3o",
+      "destination": "/cartao",
+      "permanent": true
+    },
+    {
+      "source": "/cartão",
+      "destination": "/cartao",
+      "permanent": true
+    },
+    {
+      "source": "/Cartao",
+      "destination": "/cartao",
+      "permanent": true
+    },
+    {
       "source": "/bastidores",
       "destination": "/bastidores/",
       "permanent": false
@@ -367,6 +387,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/cartao",
+      "destination": "/cartao.html"
+    },
     {
       "source": "/a/:codigo",
       "destination": "/api/a?c=:codigo"
