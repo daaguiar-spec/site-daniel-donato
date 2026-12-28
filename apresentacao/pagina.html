@@ -120,6 +120,7 @@ em{color:var(--gold);font-style:italic}
 .desca svg{animation:quica 2s infinite}
 @keyframes quica{50%{transform:translateY(6px)}}
 @media (max-width:900px){
+  .tela:not(#capa){min-height:auto;padding-top:76px;padding-bottom:56px}
   #capa{justify-content:flex-start;padding-top:76px;padding-bottom:110px}
   .capa-grid{display:flex;flex-direction:column;position:relative;gap:0}
   .capa-foto{--hf:min(118vw,520px);position:relative;order:-1;width:100%;height:var(--hf);margin:0 0 calc(var(--hf) * -0.3);z-index:0}
@@ -630,8 +631,8 @@ em{color:var(--gold);font-style:italic}
   </section>
 </main>
 
-<script src="mapa-brasil.js?v=20261228d"></script>
-<script src="conteudo.js?v=20261228d"></script>
+<script src="mapa-brasil.js?v=20261228e"></script>
+<script src="conteudo.js?v=20261228e"></script>
 <script>
 (function(){
   var C = window.CONTEUDO;
