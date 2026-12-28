@@ -25,7 +25,7 @@ window.CONTEUDO = {
     titulo: "Transforme o atendimento da sua empresa em uma experiência que o seu cliente",
     destaque: "nunca esquecerá.",
     subtitulo: "Palestras, treinamentos e imersões que traduzem os princípios da Disney para a realidade do seu negócio.",
-    foto: "img/daniel-capa.webp",       // foto recortada, fica dentro da pasta apresentacao/img
+    foto: "img/daniel-capa-2.webp",       // foto recortada, fica dentro da pasta apresentacao/img
     fundo: "/img/castelo.webp"
   },
 
