@@ -12,6 +12,14 @@ const fs = require('fs');
   fs.readdirSync(OUT).forEach(f => fs.unlinkSync(OUT + '/' + f));
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1.5, reducedMotion: 'reduce' });
+  // Sem acesso ao Google Fonts? FONTES=/pasta/com/node_modules/@fontsource serve as mesmas fontes localmente.
+  if (process.env.FONTES) {
+    const F = process.env.FONTES, ff = (fam, pk, w, st) => `@font-face{font-family:'${fam}';font-style:${st};font-weight:${w};font-display:block;src:url(https://fontes.local/${pk}/files/${pk}-latin-${w}-${st}.woff2) format('woff2')}`;
+    const css = [ff('Cormorant','cormorant',500,'normal'), ff('Playfair Display','playfair-display',500,'normal'), ff('Playfair Display','playfair-display',700,'normal'), ff('Playfair Display','playfair-display',500,'italic'),
+      ...[400,500,600,700,800].map(w => ff('Manrope','manrope',w,'normal'))].join('\n');
+    await p.route('https://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: css }));
+    await p.route('https://fontes.local/**', r => { const rel = r.request().url().replace('https://fontes.local/', ''); r.fulfill({ status: 200, contentType: 'font/woff2', body: fs.readFileSync(F + '/' + rel) }); });
+  }
   await p.goto(URL, { waitUntil: 'load' });
   await p.evaluate(() => {
     localStorage.setItem('dd_admin', '1');
