@@ -68,6 +68,7 @@ tr.cli.tem{cursor:pointer}tr.cli.tem:hover td{background:#1C1912}.seta-det{displ
 @media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:900px){.w{padding:0 18px}h1{font-size:34px}.kpis{grid-template-columns:1fr 1fr}.duas,.tres{grid-template-columns:1fr}.kpi b{font-size:38px}.painel{padding:30px 0 60px}}
 .sair{white-space:nowrap}.kpi,.kpis>*{min-width:0}.kpi small,.kpi span{overflow-wrap:break-word}@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:600px){.w{padding:0 22px}.kpi{padding:18px 16px}.top{height:auto;padding:14px 0}.top .w{flex-wrap:wrap;row-gap:14px}.top .w>div{width:100%}.top .w>div>.sair{flex:1;text-align:center;padding:11px 8px}}
+.ckr{display:grid;grid-template-columns:2fr 1fr 1.3fr .8fr;gap:10px;padding:11px 0;border-bottom:1px solid #2A251C;font-size:14.5px}.ckr span:not(:first-child){text-align:right}.ckh{color:#9C8F78;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.ckr b{color:#E2C58C}.ckq{display:block;color:#7E735F;font-size:12px;margin-top:2px}.ck h3{margin-top:26px}@media(max-width:700px){.ckr{grid-template-columns:1.7fr .9fr .9fr .7fr;font-size:13px;gap:6px}.ckh{font-size:10px;letter-spacing:.04em}}
 </style>
 </head>
 <body>
@@ -95,8 +96,8 @@ sb.auth.signInWithPassword({email:document.getElementById('em').value.trim().toL
 .then(function(r){if(r.error)throw r.error;try{localStorage.setItem('dd_admin','1')}catch(e){}carregar()})
 .catch(function(err){var m=String(err&&err.message||err);telaLogin(/invalid login/i.test(m)?'E-mail ou senha incorretos. Confira e tente de novo.':/not confirmed/i.test(m)?'Este e-mail ainda não foi confirmado no Supabase.':'Não foi possível entrar agora. (Detalhe: '+m+')')})})}
 function carregar(){sair.hidden=false;app.innerHTML='<div class="carreg">Carregando estatísticas…</div>';
-if(DEMO){S.stats=exemplo(S.dias);S.ap=exemploAp();S.apErro=false;S.erro=null;return desenha()}
-Promise.all([sb.rpc('site_estatisticas',{dias:S.dias}),sb.rpc('site_apresentacao',{dias:S.dias})]).then(function(rs){var r=rs[0];if(r.error)throw r.error;S.stats=r.data||{};S.ap=rs[1].error?null:(rs[1].data||{});S.apErro=!!rs[1].error;S.erro=null;desenha()})
+if(DEMO){S.stats=exemplo(S.dias);S.ap=exemploAp();S.apErro=false;S.ck=exemploCk();S.ckErro=false;S.erro=null;return desenha()}
+Promise.all([sb.rpc('site_estatisticas',{dias:S.dias}),sb.rpc('site_apresentacao',{dias:S.dias}),sb.rpc('checklist_estatisticas',{dias:S.dias}).then(function(x){return x},function(e){return {error:e}})]).then(function(rs){var r=rs[0];if(r.error)throw r.error;S.stats=r.data||{};S.ap=rs[1].error?null:(rs[1].data||{});S.apErro=!!rs[1].error;S.ck=rs[2].error?null:(rs[2].data||{});S.ckErro=!!rs[2].error;S.erro=null;desenha()})
 .catch(function(e){var m=String(e&&(e.message||e.code)||e);if(/JWT|401|not authenticated|permission denied/i.test(m)){sb.auth.signOut();return telaLogin('Sua sessão expirou. Entre de novo.')}
 S.stats=null;S.erro=/site_estatisticas|function|PGRST2|42883/i.test(m)?'O banco ainda não tem as estatísticas do site. Rode o arquivo supabase-site-estatisticas.sql no SQL Editor do Supabase.':'Não foi possível carregar as estatísticas agora. (Detalhe: '+m+')';desenha()})}
 function grafico(serie){var mob=innerWidth<700,W=mob?520:1000,H=mob?300:260,ml=40,mr=8,mt=16,mb=30,iw=W-ml-mr,ih=H-mt-mb;
@@ -110,6 +111,29 @@ b+='<g class="col" data-x="'+((x+w/2)/W*100)+'" data-d="'+rot+': '+fmt(d.visitas
 return '<div class="graf"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Visitas por dia">'+g+'<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+(mt+ih)+'" y2="'+(mt+ih)+'" class="base"/>'+b+'</svg><div class="dica" hidden></div></div>'}
 function lista(itens,campo,rot){if(!itens||!itens.length)return '<p class="vazio">Ainda sem dados neste período.</p>';var tot=itens.reduce(function(a,b){return a+b.n},0),mx=itens[0].n;
 return '<ul class="lista">'+itens.map(function(it){var pc=tot?Math.round(100*it.n/tot):0;return '<li><span>'+esc(rot?rot(it[campo]):it[campo])+'</span><span class="n">'+fmt(it.n)+'<small>'+pc+'%</small></span><span class="trilho"><i style="width:'+(100*it.n/mx)+'%"></i></span></li>'}).join('')+'</ul>'}
+var CKN={'/':'Página de vendas completa','/oferta2/':'Página de vendas curta (oferta2)','/amostra/':'Amostra grátis (teste)'};
+function ckNome(p){return CKN[p]||p}
+var CKP=['Cumprimento em até 10 segundos','Equipe olha para o cliente','Resolve sem empurrar','Cliente sabe o próximo passo','Cliente volta a comprar'];
+function ckPc(a,b){return b?Math.round(100*a/b)+'%':'—'}
+function ckSecao(){var c=S.ck;var h='<section class="bloco ck"><h2>Checklist Cliente Feliz <small style="font-size:13px;color:#9C8F78;font-family:Manrope,sans-serif;letter-spacing:0;text-transform:none">páginas de venda e amostra grátis</small></h2>';
+if(S.ckErro||!c)return h+'<p class="vazio">Para ver as estatísticas do Checklist, rode o arquivo supabase-checklist.sql no SQL Editor do Supabase.</p></section>';
+var f=c.funil||{};
+h+='<div class="apk"><div><span>Visitas</span><b>'+fmt(c.visitas)+'</b></div><div><span>Visitantes</span><b>'+fmt(c.visitantes)+'</b></div><div><span>Fizeram o teste</span><b>'+fmt(f.concluiram)+'</b></div><div><span>Clicaram em comprar</span><b>'+fmt(c.clicaram)+'</b></div><div><span>Taxa de clique</span><b>'+ckPc(c.clicaram,c.visitantes)+'</b></div></div>';
+var ps=c.paginas||[];
+h+='<h3>Por página</h3>'+(ps.length?'<div class="cktab"><div class="ckr ckh"><span>Página</span><span>Visitantes</span><span>Clicaram</span><span>Taxa</span></div>'+ps.map(function(p){return '<div class="ckr"><span>'+esc(ckNome(p.pagina))+'</span><span>'+fmt(p.u)+'</span><span>'+fmt(p.k)+'</span><span><b>'+ckPc(p.k,p.u)+'</b></span></div>'}).join('')+'</div>':'<p class="vazio">Ainda sem dados neste período.</p>');
+var et=[['Abriram a amostra',f.abriram],['Responderam a 1ª pergunta',f.p1],['Responderam a 2ª',f.p2],['Responderam a 3ª',f.p3],['Responderam a 4ª',f.p4],['Responderam a 5ª e viram a nota',f.concluiram],['Clicaram em comprar',f.clicaram]],mx=Math.max(1,f.abriram||0);
+h+='<h3>Funil da amostra grátis</h3>'+((f.abriram||f.p1)?'<ul class="lista">'+et.map(function(x,i){var n=x[1]||0,ant=i?et[i-1][1]||0:n;return '<li><span>'+x[0]+(i?'<small class="ckq">'+(ant?Math.round(100*n/ant)+'% da etapa anterior':'')+'</small>':'')+'</span><span class="n">'+fmt(n)+'<small>'+ckPc(n,f.abriram)+'</small></span><span class="trilho"><i style="width:'+(100*n/mx)+'%"></i></span></li>'}).join('')+'</ul>':'<p class="vazio">Ninguém abriu a amostra neste período.</p>');
+var ns=c.notas||[],na=(c.nao||[]).map(function(x){return {pergunta:CKP[x.numero-1]||('Pergunta '+x.numero),n:x.n}}).filter(function(x){return x.n}).sort(function(a,b){return b.n-a.n});
+h+='<div class="duas"><div><h3>Notas no teste</h3>'+lista(ns.map(function(x){return {nota:x.nota+' pontos',n:x.n}}).sort(function(a,b){return b.n-a.n}),'nota')+'</div><div><h3>Onde mais responderam "Não"</h3>'+lista(na,'pergunta')+'</div></div>';
+h+='<div class="duas"><div><h3>Onde clicaram em comprar</h3>'+lista((c.botoes||[]).map(function(b){var s=b.botao.split(' · ');return {botao:ckNome(s[0])+' · '+({topo:'primeira tela',meio:'meio da página',oferta:'oferta final',fixo:'botão fixo'}[s[1]]||s[1]),n:b.n}}),'botao')+'</div><div><h3>Campanhas (utm_campaign)</h3>'+lista(c.campanhas,'campanha')+'</div></div>';
+h+='<div class="duas"><div><h3>De onde vieram</h3>'+lista(c.origens,'origem')+'</div><div><h3>Aparelhos</h3>'+lista(c.dispositivos,'dispositivo')+'</div></div>';
+return h+'<p class="rod" style="margin-top:14px">As vendas aprovadas aparecem no painel da Kiwify. Cliques em comprar mostram quem chegou ao checkout.</p></section>'}
+function exemploCk(){return{visitas:412,visitantes:318,cliques:41,clicaram:36,testes:120,paginas:[{pagina:'/amostra/',n:210,u:171,k:19},{pagina:'/oferta2/',n:122,u:96,k:12},{pagina:'/',n:80,u:61,k:5}],
+botoes:[{botao:'/amostra/ · oferta',n:21},{botao:'/oferta2/ · topo',n:8},{botao:'/oferta2/ · oferta',n:5},{botao:'/ · fixo',n:4},{botao:'/oferta2/ · meio',n:3}],
+origens:[{origem:'Facebook/Instagram (anúncio)',n:290},{origem:'Acesso direto',n:70},{origem:'WhatsApp',n:30},{origem:'Instagram',n:22}],campanhas:[{campanha:'teste_gratis',n:200},{campanha:'remarketing_teste',n:60}],
+dispositivos:[{dispositivo:'Celular',n:350},{dispositivo:'Computador',n:52},{dispositivo:'Tablet',n:10}],
+funil:{abriram:171,p1:150,p2:139,p3:133,p4:128,p5:122,concluiram:120,clicaram:19},notas:[{nota:20,n:9},{nota:40,n:24},{nota:60,n:41},{nota:80,n:33},{nota:100,n:13}],
+nao:[{numero:1,n:30},{numero:2,n:22},{numero:3,n:58},{numero:4,n:47},{numero:5,n:39}]}}
 function desenha(){setTimeout(function(){if(S.busca)apFiltra(S.busca)},0);var st=S.stats||{},filtro='<div class="filtro" role="group" aria-label="Período">'+[[7,'7 dias'],[30,'30 dias'],[90,'90 dias'],[365,'12 meses']].map(function(o){return '<button data-d="'+o[0]+'" class="'+(S.dias===o[0]?'on':'')+'" aria-pressed="'+(S.dias===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>';
 var corpo;
 if(S.erro)corpo='<div class="aviso">'+esc(S.erro)+'</div>';
@@ -121,7 +145,7 @@ corpo=(DEMO?'<div class="aviso"><b>Dados de exemplo.</b> Os números reais apare
 '<section class="bloco"><h2>Visitas por dia'+(S.dias>90?' (últimos 90 dias)':'')+'</h2>'+grafico(dias)+'</section>'+
 '<div class="duas"><section class="bloco"><h2>Páginas mais vistas</h2>'+lista(st.paginas,'pagina',nome)+'</section><section class="bloco"><h2>Aparelhos</h2>'+lista(st.dispositivos,'dispositivo')+'</section></div>'+
 '<div class="tres"><section class="bloco"><h2>De onde vieram</h2>'+lista(st.origens,'origem')+'</section><section class="bloco"><h2>Onde clicaram no WhatsApp</h2>'+lista(st.whatsapp_paginas,'pagina',nome)+'</section></div>'+
-apSecao()+'<p class="rod"><b>Duas estimativas de visitantes:</b> "navegador" conta cada aparelho/navegador pelo código guardado nele; "rede" junta a rede de internet e o aparelho num código embaralhado que muda todo dia, somando os visitantes únicos de cada dia. Nenhuma das duas é exata; o número real costuma ficar entre elas.</p><p class="rod">Dados anônimos: não registramos nome, e-mail nem IP (o IP vira um código irreversível na hora e não é guardado). As suas próprias visitas, feitas neste navegador depois de entrar aqui, não entram na contagem.</p>'}
+ckSecao()+apSecao()+'<p class="rod"><b>Duas estimativas de visitantes:</b> "navegador" conta cada aparelho/navegador pelo código guardado nele; "rede" junta a rede de internet e o aparelho num código embaralhado que muda todo dia, somando os visitantes únicos de cada dia. Nenhuma das duas é exata; o número real costuma ficar entre elas.</p><p class="rod">Dados anônimos: não registramos nome, e-mail nem IP (o IP vira um código irreversível na hora e não é guardado). As suas próprias visitas, feitas neste navegador depois de entrar aqui, não entram na contagem.</p>'}
 app.innerHTML='<section class="painel"><div class="w"><div class="cab"><div><p class="eb">Área do administrador</p><h1>Estatísticas <em>do site</em></h1></div>'+filtro+'</div>'+corpo+'</div></section>';
 app.querySelectorAll('.filtro button').forEach(function(b){b.addEventListener('click',function(){S.dias=+b.dataset.d;carregar()})});
 var gr=app.querySelector('.graf');if(gr){var dc=gr.querySelector('.dica');gr.querySelectorAll('.col').forEach(function(c){function on(){gr.querySelectorAll('.col.on').forEach(function(o){o.classList.remove('on')});c.classList.add('on');dc.hidden=false;dc.textContent=c.dataset.d;dc.style.left=c.dataset.x+'%'}
