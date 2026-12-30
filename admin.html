@@ -72,7 +72,7 @@ tr.cli.tem{cursor:pointer}tr.cli.tem:hover td{background:#1C1912}.seta-det{displ
 </style>
 </head>
 <body>
-<header class="top"><div class="w"><a class="logo" href="./"><b>DD</b>Daniel Donato</a><div style="display:flex;gap:8px"><a class="sair" href="/proposta/painel.html" style="text-decoration:none">Propostas</a><a class="sair" href="/raiox/painel.html" style="text-decoration:none">Raio-X</a><button class="sair" id="sair" hidden>Sair</button></div></div></header>
+<header class="top"><div class="w"><a class="logo" href="./"><b>DD</b>Daniel Donato</a><div style="display:flex;gap:8px"><a class="sair" href="/proposta/painel.html" style="text-decoration:none">Propostas</a><a class="sair" href="/raiox/painel.html" style="text-decoration:none">Raio-X</a><a class="sair" href="/checklist/painel.html" style="text-decoration:none">Checklist</a><button class="sair" id="sair" hidden>Sair</button></div></div></header>
 <main id="app"><div class="carreg">Carregando…</div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -145,7 +145,7 @@ corpo=(DEMO?'<div class="aviso"><b>Dados de exemplo.</b> Os números reais apare
 '<section class="bloco"><h2>Visitas por dia'+(S.dias>90?' (últimos 90 dias)':'')+'</h2>'+grafico(dias)+'</section>'+
 '<div class="duas"><section class="bloco"><h2>Páginas mais vistas</h2>'+lista(st.paginas,'pagina',nome)+'</section><section class="bloco"><h2>Aparelhos</h2>'+lista(st.dispositivos,'dispositivo')+'</section></div>'+
 '<div class="tres"><section class="bloco"><h2>De onde vieram</h2>'+lista(st.origens,'origem')+'</section><section class="bloco"><h2>Onde clicaram no WhatsApp</h2>'+lista(st.whatsapp_paginas,'pagina',nome)+'</section></div>'+
-ckSecao()+apSecao()+'<p class="rod"><b>Duas estimativas de visitantes:</b> "navegador" conta cada aparelho/navegador pelo código guardado nele; "rede" junta a rede de internet e o aparelho num código embaralhado que muda todo dia, somando os visitantes únicos de cada dia. Nenhuma das duas é exata; o número real costuma ficar entre elas.</p><p class="rod">Dados anônimos: não registramos nome, e-mail nem IP (o IP vira um código irreversível na hora e não é guardado). As suas próprias visitas, feitas neste navegador depois de entrar aqui, não entram na contagem.</p>'}
+apSecao()+'<p class="rod"><b>Duas estimativas de visitantes:</b> "navegador" conta cada aparelho/navegador pelo código guardado nele; "rede" junta a rede de internet e o aparelho num código embaralhado que muda todo dia, somando os visitantes únicos de cada dia. Nenhuma das duas é exata; o número real costuma ficar entre elas.</p><p class="rod">Dados anônimos: não registramos nome, e-mail nem IP (o IP vira um código irreversível na hora e não é guardado). As suas próprias visitas, feitas neste navegador depois de entrar aqui, não entram na contagem.</p>'}
 app.innerHTML='<section class="painel"><div class="w"><div class="cab"><div><p class="eb">Área do administrador</p><h1>Estatísticas <em>do site</em></h1></div>'+filtro+'</div>'+corpo+'</div></section>';
 app.querySelectorAll('.filtro button').forEach(function(b){b.addEventListener('click',function(){S.dias=+b.dataset.d;carregar()})});
 var gr=app.querySelector('.graf');if(gr){var dc=gr.querySelector('.dica');gr.querySelectorAll('.col').forEach(function(c){function on(){gr.querySelectorAll('.col.on').forEach(function(o){o.classList.remove('on')});c.classList.add('on');dc.hidden=false;dc.textContent=c.dataset.d;dc.style.left=c.dataset.x+'%'}

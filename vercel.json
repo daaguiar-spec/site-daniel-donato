@@ -1,6 +1,16 @@
 {
   "redirects": [
     {
+      "source": "/checklist",
+      "destination": "/checklist/painel.html",
+      "permanent": false
+    },
+    {
+      "source": "/checklist/painel",
+      "destination": "/checklist/painel.html",
+      "permanent": false
+    },
+    {
       "source": "/cartao/",
       "destination": "/cartao",
       "permanent": true

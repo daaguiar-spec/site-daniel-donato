@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Checklist Cliente Feliz · Estatísticas | Daniel Donato</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*FONTES*/
+*{box-sizing:border-box}html,body{margin:0;background:#0B0A08;color:#EDE6D8;font-family:'Manrope',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit}a{color:inherit}
+:focus-visible{outline:2px solid #E8CF95;outline-offset:3px}
+.w{max-width:1180px;margin:0 auto;padding:0 28px}
+.top{height:72px;border-bottom:1px solid #2A251C;display:flex;align-items:center}
+.top .w{display:flex;justify-content:space-between;align-items:center;width:100%;gap:16px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.28em;font-size:12px;text-decoration:none;text-transform:uppercase}
+.logo b{width:40px;height:40px;border:1px solid #C9A45C;border-radius:50%;display:grid;place-items:center;font-family:Cormorant,Georgia,serif;font-weight:500;font-size:20px;color:#C9A45C;letter-spacing:0}
+.sair{background:none;border:1px solid #3A3226;color:#C9BEA8;border-radius:99px;padding:9px 16px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.sair:hover{border-color:#C9A45C;color:#E8CF95}
+.eb{font-size:13px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:#C9A45C;margin:0 0 10px}
+h1{font-family:Cormorant,Georgia,serif;font-weight:500;font-size:46px;line-height:1.05;margin:0;text-transform:uppercase}h1 em{color:#E2C58C}
+.login{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:40px 20px}
+.card{width:100%;max-width:420px;background:#15130F;border:1px solid #2A251C;border-radius:18px;padding:34px}
+.card h1{font-size:36px;margin-bottom:8px}.card p{color:#B5AA95;font-size:14px;line-height:1.6;margin:0 0 24px}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#9C8F78;margin:0 0 6px}
+input{width:100%;background:#0B0A08;border:1px solid #3A3226;border-radius:10px;padding:14px 16px;color:#EDE6D8;font-size:15px;margin-bottom:16px}
+input:focus{border-color:#C9A45C;outline:none}
+.g{width:100%;border:0;cursor:pointer;background:linear-gradient(180deg,#F0D99E 0%,#C9A45C 55%,#A8843F 100%);color:#1A140A;padding:16px 20px;border-radius:10px;font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.g:disabled{opacity:.6;cursor:wait}
+.erro{background:rgba(196,80,60,.12);border:1px solid rgba(196,80,60,.45);color:#F0B4A6;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin:0 0 16px}
+.aviso{background:rgba(201,164,92,.1);border:1px solid rgba(201,164,92,.4);color:#E8CF95;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.55;margin:0 0 22px}
+.painel{padding:44px 0 80px}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.filtro{display:inline-flex;border:1px solid #3A3226;border-radius:99px;overflow:hidden}
+.filtro button{border:0;background:none;color:#C9BEA8;padding:10px 16px;font-size:12px;font-weight:700;letter-spacing:.08em;cursor:pointer}
+.filtro button.on{background:#C9A45C;color:#1A140A}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.kpi{background:#15130F;border:1px solid #2A251C;border-radius:16px;padding:20px 22px}
+.kpi span{display:block;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#9C8F78}
+.kpi b{display:block;font-family:Cormorant,Georgia,serif;font-weight:500;font-size:42px;line-height:1.1;color:#E8CF95;font-variant-numeric:lining-nums tabular-nums}
+.kpi small{font-size:13px;color:#B5AA95}
+.bloco{background:#15130F;border:1px solid #2A251C;border-radius:16px;padding:22px 24px;margin-bottom:14px}
+.bloco h2{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#C9BEA8;margin:0 0 16px}
+.duas{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.tres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.graf{position:relative}.graf svg{width:100%;height:auto;display:block}
+.grade{stroke:#2A251C;stroke-width:1}.base{stroke:#5A4B2E;stroke-width:1}
+.eixo{fill:#9C8F78;font-size:11px;font-family:Manrope,system-ui,sans-serif}
+.barra{fill:#C9A45C}.col:hover .barra,.col.on .barra{fill:#F0D99E}
+.dica{position:absolute;top:-8px;transform:translateX(-50%);background:#EDE6D8;color:#1A140A;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lista li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;font-size:14px}
+.lista .n{font-variant-numeric:tabular-nums;color:#E8CF95;font-weight:700}
+.lista .n small{color:#9C8F78;font-weight:600;margin-left:6px}
+.trilho{grid-column:1/-1;height:6px;background:#211D16;border-radius:99px;overflow:hidden}.trilho i{display:block;height:100%;background:#C9A45C;border-radius:99px}
+.vazio{color:#9C8F78;font-size:14px}
+.rod{color:#7D725F;font-size:12.5px;line-height:1.6;margin-top:18px}
+.ap h3{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9C8F78;margin:22px 0 10px}
+.apk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.apk div{border:1px solid #2A251C;border-radius:12px;padding:14px 16px}.apk span{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9C8F78}.apk b{font-family:Cormorant,Georgia,serif;font-weight:500;font-size:36px;color:#E8CF95;font-variant-numeric:lining-nums tabular-nums}
+.tab{overflow-x:auto}
+.busca{display:flex;align-items:center;gap:10px;max-width:420px;margin:0 0 12px;padding:0 14px;border:1px solid #2A251C;border-radius:999px;background:#14120E;color:#9C8F78}.busca:focus-within{border-color:#C9A24A}.busca input{flex:1;min-width:0;min-height:44px;padding:0;-webkit-appearance:none;appearance:none;border:0;background:transparent;color:#EDE6D8;font:inherit;font-size:15px;outline:none}.busca span{font-size:12px;white-space:nowrap}tr[hidden]{display:none!important}
+tr.cli.tem{cursor:pointer}tr.cli.tem:hover td{background:#1C1912}.seta-det{display:inline-block;color:#C9A24A;transition:transform .2s}tr.cli.aberto .seta-det{transform:rotate(90deg)}tr.det{display:none}tr.det.aberto{display:table-row}tr.det td{white-space:normal;background:#14120E;padding:14px 10px 18px}.dica-det{margin:-4px 0 10px;font-size:13px;color:#9C8F78}
+.visitas{display:flex;flex-direction:column;gap:12px;position:sticky;left:10px;max-width:min(1000px,calc(100vw - 100px))}.vis dd,.vis-cab{white-space:normal;overflow-wrap:anywhere}.vis{border:1px solid #2A251C;border-radius:8px;padding:12px 14px}.vis-cab{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px}.vis-cab span{color:#9C8F78;font-size:13px}.vis dl{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:0;font-size:13.5px}.vis dt{color:#9C8F78}.vis dd{margin:0}.vis em{color:#9C8F78;font-style:normal}@media (max-width:600px){.vis dl{grid-template-columns:1fr}.vis dt{margin-top:4px}}table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9C8F78;padding:8px 10px;border-bottom:1px solid #2A251C;white-space:nowrap}td{padding:11px 10px;border-bottom:1px solid #211D16;white-space:nowrap}td:first-child{white-space:normal;font-weight:600}.r{text-align:right;font-variant-numeric:tabular-nums}.ok{color:#9BD3A0;font-weight:700}
+@media (max-width:900px){.apk{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.apk div{padding:12px 10px;min-width:0}.apk span{font-size:9.5px;letter-spacing:.1em}.apk b{font-size:28px}table{font-size:13px}}
+.carreg{padding:80px 0;text-align:center;color:#9C8F78}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.w{padding:0 18px}h1{font-size:34px}.kpis{grid-template-columns:1fr 1fr}.duas,.tres{grid-template-columns:1fr}.kpi b{font-size:38px}.painel{padding:30px 0 60px}}
+.sair{white-space:nowrap}.kpi,.kpis>*{min-width:0}.kpi small,.kpi span{overflow-wrap:break-word}@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:600px){.w{padding:0 22px}.kpi{padding:18px 16px}.top{height:auto;padding:14px 0}.top .w{flex-wrap:wrap;row-gap:14px}.top .w>div{width:100%}.top .w>div>.sair{flex:1;text-align:center;padding:11px 8px}}
+.ckr{display:grid;grid-template-columns:2fr 1fr 1.3fr .8fr;gap:10px;padding:11px 0;border-bottom:1px solid #2A251C;font-size:14.5px}.ckr span:not(:first-child){text-align:right}.ckh{color:#9C8F78;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.ckr b{color:#E2C58C}.ckq{display:block;color:#7E735F;font-size:12px;margin-top:2px}.ck h3{margin-top:26px}@media(max-width:700px){.ckr{grid-template-columns:1.7fr .9fr .9fr .7fr;font-size:13px;gap:6px}.ckh{font-size:10px;letter-spacing:.04em}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w"><a class="logo" href="/"><b>DD</b>Daniel Donato</a><div style="display:flex;gap:8px"><a class="sair" href="/admin" style="text-decoration:none">Site</a><a class="sair" href="/proposta/painel.html" style="text-decoration:none">Propostas</a><a class="sair" href="/raiox/painel.html" style="text-decoration:none">Raio-X</a><button class="sair" id="sair" hidden>Sair</button></div></div></header>
+<main id="app"><div class="carreg">Carregando…</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var SB='https://ouxzzduwjxmtixfftpsy.supabase.co',K='sb_publishable_oWqksOTQBirkVbz2GQ7mKA_UUhttXlt';
+var DEMO=/[?&]demo/.test(location.search);
+var app=document.getElementById('app'),sair=document.getElementById('sair');
+var S={dias:30,tok:null,stats:null,erro:null};
+var NOMES={'/':'Página inicial','/index.html':'Página inicial','/palestras.html':'Palestras','/consultoria.html':'Consultoria',
+'/palestra-atendimento-magico.html':'Palestra Atendimento Mágico','/palestra-lideranca-que-inspira.html':'Palestra Liderança que Inspira',
+'/palestra-walt-disney-area-da-saude.html':'Palestra Se Walt Disney Fosse da Área da Saúde?','/imersao-magicday.html':'Imersão MagicDay','/apresentacao/':'Apresentação comercial','/apresentacao/index.html':'Apresentação comercial','/404.html':'Página não encontrada'};
+function nome(p){if(NOMES[p])return NOMES[p];if(p==='/blog'||p==='/blog/')return 'Blog';if(/^\/blog\//.test(p))return 'Blog: '+decodeURIComponent(p.slice(6)).replace(/-/g,' ');return p}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(n){return Number(n||0).toLocaleString('pt-BR')}
+function tok(){try{var t=JSON.parse(sessionStorage.getItem('dd_tok')||'null');if(t&&t.exp>Date.now()/1000+30)return t.access}catch(e){}return null}
+function guarda(r){try{sessionStorage.setItem('dd_tok',JSON.stringify({access:r.access_token,exp:Math.floor(Date.now()/1000)+(r.expires_in||3600)}));localStorage.setItem('dd_admin','1')}catch(e){}}
+function telaLogin(msg){sair.hidden=true;
+app.innerHTML='<section class="login"><form class="card" id="f"><p class="eb">Área do administrador</p><h1>Estatísticas<br><em>do site</em></h1><p>Entre com o mesmo e-mail e senha que você usa na Redação do portal CX em Foco.</p>'+(msg?'<div class="erro" role="alert">'+esc(msg)+'</div>':'')+'<label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required><label for="se">Senha</label><input id="se" type="password" autocomplete="current-password" required><button class="g" id="bt">Entrar</button></form></section>';
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();var b=document.getElementById('bt');b.disabled=true;b.textContent='Entrando…';
+sb.auth.signInWithPassword({email:document.getElementById('em').value.trim().toLowerCase(),password:document.getElementById('se').value})
+.then(function(r){if(r.error)throw r.error;try{localStorage.setItem('dd_admin','1')}catch(e){}carregar()})
+.catch(function(err){var m=String(err&&err.message||err);telaLogin(/invalid login/i.test(m)?'E-mail ou senha incorretos. Confira e tente de novo.':/not confirmed/i.test(m)?'Este e-mail ainda não foi confirmado no Supabase.':'Não foi possível entrar agora. (Detalhe: '+m+')')})})}
+function carregar(){sair.hidden=false;app.innerHTML='<div class="carreg">Carregando estatísticas…</div>';
+if(DEMO){S.ck=exemploCk();S.ckErro=false;S.erro=null;return desenha()}
+sb.rpc('checklist_estatisticas',{dias:S.dias}).then(function(r){if(r.error)throw r.error;S.ck=r.data||{};S.ckErro=false;S.erro=null;desenha()})
+.catch(function(e){var m=String(e&&(e.message||e.code)||e);if(/JWT|401|not authenticated|permission denied/i.test(m)){sb.auth.signOut();return telaLogin('Sua sessão expirou. Entre de novo.')}
+S.ck=null;S.ckErro=true;S.erro=/checklist_estatisticas|function|PGRST2|42883/i.test(m)?'O banco ainda não tem as estatísticas do Checklist. Rode o arquivo supabase-checklist.sql no SQL Editor do Supabase.':'Não foi possível carregar as estatísticas agora. (Detalhe: '+m+')';desenha()})}
+function grafico(serie){var mob=innerWidth<700,W=mob?520:1000,H=mob?300:260,ml=40,mr=8,mt=16,mb=30,iw=W-ml-mr,ih=H-mt-mb;
+var mx=Math.max(4,Math.max.apply(null,serie.map(function(d){return d.visitas})));var raw=mx/4,mg=Math.pow(10,Math.floor(Math.log10(raw))),nn=raw/mg,stp=(nn<=1?1:nn<=2?2:nn<=2.5?2.5:nn<=5?5:10)*mg;if(stp<1)stp=1;var top=stp*4;
+var g='';for(var i=0;i<=4;i++){var y=mt+ih-ih*i/4;g+='<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+y+'" y2="'+y+'" class="grade"/><text x="'+(ml-8)+'" y="'+(y+4)+'" text-anchor="end" class="eixo">'+fmt(Math.round(top*i/4))+'</text>'}
+var bw=iw/serie.length,gap=Math.min(6,bw*.25),cada=Math.ceil(serie.length/(mob?5:8)),b='';
+serie.forEach(function(d,i){var h=d.visitas?Math.max(2,d.visitas/top*ih):0,x=ml+i*bw+gap/2,w=Math.max(1,bw-gap),y=mt+ih-h,r=Math.min(4,w/2,h);
+var dt=d.dia.split('-'),rot=dt[2]+'/'+dt[1];
+var path=h?'M'+x+','+(mt+ih)+'V'+(y+r)+'Q'+x+','+y+' '+(x+r)+','+y+'H'+(x+w-r)+'Q'+(x+w)+','+y+' '+(x+w)+','+(y+r)+'V'+(mt+ih)+'Z':'';
+b+='<g class="col" data-x="'+((x+w/2)/W*100)+'" data-d="'+rot+': '+fmt(d.visitas)+' visitas · '+fmt(d.visitantes)+' visitantes'+(d.visitantes_rede!=null?' · '+fmt(d.visitantes_rede)+' por rede':'')+'"><rect x="'+(ml+i*bw)+'" y="'+mt+'" width="'+bw+'" height="'+ih+'" fill="transparent"/>'+(path?'<path d="'+path+'" class="barra"/>':'')+(i%cada===0?'<text x="'+(x+w/2)+'" y="'+(H-8)+'" text-anchor="middle" class="eixo">'+rot+'</text>':'')+'</g>'});
+return '<div class="graf"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Visitas por dia">'+g+'<line x1="'+ml+'" x2="'+(W-mr)+'" y1="'+(mt+ih)+'" y2="'+(mt+ih)+'" class="base"/>'+b+'</svg><div class="dica" hidden></div></div>'}
+function lista(itens,campo,rot){if(!itens||!itens.length)return '<p class="vazio">Ainda sem dados neste período.</p>';var tot=itens.reduce(function(a,b){return a+b.n},0),mx=itens[0].n;
+return '<ul class="lista">'+itens.map(function(it){var pc=tot?Math.round(100*it.n/tot):0;return '<li><span>'+esc(rot?rot(it[campo]):it[campo])+'</span><span class="n">'+fmt(it.n)+'<small>'+pc+'%</small></span><span class="trilho"><i style="width:'+(100*it.n/mx)+'%"></i></span></li>'}).join('')+'</ul>'}
+var CKN={'/':'Página de vendas completa','/oferta2/':'Página de vendas curta (oferta2)','/amostra/':'Amostra grátis (teste)'};
+function ckNome(p){return CKN[p]||p}
+var CKP=['Cumprimento em até 10 segundos','Equipe olha para o cliente','Resolve sem empurrar','Cliente sabe o próximo passo','Cliente volta a comprar'];
+function ckPc(a,b){return b?Math.round(100*a/b)+'%':'—'}
+function ckSecao(){var c=S.ck;var h='<section class="bloco ck"><h2>Resumo do período</h2>';
+if(S.ckErro||!c)return h+'<p class="vazio">Para ver as estatísticas do Checklist, rode o arquivo supabase-checklist.sql no SQL Editor do Supabase.</p></section>';
+var f=c.funil||{};
+h+='<div class="apk"><div><span>Visitas</span><b>'+fmt(c.visitas)+'</b></div><div><span>Visitantes</span><b>'+fmt(c.visitantes)+'</b></div><div><span>Fizeram o teste</span><b>'+fmt(f.concluiram)+'</b></div><div><span>Clicaram em comprar</span><b>'+fmt(c.clicaram)+'</b></div><div><span>Taxa de clique</span><b>'+ckPc(c.clicaram,c.visitantes)+'</b></div></div>';
+var ps=c.paginas||[];
+h+='<h3>Por página</h3>'+(ps.length?'<div class="cktab"><div class="ckr ckh"><span>Página</span><span>Visitantes</span><span>Clicaram</span><span>Taxa</span></div>'+ps.map(function(p){return '<div class="ckr"><span>'+esc(ckNome(p.pagina))+'</span><span>'+fmt(p.u)+'</span><span>'+fmt(p.k)+'</span><span><b>'+ckPc(p.k,p.u)+'</b></span></div>'}).join('')+'</div>':'<p class="vazio">Ainda sem dados neste período.</p>');
+var et=[['Abriram a amostra',f.abriram],['Responderam a 1ª pergunta',f.p1],['Responderam a 2ª',f.p2],['Responderam a 3ª',f.p3],['Responderam a 4ª',f.p4],['Responderam a 5ª e viram a nota',f.concluiram],['Clicaram em comprar',f.clicaram]],mx=Math.max(1,f.abriram||0);
+h+='<h3>Funil da amostra grátis</h3>'+((f.abriram||f.p1)?'<ul class="lista">'+et.map(function(x,i){var n=x[1]||0,ant=i?et[i-1][1]||0:n;return '<li><span>'+x[0]+(i?'<small class="ckq">'+(ant?Math.round(100*n/ant)+'% da etapa anterior':'')+'</small>':'')+'</span><span class="n">'+fmt(n)+'<small>'+ckPc(n,f.abriram)+'</small></span><span class="trilho"><i style="width:'+(100*n/mx)+'%"></i></span></li>'}).join('')+'</ul>':'<p class="vazio">Ninguém abriu a amostra neste período.</p>');
+var ns=c.notas||[],na=(c.nao||[]).map(function(x){return {pergunta:CKP[x.numero-1]||('Pergunta '+x.numero),n:x.n}}).filter(function(x){return x.n}).sort(function(a,b){return b.n-a.n});
+h+='<div class="duas"><div><h3>Notas no teste</h3>'+lista(ns.map(function(x){return {nota:x.nota+' pontos',n:x.n}}).sort(function(a,b){return b.n-a.n}),'nota')+'</div><div><h3>Onde mais responderam "Não"</h3>'+lista(na,'pergunta')+'</div></div>';
+h+='<div class="duas"><div><h3>Onde clicaram em comprar</h3>'+lista((c.botoes||[]).map(function(b){var s=b.botao.split(' · ');return {botao:ckNome(s[0])+' · '+({topo:'primeira tela',meio:'meio da página',oferta:'oferta final',fixo:'botão fixo'}[s[1]]||s[1]),n:b.n}}),'botao')+'</div><div><h3>Campanhas (utm_campaign)</h3>'+lista(c.campanhas,'campanha')+'</div></div>';
+h+='<div class="duas"><div><h3>De onde vieram</h3>'+lista(c.origens,'origem')+'</div><div><h3>Aparelhos</h3>'+lista(c.dispositivos,'dispositivo')+'</div></div>';
+return h+'<p class="rod" style="margin-top:14px">As vendas aprovadas aparecem no painel da Kiwify. Cliques em comprar mostram quem chegou ao checkout.</p></section>'}
+function exemploCk(){var pd=[];for(var i=S.dias-1;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);pd.push({dia:d.toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}),visitas:Math.round(8+Math.abs(Math.sin(i*1.7))*18),cliques:2})}return{por_dia:pd,visitas:412,visitantes:318,cliques:41,clicaram:36,testes:120,paginas:[{pagina:'/amostra/',n:210,u:171,k:19},{pagina:'/oferta2/',n:122,u:96,k:12},{pagina:'/',n:80,u:61,k:5}],
+botoes:[{botao:'/amostra/ · oferta',n:21},{botao:'/oferta2/ · topo',n:8},{botao:'/oferta2/ · oferta',n:5},{botao:'/ · fixo',n:4},{botao:'/oferta2/ · meio',n:3}],
+origens:[{origem:'Facebook/Instagram (anúncio)',n:290},{origem:'Acesso direto',n:70},{origem:'WhatsApp',n:30},{origem:'Instagram',n:22}],campanhas:[{campanha:'teste_gratis',n:200},{campanha:'remarketing_teste',n:60}],
+dispositivos:[{dispositivo:'Celular',n:350},{dispositivo:'Computador',n:52},{dispositivo:'Tablet',n:10}],
+funil:{abriram:171,p1:150,p2:139,p3:133,p4:128,p5:122,concluiram:120,clicaram:19},notas:[{nota:20,n:9},{nota:40,n:24},{nota:60,n:41},{nota:80,n:33},{nota:100,n:13}],
+nao:[{numero:1,n:30},{numero:2,n:22},{numero:3,n:58},{numero:4,n:47},{numero:5,n:39}]}}
+function desenha(){var filtro='<div class="filtro" role="group" aria-label="Período">'+[[7,'7 dias'],[30,'30 dias'],[90,'90 dias'],[365,'12 meses']].map(function(o){return '<button data-d="'+o[0]+'" class="'+(S.dias===o[0]?'on':'')+'" aria-pressed="'+(S.dias===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>';
+var corpo;if(S.erro)corpo='<div class="aviso">'+esc(S.erro)+'</div>';else{var c=S.ck||{},mapa={};(c.por_dia||[]).forEach(function(d){mapa[d.dia]=d});var dias=[],nd=Math.min(S.dias,90);
+for(var i=nd-1;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k=d.toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});var x=mapa[k];dias.push({dia:k,visitas:x?x.visitas:0,visitantes:0,visitantes_rede:0})}
+corpo=(DEMO?'<div class="aviso"><b>Dados de exemplo.</b> Os números reais aparecem aqui assim que as páginas do Checklist começarem a registrar visitas.</div>':'')+ckSecao()+'<section class="bloco"><h2>Visitas por dia'+(S.dias>90?' (últimos 90 dias)':'')+'</h2>'+grafico(dias)+'</section>'+
+'<p class="rod">Páginas acompanhadas: checklist-cliente-feliz.vercel.app (página completa, /oferta2 e /amostra). Dados anônimos: não registramos nome, e-mail, telefone nem IP. Para não contar as suas próprias visitas, abra uma vez checklist-cliente-feliz.vercel.app/?eu=1 em cada aparelho seu.</p>'}
+app.innerHTML='<section class="painel"><div class="w"><div class="cab"><div><p class="eb">Área do administrador</p><h1>Checklist <em>Cliente Feliz</em></h1></div>'+filtro+'</div>'+corpo+'</div></section>';
+app.querySelectorAll('.filtro button').forEach(function(b){b.addEventListener('click',function(){S.dias=+b.dataset.d;carregar()})});
+var gr=app.querySelector('.graf');if(gr){var dc=gr.querySelector('.dica');gr.querySelectorAll('.col').forEach(function(cc){function on(){gr.querySelectorAll('.col.on').forEach(function(o){o.classList.remove('on')});cc.classList.add('on');dc.hidden=false;dc.textContent=cc.dataset.d;dc.style.left=cc.dataset.x+'%'}cc.addEventListener('mouseenter',on);cc.addEventListener('click',on)})}}
+function quando(t){if(!t)return '—';var d=new Date(t.replace('T',' ').replace(/-/g,'/'));var hoje=new Date();var ont=new Date();ont.setDate(ont.getDate()-1);var hh=t.slice(11,16);
+var k=t.slice(0,10),kh=hoje.toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}),ko=ont.toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+return (k===kh?'hoje':k===ko?'ontem':k.slice(8,10)+'/'+k.slice(5,7))+' às '+hh}
+var SECOES=['Capa','Quem é o Daniel','Vídeos','Depoimentos','Soluções','Presença Nacional','Clientes','Como funciona','Final (contato)'];
+function ate(n){if(!n)return '<span style="color:#6E665A">—</span>';var t=esc(SECOES[n-1]||'—');return n>=SECOES.length?'<span class="ok">'+t+'</span>':t}
+function dur(s){s=+s||0;return s<60?s+' s':Math.floor(s/60)+' min '+(s%60<10?'0':'')+(s%60)+' s'}
+var NOMESEC={capa:'Capa',sobre:'Quem é o Daniel',videos:'Vídeos',depoimentos:'Depoimentos',solucoes:'Soluções',presenca:'Presença Nacional',clientes:'Clientes',como:'Como funciona',final:'Final (contato)'};
+function detalhes(vs){return '<div class="visitas">'+vs.map(function(v){
+  var vid=(v.videos||[]).map(function(x){return esc(x.t)+' <em>'+dur(x.s)+(x.d?' de '+dur(x.d):'')+'</em>'}).join('<br>')||'—';
+  var zap=(v.cliques||[]).filter(function(c){return /WhatsApp|Fale conosco|Quero saber mais/.test(c)}).length;
+  return '<div class="vis"><div class="vis-cab"><b>'+quando(v.quando)+'</b><span>'+esc(v.aparelho||'—')+' · '+dur(v.tempo)+' · '+(v.visita>1?v.visita+'ª visita no aparelho':'1ª visita')+'</span>'+(zap?'<span class="ok">✅ quis conversar</span>':'')+'</div>'+
+    '<dl><dt>Chegou até</dt><dd>'+esc(NOMESEC[(v.secoes||[]).slice(-1)[0]]||'—')+' ('+(v.ate||0)+' de '+(v.total||9)+')</dd>'+
+    '<dt>Vídeos com som</dt><dd>'+vid+'</dd>'+
+    '<dt>Abriu</dt><dd>'+((v.abriu||[]).map(esc).join('<br>')||'—')+'</dd>'+
+    '<dt>Cliques</dt><dd>'+((v.cliques||[]).map(esc).join('<br>')||'—')+'</dd></dl></div>'}).join('')+'</div>'}
+function semAc(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function apFiltra(v){S.busca=v;var q=semAc(v).trim(),n=0,t=0;
+  [].forEach.call(document.querySelectorAll('tr.cli'),function(tr){t++;var ok=!q||tr.getAttribute('data-k').indexOf(q)>-1;tr.hidden=!ok;if(ok)n++;
+    var d=tr.nextElementSibling;if(d&&d.classList.contains('det'))d.hidden=!ok});
+  var c=document.getElementById('apConta');if(c)c.textContent=q?n+' de '+t:'';var z=document.getElementById('apNada');if(z)z.hidden=!(q&&!n)}
+window.apFiltra=apFiltra;
+function apSecao(){var a=S.ap;var h='<section class="bloco ap"><h2>Apresentação comercial</h2>';
+if(S.apErro||!a)return h+'<p class="vazio">Para ver quais clientes abriram a apresentação, rode o arquivo supabase-site-apresentacao.sql no SQL Editor do Supabase.</p></section>';
+h+='<div class="apk"><div><span>Aberturas</span><b>'+fmt(a.aberturas)+'</b></div><div><span>Clientes diferentes</span><b>'+fmt(a.clientes)+'</b></div><div><span>Chamaram no WhatsApp</span><b>'+fmt(a.whatsapp)+'</b></div></div>';
+var pc=a.por_cliente||[];
+h+='<h3>Clientes que abriram o link</h3>'+(pc.length?'<p class="dica-det">Toque no nome do cliente para ver o que ele fez em cada visita.</p><div class="busca"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="apBusca" type="search" placeholder="Buscar cliente ou vendedor" autocomplete="off" value="'+esc(S.busca||'')+'" oninput="apFiltra(this.value)"><span id="apConta"></span></div><p class="vazio" id="apNada" hidden>Nenhum cliente encontrado.</p><div class="tab"><table><thead><tr><th>Cliente</th><th>Vendedor</th><th class="r">Aberturas</th><th>Último acesso</th><th class="r">Tempo</th><th>Chegou até</th><th class="r">WhatsApp</th></tr></thead><tbody>'+pc.map(function(c){var tem=(c.visitas||[]).length;return '<tr data-k="'+esc(semAc((c.cliente||'')+' '+(c.vendedor||'')))+'" class="cli'+(tem?' tem':'')+'"'+(tem?' onclick="this.nextElementSibling.classList.toggle(\'aberto\');this.classList.toggle(\'aberto\')"':'')+'><td>'+(tem?'<span class="seta-det">▸</span> ':'')+esc(c.cliente)+'</td><td>'+esc(c.vendedor||'—')+'</td><td class="r">'+fmt(c.aberturas)+'</td><td>'+quando(c.ultimo)+'</td><td class="r">'+(c.tempo?dur(c.tempo):'—')+'</td><td>'+ate(c.ate)+'</td><td class="r">'+(c.whatsapp?'<span class="ok">'+fmt(c.whatsapp)+'</span>':'—')+'</td></tr>'+(tem?'<tr class="det"><td colspan="7">'+detalhes(c.visitas)+'</td></tr>':'')}).join('')+'</tbody></table></div>':'<p class="vazio">Nenhum link personalizado aberto neste período.</p>');
+var pv=a.por_vendedor||[];
+h+='<h3>Por vendedor</h3>'+(pv.length?'<div class="tab"><table><thead><tr><th>Vendedor</th><th class="r">Clientes</th><th class="r">Aberturas</th><th class="r">WhatsApp</th></tr></thead><tbody>'+pv.map(function(v){return '<tr><td>'+esc(v.vendedor)+'</td><td class="r">'+fmt(v.clientes)+'</td><td class="r">'+fmt(v.aberturas)+'</td><td class="r">'+fmt(v.whatsapp)+'</td></tr>'}).join('')+'</tbody></table></div>':'<p class="vazio">Ainda sem dados neste período.</p>');
+return h+'</section>'}
+function exemploAp(){var hj=new Date(),f=function(dd,hh){var d=new Date();d.setDate(d.getDate()-dd);return d.toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})+'T'+hh};
+return{aberturas:47,clientes:12,whatsapp:5,por_cliente:[{cliente:'Hotel Praiano',vendedor:'João',aberturas:4,ultimo:f(0,'15:12'),whatsapp:1,ate:9,tempo:385,visitas:[{quando:f(0,'15:12'),aparelho:'Celular',visita:2,tempo:265,ate:9,total:9,secoes:['capa','sobre','videos','depoimentos','solucoes','presenca','clientes','como','final'],videos:[{t:'Palestra show na abertura da Expoprag',s:58,d:72},{t:'Depoimento: Marco Mourão · CEO',s:31,d:50}],abriu:['Depoimento: Marco Mourão · CEO'],cliques:['Quero saber mais: Imersão MagicDay']},{quando:f(1,'09:40'),aparelho:'Computador',visita:1,tempo:120,ate:4,total:9,secoes:['capa','sobre','videos','depoimentos'],videos:[],abriu:[],cliques:[]}]},{cliente:'Clínica Vida',vendedor:'Marina',aberturas:2,ultimo:f(0,'10:40'),whatsapp:0},{cliente:'Rede Mercantil',vendedor:'João',aberturas:6,ultimo:f(1,'17:05'),whatsapp:2},{cliente:'Construtora Atlântico',vendedor:'Paulo',aberturas:1,ultimo:f(3,'09:22'),whatsapp:0}],
+por_vendedor:[{vendedor:'João',clientes:6,aberturas:24,whatsapp:3},{vendedor:'Marina',clientes:4,aberturas:15,whatsapp:2},{vendedor:'Paulo',clientes:2,aberturas:8,whatsapp:0}]}}
+function exemplo(n){var s=7,r=function(){s=(s*9301+49297)%233280;return s/233280},pd=[],tv=0,tu=0;for(var i=n-1;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var v=Math.round(25+r()*45+(n-i)*.6),u=Math.round(v*.6);tv+=v;tu+=u;pd.push({dia:d.toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}),visitas:v,visitantes:u,visitantes_rede:Math.round(u*.85)})}
+return{visitas:tv,visitantes:Math.round(tu*.72),visitantes_rede:Math.round(tu*.85),com_rede:tv,whatsapp:Math.round(tv*.031),por_dia:pd,
+paginas:[{pagina:'/',n:Math.round(tv*.46)},{pagina:'/palestras.html',n:Math.round(tv*.19)},{pagina:'/palestra-atendimento-magico.html',n:Math.round(tv*.1)},{pagina:'/consultoria.html',n:Math.round(tv*.09)},{pagina:'/palestra-walt-disney-area-da-saude.html',n:Math.round(tv*.06)},{pagina:'/imersao-magicday.html',n:Math.round(tv*.05)},{pagina:'/palestra-lideranca-que-inspira.html',n:Math.round(tv*.05)}],
+origens:[{origem:'Google',n:Math.round(tu*.38)},{origem:'Instagram',n:Math.round(tu*.24)},{origem:'Acesso direto',n:Math.round(tu*.18)},{origem:'WhatsApp',n:Math.round(tu*.12)},{origem:'LinkedIn',n:Math.round(tu*.05)},{origem:'Outros sites',n:Math.round(tu*.03)}],
+dispositivos:[{dispositivo:'Celular',n:Math.round(tv*.68)},{dispositivo:'Computador',n:Math.round(tv*.28)},{dispositivo:'Tablet',n:Math.round(tv*.04)}],
+whatsapp_paginas:[{pagina:'/',n:Math.round(tv*.012)},{pagina:'/palestras.html',n:Math.round(tv*.009)},{pagina:'/palestra-atendimento-magico.html',n:Math.round(tv*.006)},{pagina:'/consultoria.html',n:Math.round(tv*.004)}]}}
+var sb=window.supabase?window.supabase.createClient(SB,K):null;
+sair.addEventListener('click',function(){sb&&sb.auth.signOut();telaLogin()});
+if(DEMO){carregar()}else if(!sb){app.innerHTML='<div class="carreg">Não foi possível carregar. Atualize a página.</div>'}else{sb.auth.getSession().then(function(r){if(r.data&&r.data.session)carregar();else telaLogin()})}
+})();
+</script>
+</body>
+</html>
