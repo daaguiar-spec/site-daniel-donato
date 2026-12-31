@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow">
-<title>Painel do Kit Atendimento que Fecha | Daniel Donato</title>
+<title>Painel do Atendimento que Fecha | Daniel Donato</title>
 <style>
 :root{--am:#FFC917;--tinta:#1C1E22;--tx:#33363C;--su:#5C6169;--li:#D9DCE0;--ca:#868C95;--ve:#12703E;--vm:#A8261B}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding:90px 0 30px}body{margin:0;background:#F5F6F7;color:var(--tx);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-wrap:break-word}
@@ -19,7 +19,7 @@ main.l{padding-top:22px;padding-bottom:70px}.c{background:#fff;border:1px solid 
 #t{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:12px;max-width:calc(100vw - 32px);width:max-content;font-weight:600;z-index:9}
 :focus-visible{outline:3px solid #1D5FD1;outline-offset:2px}
 </style></head><body>
-<header class="topo"><div class="l"><h1>Painel do Kit</h1><button type="button" id="sair" hidden>Sair</button></div></header>
+<header class="topo"><div class="l"><h1>Atendimento que Fecha</h1><button type="button" id="sair" hidden>Sair</button></div></header>
 <nav id="nav" hidden><div class="l"><button data-a="compradores">Compradores</button><button data-a="config">Ligações</button><button data-a="textos">Textos</button></div></nav>
 <main class="l" id="m"></main><div id="t" role="status" hidden></div>
 <script>
@@ -59,11 +59,11 @@ function tela() {
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-current", String(b.dataset.a === aba)));
   ({ compradores, config, textos })[aba]();
 }
-const mensagem = c => `Olá${c.nome ? ", " + c.nome.split(" ")[0] : ""}! Seu acesso ao Kit Atendimento que Fecha está pronto.\n\nLink: ${PAGINA}\nE-mail: ${c.email}\nCódigo: ${c.codigo}\n\nVocê digita uma vez e o aparelho guarda o acesso.`;
+const mensagem = c => `Olá${c.nome ? ", " + c.nome.split(" ")[0] : ""}! Seu acesso ao Atendimento que Fecha está pronto.\n\nLink: ${PAGINA}\nE-mail: ${c.email}\nCódigo: ${c.codigo}\n\nVocê digita uma vez e o aparelho guarda o acesso.`;
 
 /* ---------- compradores ---------- */
 function compradores() {
-  const c = dados.config, falta = [!c.kiwify_token && "token da Kiwify", !c.produto_kit && "ID do kit principal", !c.produto_google && "ID do adicional", (!c.resend_chave || !c.email_remetente) && "envio de e-mail", !c.link_google && "link de compra do adicional"].filter(Boolean);
+  const c = dados.config, falta = [!c.kiwify_token && "token da Kiwify", !c.produto_kit && "ID do Atendimento que Fecha", !c.produto_google && "ID do adicional", (!c.resend_chave || !c.email_remetente) && "envio de e-mail", !c.link_google && "link de compra do adicional"].filter(Boolean);
   const lista = el("div"), b = el("input", { type:"search", placeholder:"Buscar por nome ou e-mail", "aria-label":"Buscar comprador", value:filtro, oninput:() => { filtro = b.value; pinta(); } });
   const pinta = () => { const f = filtro.trim().toLowerCase(), l = dados.compradores.filter(x => !f || (x.email + " " + (x.nome || "")).toLowerCase().includes(f)); lista.replaceChildren(...(l.length ? l.slice(0, 100).map(cartao) : [el("p", { class:"c" }, f ? "Ninguém encontrado." : "Nenhum comprador ainda. As vendas da Kiwify aparecem aqui sozinhas.")]), ...(l.length > 100 ? [el("p", { class:"c" }, "Mostrando os 100 mais recentes. Use a busca para achar os outros.")] : [])); };
   pinta();
@@ -74,7 +74,7 @@ function cartao(c) {
   const on = !c.bloqueado && (c.kit || c.google), fone = (c.telefone || "").replace(/\D/g, "");
   const est = /reembolsado|chargeback/.test(c.pedidos || "");
   return el("article", { class:"c" }, el("h3", {}, c.nome || c.email), c.nome && el("p", { style:"overflow-wrap:anywhere" }, c.email), el("p", {}, "Código: ", el("span", { class:"cod" }, c.codigo)),
-    el("div", { class:"tags" }, c.bloqueado && el("span", { class:"tag r" }, "Bloqueado"), !c.bloqueado && !on && el("span", { class:"tag r" }, "Sem acesso"), c.kit && el("span", { class:"tag" }, "Kit principal"), c.google && el("span", { class:"tag" }, "Kit Google"), est && el("span", { class:"tag r" }, "Teve reembolso"), (c.manual_kit || c.manual_google) && el("span", { class:"tag n" }, "Liberado por você")),
+    el("div", { class:"tags" }, c.bloqueado && el("span", { class:"tag r" }, "Bloqueado"), !c.bloqueado && !on && el("span", { class:"tag r" }, "Sem acesso"), c.kit && el("span", { class:"tag" }, "Atendimento que Fecha"), c.google && el("span", { class:"tag" }, "Google 5 Estrelas"), est && el("span", { class:"tag r" }, "Teve reembolso"), (c.manual_kit || c.manual_google) && el("span", { class:"tag n" }, "Liberado por você")),
     el("p", { class:"aj" }, `Desde ${data(c.criado_em)}. ` + (c.ultimo_acesso ? `Último login ${data(c.ultimo_acesso)}, ${c.aparelhos} aparelho(s).` : "Ainda não entrou.")),
     c.email_erro ? el("p", { class:"er" }, "E-mail não enviado: " + c.email_erro) : c.email_enviado_em && el("p", { class:"aj" }, "E-mail enviado em " + data(c.email_enviado_em)),
     el("div", { class:"ac" }, on && bot("Enviar e-mail", async () => { try { await api("enviar", { id:c.id }); toast("E-mail enviado"); } finally { if (ses) await carregar(); } }),
@@ -86,7 +86,7 @@ function editar(c) {
   const i = (k, t) => el("input", { type:t || "text", value:c[k] || "", autocapitalize:t === "email" ? "none" : null, autocomplete:"off" }), ck = k => el("input", { type:"checkbox", checked:!!c[k] });
   const e = i("email", "email"), no = i("nome"), f = i("telefone", "tel"), mk = ck("manual_kit"), mg = ck("manual_google"), bl = ck("bloqueado"), b = el("button", { class:"p" }, "Salvar");
   const fm = el("form", { class:"c", novalidate:true }, el("h2", {}, n ? "Adicionar comprador" : "Editar comprador"), el("label", {}, "E-mail", e), el("label", {}, "Nome", no), el("label", {}, "WhatsApp, com DDD", f),
-    el("label", {}, "Liberar sem compra", el("small", {}, "Compras da Kiwify já liberam sozinhas. Marque só para cortesia ou ajuste.")), el("label", { class:"ck" }, mk, "Kit principal"), el("label", { class:"ck" }, mg, "Kit Google e Reclamação"),
+    el("label", {}, "Liberar sem compra", el("small", {}, "Compras da Kiwify já liberam sozinhas. Marque só para cortesia ou ajuste.")), el("label", { class:"ck" }, mk, "Atendimento que Fecha"), el("label", { class:"ck" }, mg, "Google 5 Estrelas + Reclamação sem Crise"),
     !n && el("label", { class:"ck" }, bl, "Bloquear este comprador"), b);
   fm.onsubmit = faz(() => b, async () => { await api("salvar", { id:c.id, email:e.value, nome:no.value, telefone:f.value, manual_kit:mk.checked, manual_google:mg.checked, bloqueado:bl.checked }); toast("Salvo"); await carregar(); });
   m.replaceChildren(el("button", { type:"button", onclick:tela }, "Voltar"), fm, ...(n ? [] : [el("div", { class:"c" }, el("h3", {}, "Trocar o código"), el("p", {}, "Cria outro código e desconecta todos os aparelhos."), el("div", { class:"ac" }, bot("Trocar código", async () => { if (!confirm("Trocar o código e desconectar os aparelhos deste comprador?")) return; await api("novo_codigo", { id:c.id }); toast("Código trocado"); await carregar(); }))),
@@ -104,9 +104,9 @@ function config() {
   const desc = [...new Map(dados.eventos.filter(e => e.resultado === "produto não reconhecido" && e.produto_id).map(e => [e.produto_id, e])).values()];
   m.replaceChildren(el("h2", {}, "Ligações"),
     el("section", { class:"c" }, el("h3", {}, "1. Kiwify"), el("p", {}, "Na Kiwify, abra Apps, depois Webhooks, e crie um com este endereço. Marque compra aprovada, reembolsada e chargeback."), el("p", { class:"cx" }, url), el("div", { class:"ac" }, bot("Copiar endereço", () => copiar(url))),
-      seg("kiwify_token", "Token do webhook", "Aparece na tela do webhook, na Kiwify."), tx("produto_kit", "ID do produto: kit principal"), tx("produto_google", "ID do produto: Kit Google e Reclamação"),
-      ...desc.map(e => el("div", { class:"av" }, el("b", {}, "Venda de produto não reconhecido"), `${e.produto_nome || "Sem nome"} (${e.produto_id})`, el("div", { class:"ac" }, el("button", { type:"button", onclick:() => cp.produto_kit.value = e.produto_id }, "É o kit principal"), el("button", { type:"button", onclick:() => cp.produto_google.value = e.produto_id }, "É o adicional"))))),
-    el("section", { class:"c" }, el("h3", {}, "2. Links de compra"), tx("link_google", "Checkout do Kit Google e Reclamação", "Usado no botão Comprar o adicional.", "url"), tx("link_kit", "Checkout do kit principal", "Aparece para quem comprou só o adicional.", "url")),
+      seg("kiwify_token", "Token do webhook", "Aparece na tela do webhook, na Kiwify."), tx("produto_kit", "ID do produto: Atendimento que Fecha"), tx("produto_google", "ID do produto: Google 5 Estrelas + Reclamação sem Crise"),
+      ...desc.map(e => el("div", { class:"av" }, el("b", {}, "Venda de produto não reconhecido"), `${e.produto_nome || "Sem nome"} (${e.produto_id})`, el("div", { class:"ac" }, el("button", { type:"button", onclick:() => cp.produto_kit.value = e.produto_id }, "É o Atendimento que Fecha"), el("button", { type:"button", onclick:() => cp.produto_google.value = e.produto_id }, "É o adicional"))))),
+    el("section", { class:"c" }, el("h3", {}, "2. Links de compra"), tx("link_google", "Checkout do Google 5 Estrelas + Reclamação sem Crise", "Usado no botão Comprar o adicional.", "url"), tx("link_kit", "Checkout do Atendimento que Fecha", "Aparece para quem comprou só o adicional.", "url")),
     el("section", { class:"c" }, el("h3", {}, "3. E-mail com o código"), seg("resend_chave", "Chave do Resend", "Crie em resend.com, em API Keys."), tx("email_remetente", "Remetente", "Exemplo: Daniel Donato <kit@danieldonato.com.br>")), b1,
     el("section", { class:"c" }, el("h3", {}, "Testar o envio"), el("p", {}, "Salve antes de testar."), el("label", {}, "Seu e-mail", te), el("div", { class:"ac" }, bot("Enviar teste", async () => { await api("teste_email", { email:te.value }); toast("Enviado. Confira sua caixa de entrada."); }))),
     el("section", { class:"c" }, el("h3", {}, "Últimos avisos da Kiwify"), ...(dados.eventos.length ? dados.eventos.map(e => el("p", {}, `${data(e.em)}: ${e.resultado}`, el("span", { class:"aj" }, [e.tipo, e.produto_nome].filter(Boolean).join(" · ")))) : [el("p", {}, "Nenhum aviso recebido ainda.")])));

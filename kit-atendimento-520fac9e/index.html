@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kit Atendimento que Fecha | Daniel Donato</title>
+<title>Atendimento que Fecha | Daniel Donato</title>
 <meta name="description" content="Scripts prontos de atendimento para WhatsApp e presencial, por Daniel Donato.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B0A08">
@@ -251,7 +251,7 @@ footer .uso{margin-top:16px;font-size:1rem}
 
 <section class="porta" id="porta" hidden>
   <div class="capa"><div class="largura">
-    <h1>Kit Atendimento <em>que Fecha</em></h1>
+    <h1>Atendimento <em>que Fecha</em></h1>
     <p class="intro">Entre com o e-mail da compra e o código que você recebeu.</p>
   </div></div>
   <div class="largura">
@@ -724,7 +724,7 @@ function abrirPor(id) {
 }
 const grupo = (t, itens, op) => el("section", { class:"grupo" }, el("h2", {}, t), el("ul", { class:"falas" }, ...itens.map(i => fala(i, op))));
 const capa = (titulo, ...resto) => el("header", { class:"capa" }, el("div", { class:"largura" },
-  el("div", { class:"marca" }, el("span", {}, "Kit Atendimento que Fecha"), rota() !== "dados" && el("button", { type:"button", onclick:() => ir("dados") }, icone("pessoa"), el("span", {}, valorDe("seu nome").split(" ")[0] || "Meus dados"))),
+  el("div", { class:"marca" }, el("span", {}, "Atendimento que Fecha"), rota() !== "dados" && el("button", { type:"button", onclick:() => ir("dados") }, icone("pessoa"), el("span", {}, valorDe("seu nome").split(" ")[0] || "Meus dados"))),
   el("h1", { html:titulo }), ...resto));
 const corpo = (...f) => el("div", { class:"largura" }, ...f);
 
@@ -739,7 +739,7 @@ function telaResponder() {
     if (t) return area.replaceChildren(...resultados(t));
     const favs = scripts.filter(s => st.fav.includes(s.id) && liberado(s.cat)), principal = KIT.find(c => c.aba === "whatsapp");
     area.replaceChildren(...[favs.length && grupo("Suas favoritas", favs),
-      ...(principal && !liberado(principal) ? [el("div", { class:"grupo" }, convite("Esta parte é do kit principal e não faz parte do seu acesso atual. Compre com este mesmo e-mail e ela é liberada aqui.", principal))]
+      ...(principal && !liberado(principal) ? [el("div", { class:"grupo" }, convite("Esta parte é do Atendimento que Fecha e não faz parte do seu acesso atual. Compre com este mesmo e-mail e ela é liberada aqui.", principal))]
         : AREAS.responder.filter(g => g[1].length).map(g => grupo(g[0], g[1])))].filter(Boolean));
   };
   let t;
@@ -750,7 +750,7 @@ function telaResponder() {
   return [capa("O que o cliente <em>disse ou fez?</em>", el("p", { class:"intro" }, "Toque na situação e copie a resposta."), el("div", { class:"busca-campo", role:"search" }, icone("lupa"), campo, x)), area];
 }
 const telaLista = (titulo, intro, grupos, c) => [capa(titulo, el("p", { class:"intro" }, intro)),
-  corpo(...(c && !liberado(c) ? [el("div", { class:"grupo" }, convite(c.aba === "google" ? "O Kit Google e Reclamação é vendido à parte e não faz parte do seu acesso atual. Compre com este mesmo e-mail e a seção é liberada aqui, sem trocar de código." : "Esta parte é do kit principal e não faz parte do seu acesso atual. Compre com este mesmo e-mail e ela é liberada aqui.", c))]
+  corpo(...(c && !liberado(c) ? [el("div", { class:"grupo" }, convite(c.aba === "google" ? "O Google 5 Estrelas + Reclamação sem Crise é vendido à parte e não faz parte do seu acesso atual. Compre com este mesmo e-mail e a seção é liberada aqui, sem trocar de código." : "Esta parte é do Atendimento que Fecha e não faz parte do seu acesso atual. Compre com este mesmo e-mail e ela é liberada aqui.", c))]
     : grupos.filter(g => g[1].length).map(g => grupo(g[0], g[1], { cheia:true }))))];
 
 /* procura cada palavra na frase, título, dica, palavras extras e texto completo de todas as opções; aceita plural */
@@ -777,7 +777,7 @@ function resultados(termo) {
   return [el("section", { class:"grupo" }, el("h2", { role:"status" }, n ? (n === 1 ? "1 resultado" : n + " resultados") : "Nenhum resultado"),
     n ? el("ul", { class:"falas" }, ...vis.map(a => fala(a.i, { sub:trecho(a), opcao:a.k, cheia:true })))
       : el("p", { class:"vazio" }, "Tente uma palavra mais curta, como ", el("b", {}, "preço"), ", ", el("b", {}, "atraso"), " ou ", el("b", {}, "prazo"), "."),
-    presos > 0 && el("div", { style:"margin-top:16px" }, convite((presos === 1 ? "Mais 1 resultado está" : `Mais ${presos} resultados estão`) + (st_google() ? " no kit principal, que é vendido à parte." : " no Kit Google e Reclamação, que é vendido à parte."), KIT.find(c => !liberado(c)))))];
+    presos > 0 && el("div", { style:"margin-top:16px" }, convite((presos === 1 ? "Mais 1 resultado está" : `Mais ${presos} resultados estão`) + (st_google() ? " no Atendimento que Fecha, que é vendido à parte." : " no Google 5 Estrelas + Reclamação sem Crise, que é vendido à parte."), KIT.find(c => !liberado(c)))))];
 }
 
 function telaDados() {
@@ -793,7 +793,7 @@ function telaDados() {
 
 const st_google = () => KIT.some(c => c.aba === "google" && liberado(c));
 function convite(texto, cat) {
-  const link = cat && cat.aba !== "google" ? LINKS.kit : LINKS.google, nome = cat && cat.aba !== "google" ? "Comprar o kit principal" : "Comprar o adicional";
+  const link = cat && cat.aba !== "google" ? LINKS.kit : LINKS.google, nome = cat && cat.aba !== "google" ? "Comprar o Atendimento que Fecha" : "Comprar o adicional";
   const b = link
     ? el("a", { class:"copiar", href:link, target:"_blank", rel:"noopener" }, nome)
     : el("button", { type:"button", class:"copiar", onclick:() => toast("O link de compra estará disponível em breve.") }, nome);
@@ -805,7 +805,7 @@ function desenhar() {
   vivos = []; aberta = null; diaDaTela = hojeISO();
   const r = rota(), cat = a => KIT.find(c => c.aba === a);
   main.replaceChildren(...(r === "equipe" ? telaLista("Para <em>a equipe</em>", "Checklists, treinos e guias. Toque para abrir.", AREAS.equipe, cat("equipe"))
-    : r === "google" ? telaLista("Google e <em>reclamações</em>", (cat("google") || {}).intro || "", AREAS.google, cat("google"))
+    : r === "google" ? telaLista("Google 5 Estrelas + <em>Reclamação sem Crise</em>", (cat("google") || {}).intro || "", AREAS.google, cat("google"))
     : r === "dados" ? telaDados() : telaResponder()));
   document.querySelectorAll("#nav button").forEach(b => b.setAttribute("aria-current", String(b.dataset.r === (["equipe", "google", "dados"].includes(r) ? r : ""))));
 }

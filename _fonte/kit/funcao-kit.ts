@@ -1,4 +1,4 @@
-// Kit Atendimento que Fecha: recebe as vendas da Kiwify, confere o acesso e entrega os textos.
+// Atendimento que Fecha: recebe as vendas da Kiwify, confere o acesso e entrega os textos.
 // Rotas: /kiwify (webhook) · /entrar · /conteudo · /sair · /reenviar · /painel (só administrador)
 import postgres from "npm:postgres@3.4.5";
 import semente from "./conteudo.ts";
@@ -54,10 +54,10 @@ async function mandar(cfg: R, para: string, assunto: string, texto: string, html
 }
 async function mandarAcesso(cfg: R, c: R) {
   const nome = txt(c.nome, 60).split(" ")[0], ola = nome ? `Olá, ${nome}!` : "Olá!";
-  const oque = c.kit && c.google ? "ao Kit Atendimento que Fecha, com o Kit Google e Reclamação," : c.kit ? "ao Kit Atendimento que Fecha" : "ao Kit Google e Reclamação";
+  const oque = c.kit && c.google ? "ao Atendimento que Fecha, com o Google 5 Estrelas + Reclamação sem Crise," : c.kit ? "ao Atendimento que Fecha" : "ao Google 5 Estrelas + Reclamação sem Crise";
   const texto = `${ola}\n\nSeu acesso ${oque} está liberado.\n\nLink: ${PAGINA}\nE-mail: ${c.email}\nCódigo: ${c.codigo}\n\nVocê digita uma vez e o aparelho guarda o acesso. Guarde este e-mail para entrar em outros aparelhos.\n\nDaniel Donato`;
   const html = `<div style="font:17px/1.5 Arial,sans-serif;color:#1C1E22;max-width:520px;margin:0 auto;padding:20px"><p>${esc(ola)}</p><p>Seu acesso ${esc(oque)} está liberado.</p><p style="background:#FFF0B8;border-radius:10px;padding:16px">E-mail: <b>${esc(c.email)}</b><br>Código: <b style="font-size:21px">${esc(c.codigo)}</b></p><p><a href="${PAGINA}" style="display:inline-block;background:#FFC917;color:#1C1E22;font-weight:bold;text-decoration:none;padding:15px 26px;border-radius:10px">Abrir o kit</a></p><p>Você digita uma vez e o aparelho guarda o acesso. Guarde este e-mail para entrar em outros aparelhos.</p><p>Daniel Donato</p></div>`;
-  const r = await mandar(cfg, c.email, "Seu acesso ao Kit Atendimento que Fecha", texto, html);
+  const r = await mandar(cfg, c.email, "Seu acesso ao Atendimento que Fecha", texto, html);
   if (r.ok) await sql`update kit_compradores set email_enviado_em = now(), email_erro = null where id = ${c.id}`;
   else await sql`update kit_compradores set email_erro = ${r.erro!} where id = ${c.id}`;
   return r;
@@ -198,7 +198,7 @@ async function painel(req: Request, b: R): Promise<[number, R]> {
     }
     case "teste_email": {
       const para = normEmail(b.email); if (!emailOk(para)) return nao("Escreva um e-mail válido.");
-      const r = await mandar(await config(), para, "Teste do Kit Atendimento que Fecha", "O envio de e-mails do kit está funcionando.", "<p>O envio de e-mails do kit está funcionando.</p>");
+      const r = await mandar(await config(), para, "Teste do Atendimento que Fecha", "O envio de e-mails do kit está funcionando.", "<p>O envio de e-mails do kit está funcionando.</p>");
       return r.ok ? [200, { ok: true }] : nao(r.erro!);
     }
     case "salvar": {
