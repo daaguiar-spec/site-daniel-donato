@@ -6,7 +6,7 @@
 <title>Kit Atendimento que Fecha | Daniel Donato</title>
 <meta name="description" content="Scripts prontos de atendimento para WhatsApp e presencial, por Daniel Donato.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#FFC917">
+<meta name="theme-color" content="#F5F6F7">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FFC917'/%3E%3Cpath d='M8 16l6 6 11-12' fill='none' stroke='%231C1E22' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -37,89 +37,108 @@ input::placeholder,textarea::placeholder{color:#6B717A;opacity:1}
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .largura{width:100%;max-width:1180px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
 
-/* topo */
-.topo{background:var(--amarelo);color:var(--tinta);padding:26px 0 22px}
-.topo h1{font-size:clamp(2.1rem,9.4vw,3.5rem);letter-spacing:-.025em;line-height:1}
-.topo .frase{margin-top:12px;font-size:1.12rem;line-height:1.4;max-width:34em}
-.dados{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.dados label{display:block;font-weight:650;font-size:1rem;margin-bottom:5px}
-.dados input{border-color:var(--tinta)}
-.dados .cli{grid-column:1/-1}
-.cli-linha{display:flex;gap:8px}
-.cli-linha button{flex:none;min-height:52px;padding:0 16px;background:var(--tinta);color:#fff;border:0;border-radius:10px;font-weight:650}
-.fala{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.fala span{flex:1 0 100%;font-weight:650;font-size:1rem;margin-right:4px}
-.fala button{min-height:46px;padding:0 16px;border:1.5px solid var(--tinta);border-radius:10px;background:none;font-weight:650;color:var(--tinta)}
-.fala button[aria-pressed=true]{background:var(--papel)}
-.fala button[aria-pressed=true]::before{content:"✓ "}
-.topo .nota{margin-top:12px;font-size:.95rem;line-height:1.4}
-
-/* busca */
-.busca{position:sticky;top:0;z-index:20;background:var(--fundo);border-bottom:1px solid var(--linha);padding:10px 0}
-.busca .largura{display:flex;gap:8px}
-.busca-campo{position:relative;flex:1;min-width:0}
-.busca-campo input{padding-left:46px;padding-right:50px;-webkit-appearance:none;appearance:none}
-.busca-campo input::-webkit-search-cancel-button{display:none}
-.busca-campo>svg{position:absolute;left:14px;top:15px;width:22px;height:22px;pointer-events:none;color:var(--suave)}
-.limpar{position:absolute;right:2px;top:2px;width:48px;height:48px;background:none;border:0;font-size:1.6rem;line-height:1;color:var(--suave)}
-.ver-fav{flex:none;display:flex;align-items:center;gap:6px;min-height:52px;min-width:64px;justify-content:center;padding:0 12px;background:var(--papel);border:1.5px solid var(--campo);border-radius:10px;font-weight:700;color:var(--tinta)}
-.ver-fav[aria-pressed=true]{background:var(--amarelo);border-color:var(--tinta)}
-svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ver-fav svg,.fav svg{width:24px;height:24px}
-
-/* navegação */
-.nav{position:fixed;inset:auto 0 0 0;z-index:30;background:var(--papel);border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px env(safe-area-inset-bottom,0px)}
-.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;height:67px;padding:0;background:none;border:0;color:var(--suave);font-size:.78rem;font-weight:650;line-height:1.1}
-.nav svg{width:46px;height:30px;padding:3px 0;border-radius:15px}
-.nav button[aria-current=true]{color:var(--tinta)}
-.nav button[aria-current=true] svg{background:var(--amarelo)}
-.nav button[data-aba=google][aria-current=true] svg{background:var(--tinta);color:#fff}
-.nav .longo{display:none}
-@media(max-width:349px){.nav button{font-size:.7rem}}
-
-/* seções */
-.corpo{padding-top:26px;padding-bottom:40px}
-main{min-width:0;scroll-margin-top:90px}
+/* marca, telas e listas */
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{min-width:0;padding:18px 0 34px}
 main:focus{outline:none}
-.abre h2{font-size:clamp(1.75rem,7vw,2.4rem);letter-spacing:-.02em}
-.abre p{margin-top:8px;max-width:38em}
-.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.filtros button{min-height:46px;padding:0 15px;background:var(--papel);border:1.5px solid var(--linha);border-radius:23px;font-size:1rem;font-weight:600;color:var(--tinta)}
-.filtros button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
-.grade{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:20px}
-.inteiro{grid-column:1/-1}
-.sub{margin-top:22px}
-.sub h3{font-size:1.5rem;letter-spacing:-.01em}
-.sub p{margin-top:6px;max-width:38em}
+.marca{display:flex;align-items:center;gap:10px;font:800 1.05rem/1.15 var(--titulo);color:var(--tinta)}
+.marca i{width:34px;height:34px;border-radius:10px;background:var(--amarelo);display:grid;place-items:center;flex:none}
+.marca svg{width:22px;height:22px;stroke-width:3.2}
+h1{font-size:clamp(1.9rem,8.2vw,2.7rem);letter-spacing:-.025em;line-height:1.05}
+.intro{margin-top:8px;color:var(--suave);max-width:36em}
+.inicio h1{margin-top:22px}
+.busca-campo{position:relative;margin-top:18px}
+.busca-campo input{min-height:58px;padding-left:50px;padding-right:52px;border-radius:14px;-webkit-appearance:none;appearance:none}
+.busca-campo input::-webkit-search-cancel-button{display:none}
+.busca-campo>svg{position:absolute;left:16px;top:17px;width:24px;height:24px;pointer-events:none;color:var(--tinta)}
+.limpar{position:absolute;right:4px;top:5px;width:48px;height:48px;background:none;border:0;font-size:1.7rem;line-height:1;color:var(--suave)}
 
-/* cartões */
-.cartao,.bloco{background:var(--papel);border:1px solid var(--linha);border-radius:16px;padding:18px 16px 16px;min-width:0}
-.cartao{display:flex;flex-direction:column}
-.cab{display:flex;align-items:flex-start;gap:8px}
-.cab>div{flex:1;min-width:0;padding-top:3px}
-.cab h3,.bloco h3{font-size:1.3rem}
-.onde{font-size:.95rem;color:var(--suave);margin-bottom:3px}
-.fav{flex:none;width:52px;height:52px;margin:-8px -8px 0 0;display:grid;place-items:center;background:none;border:0;border-radius:50%;color:var(--suave)}
-.fav[aria-pressed=true]{color:var(--tinta)}
+.primeiro{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:13px 14px;text-align:left;background:var(--amarelo-claro);border:0;border-radius:14px;color:var(--tinta);line-height:1.35}
+.primeiro b{display:block}
+.primeiro span{flex:1;min-width:0;font-size:1rem}
+.seta{width:20px;height:20px;color:var(--suave)}
+.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.area{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:16px 14px;text-align:left;background:var(--papel);border:1px solid var(--linha);border-radius:18px;color:var(--texto);position:relative}
+.area svg{width:28px;height:28px;color:var(--tinta);margin-bottom:6px}
+.area b{font:800 1.16rem/1.15 var(--titulo);color:var(--tinta)}
+.area span{font-size:1rem;line-height:1.35}
+.area.forte{grid-column:1/-1;background:var(--amarelo);border-color:var(--amarelo);color:var(--tinta);padding:20px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:16px;align-items:center}
+.area.forte>svg:first-child{width:44px;height:44px;margin:0;grid-row:1/3}
+.area.forte b{font-size:1.6rem}
+.area.forte .seta{grid-column:3;grid-row:1/3;margin:0;width:24px;height:24px;color:var(--tinta)}
+.area.forte span{grid-column:2}
+.area.azul{background:var(--google);border-color:var(--google-linha)}
+.area .tranca{position:absolute;right:12px;top:16px;width:22px;height:22px;margin:0}
+.area:active,.item:active{transform:scale(.985)}
+
+.secao{margin-top:28px}
+.secao>h2{font-size:1.3rem;letter-spacing:-.01em}
+.secao>p{margin-top:4px;color:var(--suave);font-size:1rem;max-width:38em}
+.itens{margin-top:10px;background:var(--papel);border:1px solid var(--linha);border-radius:16px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 14px 12px 16px;background:none;border:0;text-align:left;color:var(--texto)}
+.itens li+li{border-top:1px solid var(--linha)}
+.item>div{flex:1;min-width:0}
+.item b{display:block;color:var(--tinta);font-weight:650;line-height:1.3}
+.item small{display:block;margin-top:2px;font-size:.95rem;line-height:1.35;color:var(--suave)}
+.item mark{background:var(--marca);color:inherit;border-radius:3px}
+.item .tipo{width:24px;height:24px;color:var(--tinta)}
+.item .marcado{width:20px;height:20px;color:var(--tinta);fill:var(--amarelo)}
+.item:focus-visible{outline-offset:-3px}
+.achou{margin-top:20px;font-weight:650;color:var(--tinta)}
+
+/* tela de um script ou guia */
+.volta{display:flex;align-items:center;justify-content:space-between;min-height:52px;margin:-8px 0 8px -8px}
+.volta>button:first-child{display:flex;align-items:center;gap:6px;min-height:48px;padding:0 12px 0 6px;background:none;border:0;border-radius:10px;font-weight:650;color:var(--tinta)}
+.volta svg{width:24px;height:24px}
+.fav{flex:none;width:52px;height:52px;display:grid;place-items:center;background:none;border:0;border-radius:50%;color:var(--tinta)}
+.fav svg{width:28px;height:28px}
 .fav[aria-pressed=true] svg{fill:var(--amarelo)}
-.quando{margin-top:6px;font-size:1rem;color:var(--suave);line-height:1.45}
-.vars{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.vars button{min-height:46px;padding:4px 14px;background:var(--papel);border:1.5px solid var(--linha);border-radius:10px;font-size:1rem;font-weight:600;line-height:1.2;color:var(--texto)}
-.vars button[aria-pressed=true]{border-color:var(--tinta);background:var(--amarelo-claro);color:var(--tinta)}
-.msg{margin-top:12px;padding:15px 16px;background:var(--fundo);border-radius:4px 14px 14px 14px;white-space:pre-wrap;color:var(--tinta);line-height:1.55}
+.detalhe h1{font-size:clamp(1.65rem,7vw,2.2rem);line-height:1.1}
+.rotulo{margin-top:22px;font:700 1rem/1.3 var(--corpo);color:var(--tinta)}
+.vars{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.vars button{min-height:46px;padding:4px 15px;background:var(--papel);border:1.5px solid var(--linha);border-radius:23px;font-size:1rem;font-weight:600;line-height:1.2;color:var(--texto)}
+.vars button[aria-pressed=true]{border-color:var(--tinta);background:var(--tinta);color:#fff}
+.msg{margin-top:14px;padding:18px;background:var(--papel);border:1px solid var(--linha);border-radius:4px 18px 18px 18px;white-space:pre-wrap;color:var(--tinta);line-height:1.55}
 .v{border-radius:4px;padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .v.ok{background:var(--marca)}
-.v.falta{background:var(--papel);box-shadow:inset 0 0 0 1.5px var(--campo);font-weight:600}
+.v.falta{background:var(--fundo);box-shadow:inset 0 0 0 1.5px var(--campo);font-weight:600}
 .v[role=button]{cursor:pointer}
-.extras{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
-.extras label{font-size:1rem;font-weight:600;color:var(--tinta)}
-.extras input{margin-top:4px;font-weight:400}
-.pe{margin-top:auto;padding-top:14px}
-.copiar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;background:var(--amarelo);color:var(--tinta);border:0;border-radius:12px;font-size:1.15rem;font-weight:750}
+.completar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+.completar .rotulo{margin:0}
+.completar button{min-height:44px;font-size:1rem;padding:0 8px;margin-right:-8px;background:none;border:0;font-weight:650;color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
+.extras{margin-top:6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.extras label,.ficha label{font-size:1rem;font-weight:600;color:var(--tinta)}
+.extras input,.ficha input{margin-top:4px;font-weight:400}
+.pe{position:sticky;bottom:0;z-index:5;margin:20px -16px -34px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--fundo);border-top:1px solid var(--linha)}
+.e-google .pe{background:var(--google);border-color:var(--google-linha)}
+.copiar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;background:var(--amarelo);color:var(--tinta);border:0;border-radius:14px;font-size:1.15rem;font-weight:750}
 .copiar svg{width:23px;height:23px}
 .copiar:active{transform:scale(.985)}
 .copiar.feito{background:var(--verde)!important;color:#fff!important}
-.aviso{margin-top:10px;font-size:1rem;color:var(--tinta);line-height:1.4}
+.aviso{margin-top:8px;font-size:1rem;color:var(--tinta);line-height:1.4}
+.bloco{background:var(--papel);border:1px solid var(--linha);border-radius:18px;padding:18px 16px;margin-top:16px;min-width:0}
+.bloco h3{font-size:1.3rem}
+.guia .bloco>h3,.guia .lista-cab h3{display:none}
+.quando{margin-top:6px;color:var(--suave);line-height:1.45}
+
+/* meus dados */
+.ficha{display:grid;gap:16px}
+.ficha h2{font-size:1.25rem}
+.fala{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fala button{flex:1;min-height:52px;padding:0 16px;border:1.5px solid var(--campo);border-radius:10px;background:var(--papel);font-weight:650;color:var(--tinta)}
+.fala button[aria-pressed=true]{background:var(--amarelo-claro);border-color:var(--tinta)}
+.fala button[aria-pressed=true]::before{content:"✓ "}
+#quem{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+
+/* menu */
+.nav{position:fixed;inset:auto 0 0 0;z-index:30;background:var(--papel);border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 8px env(safe-area-inset-bottom,0px)}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:67px;padding:0;background:none;border:0;color:var(--suave);font-size:.9rem;font-weight:650;line-height:1.1}
+.nav svg{width:52px;height:32px;padding:4px 0;border-radius:16px}
+.nav button[aria-current=true]{color:var(--tinta)}
+.nav button[aria-current=true] svg{background:var(--amarelo)}
+.nav .so-largo{display:none}
+.lendo{padding-bottom:0}
+.lendo .nav{display:none}
 
 /* blocos de guia */
 .bloco>p{margin-top:6px}
@@ -169,35 +188,24 @@ main:focus{outline:none}
 
 /* adicional: Kit Google e Reclamação */
 .e-google{background:var(--google)}
-.e-google .busca{background:var(--google);border-color:var(--google-linha)}
-.painel-google{background:var(--tinta);color:#E8EAED;border-radius:18px;padding:22px 18px}
-.painel-google h2{color:#fff}
-.painel-google .selo{display:inline-block;margin-bottom:12px;background:#fff;color:var(--tinta);font-weight:700;font-size:1rem;border-radius:8px;padding:4px 12px}
+.selo{display:inline-block;margin-bottom:10px;background:var(--tinta);color:#fff;font-weight:650;font-size:1rem;border-radius:8px;padding:3px 11px}
 .do-google{border-color:var(--google-linha)}
-.do-google .copiar{background:var(--tinta);color:#fff}
-.do-google .barra i{background:var(--tinta)}.do-google .barra.cheia i{background:var(--verde)}
-.do-google .vars button[aria-pressed=true]{background:var(--google)}
 
 /* tela de acesso, sair, conteúdo bloqueado e aviso de campo vazio */
-html{scroll-padding:88px 0 calc(var(--nav) + 16px)}
-.porta{background:var(--amarelo);color:var(--tinta);min-height:78vh;padding:44px 0 40px}
+html{scroll-padding:16px 0 calc(var(--nav) + 24px)}
+.porta{padding:34px 0 40px}
 .porta form{max-width:480px}
-.porta h1{font-size:clamp(2.1rem,9.4vw,3.2rem);letter-spacing:-.025em;line-height:1}
-.porta p{margin-top:14px;font-size:1.12rem;line-height:1.4}
-.porta label{display:block;margin:20px 0 5px;font-weight:650}
-.porta input{border-color:var(--tinta)}
-.porta button{width:100%;min-height:58px;margin-top:22px;background:var(--tinta);color:#fff;border:0;border-radius:12px;font-size:1.15rem;font-weight:750}
-.porta .erro{background:var(--papel);color:var(--vermelho);border-radius:10px;padding:12px 14px;font-size:1rem;font-weight:600}
-.porta .erro.bom{color:var(--verde)}
+.porta h1{margin-top:26px}
+.porta p{margin-top:12px;line-height:1.4}
+.porta label{display:block;margin:20px 0 5px;font-weight:650;color:var(--tinta)}
+.porta button{width:100%;min-height:58px;margin-top:22px;background:var(--amarelo);color:var(--tinta);border:0;border-radius:14px;font-size:1.15rem;font-weight:750}
+.porta button.claro{margin-top:10px;min-height:52px;background:none;border:1.5px solid var(--campo);font-size:1.05rem;font-weight:650}
 .porta button:disabled{opacity:.65}
-.porta button.claro{margin-top:10px;min-height:52px;background:none;color:var(--tinta);border:1.5px solid var(--tinta);font-size:1.05rem}
-.conta-linha{margin-top:14px;display:flex;align-items:center;gap:12px;justify-content:space-between}
-.conta-linha span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem;line-height:1.35}
-.conta-linha button{flex:none;min-height:46px;padding:0 20px;border:1.5px solid var(--tinta);border-radius:10px;background:none;font-weight:650;color:var(--tinta)}
+.porta .erro{background:var(--vermelho-claro);color:var(--vermelho);border-radius:10px;padding:12px 14px;font-size:1rem;font-weight:600}
+.porta .erro.bom{background:var(--verde-claro);color:var(--verde)}
 .bloqueado{text-align:left}
 .bloqueado .copiar{margin-top:18px;text-decoration:none;text-align:center;padding:8px 16px}
 .bloqueado svg.cadeado{width:40px;height:40px;color:var(--tinta);margin-bottom:8px}
-.vars button.tem::after{content:"";display:inline-block;width:9px;height:9px;margin-left:8px;border-radius:50%;background:var(--verde)}
 dialog{width:min(440px,calc(100vw - 32px));border:0;border-radius:18px;padding:24px 20px 20px;color:var(--texto);background:var(--papel)}
 dialog::backdrop{background:rgba(20,22,26,.6)}
 dialog h2{font-size:1.45rem}
@@ -211,42 +219,33 @@ footer{background:var(--papel);border-top:1px solid var(--linha);padding:30px 0}
 footer .assina{font:800 1.6rem/1.1 var(--titulo);color:var(--tinta)}
 footer p{margin-top:6px;max-width:44em}
 footer .uso{margin-top:16px;font-size:1rem}
-.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 12px);transform:translate(-50%,20px);z-index:40;width:max-content;max-width:calc(100vw - 32px);background:var(--tinta);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;display:flex;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 30px);transform:translate(-50%,20px);z-index:40;width:max-content;max-width:calc(100vw - 32px);background:var(--tinta);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;display:flex;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
 .toast.vis{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--amarelo);font-weight:750;text-decoration:underline}
 
 @media(min-width:620px){
-  .dados{grid-template-columns:1fr 1fr 1.5fr}.dados .cli{grid-column:auto}
-  .cartao,.bloco{padding:22px}
-  .painel-google{padding:28px}
+  .bloco{padding:24px}
+  .areas{gap:14px}
+  .area{padding:20px 18px}
 }
-/* celular deitado ou teclado aberto: a barra não rouba espaço */
-@media(max-width:899px) and (max-height:430px){.nav{position:static}body{padding-bottom:0}.busca{position:static}}
+/* celular deitado: o menu não rouba espaço */
+@media(max-width:899px) and (max-height:430px){.nav{position:static}body{padding-bottom:0}.pe{position:static}}
 @media(min-width:900px){
   body{padding-bottom:0}
-  .topo{padding:40px 0 32px}
-  .corpo{display:grid;grid-template-columns:236px minmax(0,1fr);gap:32px;padding-top:32px}
-  .nav{position:sticky;top:98px;inset-inline:auto;bottom:auto;align-self:start;z-index:1;display:grid;grid-template-columns:1fr;gap:6px;background:none;border:0;padding:0}
-  .nav button{flex-direction:row;justify-content:flex-start;gap:10px;height:56px;padding:0 14px 0 10px;border-radius:12px;font-size:1.06rem;text-align:left;color:var(--texto)}
-  .nav button:hover{background:rgba(0,0,0,.05)}
-  .nav svg,.nav button[aria-current=true] svg{width:26px;height:26px;padding:0;background:none;flex:none}
+  .corpo{display:grid;grid-template-columns:250px minmax(0,740px);gap:56px;max-width:1110px}
+  main{padding:36px 0 60px}
+  .nav,.lendo .nav{position:sticky;top:36px;inset-inline:auto;bottom:auto;align-self:start;margin-top:36px;z-index:1;display:grid;grid-template-columns:1fr;gap:4px;background:none;border:0;padding:0}
+  .nav button{flex-direction:row;justify-content:flex-start;gap:12px;height:auto;min-height:52px;padding:6px 14px;border-radius:12px;font-size:1.05rem;line-height:1.25;text-align:left;color:var(--texto)}
+  .nav .so-largo{display:flex}
+  .nav button:hover,.item:hover{background:rgba(0,0,0,.045)}
+  .nav svg,.nav button[aria-current=true] svg{width:25px;height:25px;padding:0;background:none}
   .nav button[aria-current=true]{background:var(--amarelo)}
-  .nav button[data-aba=google]{margin-top:14px;border:1.5px solid var(--tinta)}
-  .nav button[data-aba=google][aria-current=true]{background:var(--tinta);color:#fff}
-  .nav .longo{display:inline}.nav .curto{display:none}
-  .toast{bottom:28px}
+  .area:hover{border-color:var(--tinta)}
   .copiar:hover,.leve:hover{filter:brightness(.95)}
-  .tab-cab,.linha{display:grid;grid-template-columns:1fr 165px 1.35fr 1.35fr auto;gap:8px;align-items:start}
-  .tab-cab{font-weight:700;color:var(--tinta);margin-top:16px;padding-right:100px;grid-template-columns:1fr 165px 1.35fr 1.35fr}
-  .linhas{margin-top:8px;gap:8px}
-  .linha{border:0;padding:0;grid-template-columns:1fr 165px 1.35fr 1.35fr 92px}
-  .linha label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .linha textarea{height:52px}
-  .linha .apagar{min-height:52px;padding:0 6px;font-size:1rem}
-  .linha input,.linha select{padding-inline:10px}
-  .acoes .copiar{width:auto;padding:0 28px}
+  .pe{margin:22px 0 0;padding:14px 0;border:0}
+  .toast{bottom:28px}
+  .linhas{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(min-width:1080px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -255,8 +254,9 @@ footer .uso{margin-top:16px;font-size:1rem}
 <section class="porta" id="porta" hidden>
   <div class="largura">
     <form id="entrar" novalidate>
-      <h1>Kit Atendimento que&nbsp;Fecha</h1>
-      <p>Entre com o e-mail da compra e o código de acesso que você recebeu.</p>
+      <p class="marca"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.500L19.500 7"/></svg></i>Kit Atendimento que Fecha</p>
+      <h1>Entre para ver seus scripts</h1>
+      <p>Use o e-mail da compra e o código que você recebeu.</p>
       <label for="a-email">E-mail</label>
       <input id="a-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false">
       <label for="a-codigo">Código de acesso</label>
@@ -268,42 +268,12 @@ footer .uso{margin-top:16px;font-size:1rem}
   </div>
 </section>
 
-<header class="topo" data-app hidden>
-  <div class="largura">
-    <h1>Kit Atendimento que&nbsp;Fecha</h1>
-    <p class="frase">Saiba o que dizer para cada cliente, no WhatsApp e no balcão. É só copiar e enviar.</p>
-    <div class="dados">
-      <div><label for="f-nome">Seu nome</label><input id="f-nome" data-campo="seu nome" autocomplete="off" autocapitalize="words" maxlength="60"></div>
-      <div><label for="f-empresa">Empresa</label><input id="f-empresa" data-campo="empresa" autocomplete="off" autocapitalize="words" maxlength="60"></div>
-      <div class="cli"><label for="f-cliente">Nome do cliente</label>
-        <div class="cli-linha"><input id="f-cliente" data-campo="cliente" autocomplete="off" autocapitalize="words" maxlength="60"><button type="button" id="novo-cliente">Limpar</button></div></div>
-    </div>
-    <div class="fala" role="group" aria-label="Como você agradece nos scripts"><span>Nos scripts, você diz</span><button type="button" data-fala="o">Obrigado</button><button type="button" data-fala="a">Obrigada</button></div>
-    <p class="nota">Os nomes entram sozinhos nos scripts e ficam salvos só neste aparelho.</p>
-    <div class="conta-linha"><span id="quem"></span><button type="button" id="sair">Sair</button></div>
-  </div>
-</header>
-
-<div class="busca" role="search" data-app hidden>
-  <div class="largura">
-    <div class="busca-campo">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-      <label class="so-leitor" for="busca">Buscar script por palavra</label>
-      <input id="busca" type="search" placeholder="Buscar script" autocomplete="off" enterkeyhint="search">
-      <button type="button" class="limpar" id="limpar" aria-label="Limpar busca" hidden>×</button>
-    </div>
-    <button type="button" class="ver-fav" id="ver-fav" aria-pressed="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1 6.6 20l1.1-6.1L3.2 9.6l6.1-.8z"/></svg><span class="so-leitor">Favoritos</span><span id="n-fav">0</span>
-    </button>
-  </div>
-</div>
-
 <div class="largura corpo" data-app hidden>
-  <nav class="nav" id="nav" aria-label="Categorias"></nav>
+  <nav class="nav" id="nav" aria-label="Menu"></nav>
   <main id="main" tabindex="-1"></main>
 </div>
 
-<footer>
+<footer id="rodape">
   <div class="largura">
     <p class="assina">Daniel Donato</p>
     <p>Palestrante e consultor de experiência do cliente</p>
@@ -339,6 +309,15 @@ const el = (tag, attrs, ...filhos) => {
 };
 const svg = d => { const s = el("span", { html: `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` }); return s.firstChild; };
 const IC = {
+  inicio:'<path d="M4 11l8-7 8 7v8.500a.5.5 0 0 1-.5.5H15v-6H9v6H4.500a.5.5 0 0 1-.5-.5z"/>',
+  pessoa:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.6-4.300 3.400-6.500 7.500-6.500s6.900 2.200 7.500 6.500"/>',
+  lupa:'<circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/>',
+  ir:'<path d="M9 5l7 7-7 7"/>', voltar:'<path d="M15 5l-7 7 7 7"/>',
+  tranca:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  conversa:'<path d="M4 5h16v11H11l-4.500 4v-4H4z"/><path d="M8 9.200h8M8 12.200h5"/>',
+  marcar:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12.500l2.800 2.800L16 9.500"/>',
+  ler:'<path d="M12 6.500C10 5 7 4.700 4 5v13.500c3-.3 6 0 8 1.500 2-1.500 5-1.800 8-1.500V5c-3-.3-6 0-8 1.500zM12 6.500V20"/>',
+  grade:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M4 14.500h16M10 10v9"/>',
   estrela:'<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1 6.6 20l1.1-6.1L3.2 9.6l6.1-.8z"/>',
   copiar:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   ok:'<path d="M5 13l4.5 4.5L19.5 7"/>',
@@ -351,7 +330,7 @@ const IC = {
 
 /* ---------- memória no navegador ---------- */
 const CHAVE = "kit-atendimento-que-fecha";
-const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[], aba:"whatsapp" };
+const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[], recentes:[] };
 let st = { ...padrao };
 try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && typeof g === "object") st = { ...padrao, ...g }; } catch (e) {}
 let avisouMemoria = false;
@@ -416,11 +395,20 @@ async function copiar(txt) {
   return ok;
 }
 
-/* ---------- cartão de script ---------- */
-let vivos = [];   // cartões na tela, atualizados quando um campo muda
+/* ---------- tela de um script ---------- */
+let vivos = [];   // textos na tela, atualizados quando um campo muda
 function irParaCampo(n) {
-  const c = document.querySelector(`[data-campo="${n}"]`);
+  const c = main.querySelector(`[data-campo="${n}"]`);
+  if (!c) return ir("dados");
   c.scrollIntoView({ block:"center" }); c.focus({ preventScroll:true });
+}
+/* campo ligado aos dados fixos: nome, empresa e cliente */
+function campoFixo(n) {
+  const i = el("input", { "data-campo":n, autocomplete:"off", autocapitalize:"words", maxlength:"60", enterkeyhint:"done" });
+  i.value = st.campos[n] || "";
+  i.addEventListener("input", () => { st.campos[n] = i.value; salvar(); vivos.forEach(f => f()); });
+  i.addEventListener("keydown", e => { if (e.key === "Enter") i.blur(); });
+  return i;
 }
 const NOME_CAMPO = { "seu nome":"seu nome", "empresa":"empresa", "cliente":"nome do cliente" };
 /* pergunta antes de copiar com campo vazio; responde true para copiar */
@@ -437,16 +425,16 @@ function confirmarFalta(lista) {
     d.showModal();
   });
 }
-function cartao(s, mostraOnde, opcaoForcada, marcadas) {
+function telaScript(s, opcaoForcada) {
   let op = opcaoForcada != null ? opcaoForcada : (st.opcao[s.id] || 0);
   if (!s.textos[op]) op = 0;
   const msg = el("div", { class:"msg" });
   const areaExtras = el("div", { class:"extras" });
   const aviso = el("p", { class:"aviso", hidden:true });
-  const rotulo = el("span", {}, "Copiar");
+  const rotulo = el("span", {}, "Copiar mensagem");
   const btn = el("button", { type:"button", class:"copiar", "aria-label":"Copiar: " + s.titulo }, svg(IC.copiar), rotulo);
   let tBtn;
-  const zerar = () => { clearTimeout(tBtn); btn.classList.remove("feito"); btn.firstChild.replaceWith(svg(IC.copiar)); rotulo.textContent = "Copiar"; };
+  const zerar = () => { clearTimeout(tBtn); btn.classList.remove("feito"); btn.firstChild.replaceWith(svg(IC.copiar)); rotulo.textContent = "Copiar mensagem"; };
 
   const pintar = () => {
     msg.replaceChildren();
@@ -464,20 +452,22 @@ function cartao(s, mostraOnde, opcaoForcada, marcadas) {
     msg.append(t.slice(fim));
     aviso.hidden = true;
   };
+  /* o que esta mensagem precisa: cliente, nome e empresa se ainda vazios, e os campos próprios dela */
   const montarExtras = () => {
-    const nomes = [...new Set([...s.textos[op][1].matchAll(RE)].map(m => m[1]))].filter(n => !FIXOS.includes(n));
+    const nomes = [...new Set([...s.textos[op][1].matchAll(RE)].map(m => m[1]))].filter(n => n === "cliente" || !FIXOS.includes(n) || !valorDe(n));
+    nomes.sort((a, b) => FIXOS.includes(b) - FIXOS.includes(a) || (b === "cliente") - (a === "cliente"));
     areaExtras.replaceChildren(...nomes.map(n => {
-      const i = el("input", { "data-extra":n, autocomplete:"off", placeholder:EXEMPLOS[n] ? "Ex.: " + EXEMPLOS[n] : "" });
-      i.value = extras[n] || "";
-      i.addEventListener("input", () => {
-        extras[n] = i.value;
-        document.querySelectorAll("[data-extra]").forEach(o => { if (o !== i && o.dataset.extra === n) o.value = i.value; });
-        vivos.forEach(f => f());
-      });
-      return el("label", {}, n[0].toUpperCase() + n.slice(1), i);
+      const nome = NOME_CAMPO[n] || n, fixo = FIXOS.includes(n);
+      const i = fixo ? campoFixo(n) : el("input", { "data-extra":n, autocomplete:"off", placeholder:EXEMPLOS[n] ? "Ex.: " + EXEMPLOS[n] : "" });
+      if (!fixo) { i.value = extras[n] || ""; i.addEventListener("input", () => { extras[n] = i.value; vivos.forEach(f => f()); }); }
+      return el("label", {}, nome[0].toUpperCase() + nome.slice(1), i);
     }));
-    areaExtras.hidden = !nomes.length;
+    cabExtras.hidden = areaExtras.hidden = !nomes.length;
   };
+  const cabExtras = el("div", { class:"completar" }, el("p", { class:"rotulo" }, "Complete a mensagem"), el("button", { type:"button", onclick:() => {
+    st.campos.cliente = ""; for (const k in extras) delete extras[k];
+    salvar(); montarExtras(); pintar(); const i = areaExtras.querySelector("input"); if (i) i.focus();
+  } }, "Limpar campos"));
 
   btn.addEventListener("click", async () => {
     const faltam = new Set();
@@ -491,6 +481,7 @@ function cartao(s, mostraOnde, opcaoForcada, marcadas) {
     if (await copiar(txt)) {
       zerar(); btn.classList.add("feito"); btn.firstChild.replaceWith(svg(IC.ok)); rotulo.textContent = "Copiado!";
       tBtn = setTimeout(zerar, 2400);
+      st.recentes = [s.id, ...(st.recentes || []).filter(x => x !== s.id)].slice(0, 4); salvar();
       const f = [...faltam];
       aviso.hidden = !f.length;
       aviso.textContent = f.length ? "Antes de enviar, complete: " + f.map(n => NOME_CAMPO[n] || n).join(", ") + "." : "";
@@ -503,7 +494,7 @@ function cartao(s, mostraOnde, opcaoForcada, marcadas) {
   });
 
   const vars = el("div", { class:"vars", role:"group", "aria-label":"Opções de texto" });
-  s.textos.forEach((t, i) => vars.append(el("button", { type:"button", class:marcadas && marcadas.includes(i) && "tem", "aria-pressed":String(i === op), onclick:() => {
+  s.textos.forEach((t, i) => vars.append(el("button", { type:"button", "aria-pressed":String(i === op), onclick:() => {
     op = i; st.opcao[s.id] = i; salvar();
     [...vars.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
     zerar(); pintar(); montarExtras();
@@ -514,21 +505,18 @@ function cartao(s, mostraOnde, opcaoForcada, marcadas) {
   const pintarFav = () => { fav.setAttribute("aria-pressed", String(eFav())); fav.setAttribute("aria-label", "Favoritar: " + s.titulo); };
   const alternar = () => {
     const i = st.fav.indexOf(s.id); i < 0 ? st.fav.push(s.id) : st.fav.splice(i, 1);
-    salvar(); pintarFav(); contarFav();
-    if (modo === "fav") desenhar();
+    salvar(); pintarFav();
   };
   fav.addEventListener("click", () => { alternar(); eFav() ? toast("Salvo nos favoritos") : toast("Saiu dos favoritos", "Desfazer", alternar); });
   pintarFav();
 
   pintar(); montarExtras(); vivos.push(pintar);
-  return el("article", { class:"cartao " + (s.classe || "") + (s.cat.aba === "google" ? " do-google" : "") },
-    el("div", { class:"cab" }, el("div", {}, mostraOnde && el("p", { class:"onde" }, s.cat.nome), el("h3", {}, s.titulo)), fav),
+  return el("article", { class:"detalhe" }, topoVolta(s.cat, fav), el("h1", {}, s.titulo),
     s.quando && el("p", { class:"quando" }, s.quando),
-    s.textos.length > 1 && vars, msg, areaExtras,
-    el("div", { class:"pe" }, btn, aviso));
+    s.textos.length > 1 && el("p", { class:"rotulo" }, s.id === "k-reclama" ? "Siga as etapas na ordem" : "Escolha a opção"), s.textos.length > 1 && vars,
+    msg, cabExtras, areaExtras, el("div", { class:"pe" }, btn, aviso));
 }
 const favVisiveis = () => scripts.filter(s => st.fav.includes(s.id) && liberado(s.cat));
-const contarFav = () => { $("#n-fav").textContent = favVisiveis().length; };
 
 /* ---------- outros blocos ---------- */
 const doisDig = n => String(n).padStart(2, "0");
@@ -574,9 +562,8 @@ const BLOCOS = {
       } }, "Desmarcar tudo"));
   },
   tabela:i => {
-    const corpo = el("div", { class:"linhas" }), cab = el("div", { class:"tab-cab", "aria-hidden":"true" }, ...["Nome","Data","Etapa","Próxima mensagem"].map(t => el("span", {}, t)));
+    const corpo = el("div", { class:"linhas" }), cab = el("span", { hidden:true });
     const pinta = () => {
-      cab.style.display = st.linhas.length ? "" : "none";
       if (!st.linhas.length) { corpo.replaceChildren(el("p", { class:"vazio" }, el("b", {}, "Ninguém na lista ainda. "), "Comece por quem pediu preço esta semana e não respondeu.")); return; }
       corpo.replaceChildren(...st.linhas.map(l => {
         const liga = (c, k) => { c.value = l[k] || ""; c.addEventListener("input", () => { l[k] = c.value; salvar(); }); return c; };
@@ -603,10 +590,132 @@ const BLOCOS = {
   }
 };
 
-/* ---------- telas ---------- */
-let modo = "aba", filtro = "", diaDaTela = hojeISO();
-const main = $("#main"), busca = $("#busca");
-const abre = (t, p) => el("header", { class:"abre" }, el("h2", {}, t), p && el("p", {}, p));
+/* ---------- navegação: início > área > situação ---------- */
+const main = $("#main");
+let diaDaTela = hojeISO(), termoBusca = "", opcaoAchada = null;
+const rota = () => decodeURIComponent(location.hash.slice(1));
+const passo = () => (history.state && history.state.n) || 0;
+history.scrollRestoration = "manual";
+function ir(r) {
+  if (r === rota()) { scrollTo(0, 0); return; }
+  history.replaceState({ n:passo(), y:scrollY }, "");
+  history.pushState({ n:passo() + 1, y:0 }, "", r ? "#" + r : location.pathname + location.search);
+  desenhar(); scrollTo(0, 0); main.focus({ preventScroll:true });
+}
+function voltar(acima) {
+  if (passo() > 0) return history.back();
+  history.replaceState({ n:0, y:0 }, "", acima ? "#" + acima : location.pathname + location.search);
+  desenhar(); scrollTo(0, 0);
+}
+addEventListener("popstate", () => { desenhar(); scrollTo(0, (history.state && history.state.y) || 0); });
+const topoVolta = (cat, extra) => el("div", { class:"volta" }, el("button", { type:"button", onclick:() => voltar(cat ? "area/" + cat.aba : "") }, svg(IC.voltar), "Voltar"), extra);
+const icone = (n, classe) => { const i = svg(IC[n]); if (classe) i.setAttribute("class", classe); return i; };
+
+const RESUMO = { whatsapp:"Da primeira resposta ao pós-venda", equipe:"Todos atendendo do mesmo jeito", recuperacao:"Chamar de volta quem sumiu", gestor:"Implantar, cobrar e medir", google:"Avaliações e clientes insatisfeitos" };
+const TIPO = { lista:"marcar", tabela:"grade" };
+/* títulos de seção para itens que não trazem um no conteúdo */
+const SECAO_TIPO = { tabela:"Acompanhamento", numeros:"Resultados" };
+const SECAO_ID = { "k-whats":"Avaliações no Google", "k-presencial":"Avaliações no Google", "k-5":"Avaliações no Google", "k-ruim":"Avaliações no Google", "k-reclama":"Reclamações", "k-reclama-presencial":"Reclamações", "k-insatisfeito":"Reclamações", "c-reputacao":"Todo mês" };
+const contagem = i => { const c = st.checks[i.id], t = i.itens.length, n = c && c.p === periodo(i.periodo) ? c.on.length : 0; return n === t ? "Tudo feito" : `${n} de ${t} feitos`; };
+const resumoGuia = i => i.tipo === "lista" ? contagem(i) : i.tipo === "tabela" ? (st.linhas.length ? st.linhas.length + (st.linhas.length === 1 ? " cliente anotado" : " clientes anotados") : "Anote quem ficou de responder")
+  : i.tipo === "pares" ? i.itens.length + " trocas de frase" : i.tipo === "passos" ? "Passo a passo" : i.tipo === "numeros" ? "Como medir e o que fazer" : "Guia rápido";
+const rotaDe = i => i.textos ? "script/" + i.id : `guia/${i.cat.aba}/${i.cat.itens.indexOf(i)}`;
+
+/* linha de lista: um toque abre a situação */
+function linha(i, { tipo, sub, onde, opcao } = {}) {
+  const baixo = sub || (i.textos ? (i.quando || "").split(/[.!?] /)[0].replace(/[.]$/, "") : resumoGuia(i));
+  return el("li", {}, el("button", { type:"button", class:"item", onclick:() => { opcaoAchada = opcao; ir(rotaDe(i)); } },
+    tipo && icone(i.textos ? "conversa" : TIPO[i.tipo] || "ler", "tipo"),
+    el("div", {}, el("b", {}, i.titulo), onde && el("small", {}, i.cat.nome), baixo && el("small", {}, baixo)),
+    i.textos && st.fav.includes(i.id) && icone("estrela", "marcado"), icone("ir", "seta")));
+}
+const secao = (titulo, texto, linhas) => el("section", { class:"secao" }, titulo && el("h2", {}, titulo), texto && el("p", {}, texto), linhas.length && el("ul", { class:"itens" }, ...linhas));
+
+function telaArea(c) {
+  const cab = [topoVolta(), el("header", {}, c.selo && el("span", { class:"selo" }, c.selo), el("h1", {}, c.nome), el("p", { class:"intro" }, c.intro))];
+  if (!liberado(c)) return [...cab, convite(c.aba === "google" ? "O Kit Google e Reclamação é vendido à parte e não faz parte do seu acesso atual. Compre com este mesmo e-mail e a seção é liberada aqui, sem trocar de código." : "Esta parte é do kit principal e não faz parte do seu acesso atual. Compre com este mesmo e-mail e ela é liberada aqui.", c)];
+  const grupos = []; let atual = null;
+  const abreGrupo = (t, x) => { atual = { t, x, l:[] }; grupos.push(atual); };
+  c.itens.forEach(i => {
+    if (i.tipo === "titulo") return abreGrupo(i.titulo, i.texto);
+    const t = i.grupo || SECAO_ID[i.id] || SECAO_TIPO[i.tipo];
+    if (t) { const g = grupos.find(g => g.t === t); g ? atual = g : abreGrupo(t); }
+    else if (!atual) abreGrupo("Comece por aqui");
+    atual.l.push(i);
+  });
+  const misto = c.itens.some(i => !i.textos && i.tipo !== "titulo");
+  return [...cab, ...grupos.filter(g => g.l.length).map(g => secao(g.t, g.x, g.l.map(i => linha(i, { tipo:misto }))))];
+}
+
+function telaInicio() {
+  const campo = el("input", { id:"busca", type:"search", placeholder:"Buscar: preço, atraso, caro...", autocomplete:"off", enterkeyhint:"search", "aria-label":"Buscar por palavra" });
+  const x = el("button", { type:"button", class:"limpar", "aria-label":"Limpar busca", onclick:() => { campo.value = termoBusca = ""; miolo(); campo.focus(); } }, "×");
+  const area = el("div");
+  const miolo = () => {
+    x.hidden = !campo.value;
+    if (semAcento(termoBusca.trim())) return area.replaceChildren(...resultados(semAcento(termoBusca.trim())));
+    const usados = (st.recentes || []).map(id => scripts.find(s => s.id === id)).filter(s => s && liberado(s.cat));
+    const sugeridos = ["w-primeira", "w-preco", "w-caro"].map(id => scripts.find(s => s.id === id)).filter(s => s && liberado(s.cat));
+    const lista = usados.length ? usados : sugeridos;
+    area.replaceChildren(...[
+      (!valorDe("seu nome") || !valorDe("empresa")) && el("button", { type:"button", class:"primeiro", onclick:() => ir("dados") }, el("span", {}, el("b", {}, "Primeiro, diga seu nome e empresa"), "Eles entram sozinhos em todas as mensagens."), icone("ir", "seta")),
+      el("div", { class:"areas" }, ...KIT.map(c => {
+        const f = c.aba === "whatsapp";
+        return el("button", { type:"button", class:"area" + (f ? " forte" : c.aba === "google" ? " azul" : ""), onclick:() => ir("area/" + c.aba) }, icone(c.aba),
+          el("b", {}, c.nome), el("span", {}, liberado(c) ? RESUMO[c.aba] || c.intro : "Conteúdo adicional"), f && icone("ir", "seta"), !liberado(c) && icone("tranca", "tranca"));
+      })),
+      lista.length && secao(usados.length ? "Usados por último" : "As situações mais comuns", "", lista.map(s => linha(s)))].filter(Boolean));
+  };
+  let t;
+  campo.value = termoBusca;
+  campo.addEventListener("input", () => { termoBusca = campo.value; x.hidden = !campo.value; clearTimeout(t); t = setTimeout(miolo, 120); });
+  campo.addEventListener("keydown", e => { if (e.key === "Enter") campo.blur(); });
+  miolo();
+  return [el("div", { class:"inicio" }, el("p", { class:"marca" }, el("i", {}, svg(IC.ok)), "Kit Atendimento que Fecha"), el("h1", {}, "O que você precisa responder agora?"),
+    el("div", { class:"busca-campo", role:"search" }, icone("lupa"), campo, x)), area];
+}
+
+/* procura cada palavra em título, dica, palavras extras e texto completo de todas as opções; aceita plural */
+function resultados(termo) {
+  const ps = termo.split(/\s+/).map(p => p.length > 4 && p.endsWith("s") ? p.slice(0, -1) : p);
+  const tem = t => p => t.includes(p);
+  const achados = scripts.map(s => {
+    if (!ps.every(tem(s.base + " " + s.corpos.join(" ")))) return null;
+    const op = s.corpos.flatMap((c, k) => ps.every(tem(s.base + " " + c)) && ps.some(tem(c)) ? [k] : []);
+    const salva = st.opcao[s.id] || 0;
+    return { i:s, k: !op.length ? null : op.includes(salva) ? salva : op[0], peso: ps.every(tem(semAcento(s.titulo))) ? 0 : ps.every(tem(s.base)) ? 1 : 2 };
+  }).concat(guias.map(g => ps.every(tem(g.base)) ? { i:g, k:null, peso:3 } : null)).filter(Boolean);
+  const vis = achados.filter(a => liberado(a.i.cat)).sort((a, b) => a.peso - b.peso), presos = achados.length - vis.length, n = vis.length;
+  /* mostra o trecho do texto em que a palavra aparece */
+  const trecho = a => {
+    const t = (a.i.textos ? (a.k == null ? "" : a.i.textos[a.k][1]) : [a.i.texto, a.i.itens].map(soTexto).join(" ")).replace(/\s+/g, " "), b = semAcento(t);
+    if (b.length !== t.length) return "";
+    const p = ps.find(tem(b)); if (!p) return "";
+    const j = b.indexOf(p); let de = Math.max(0, j - 28); if (de) de = t.indexOf(" ", de) + 1; if (de > j) de = j;
+    let ate = Math.min(t.length, j + p.length + 48); if (ate < t.length && t.lastIndexOf(" ", ate) > j + p.length) ate = t.lastIndexOf(" ", ate);
+    return el("span", {}, (de ? "..." : "") + t.slice(de, j), el("mark", {}, t.slice(j, j + p.length)), t.slice(j + p.length, ate) + (ate < t.length ? "..." : ""));
+  };
+  return [el("p", { class:"achou", role:"status" }, n ? (n === 1 ? "1 resultado" : n + " resultados") : "Nenhum resultado"),
+    n ? el("ul", { class:"itens" }, ...vis.map(a => linha(a.i, { sub:trecho(a), onde:true, tipo:true, opcao:a.k })))
+      : el("p", { class:"vazio" }, "Tente uma palavra mais curta, como ", el("b", {}, "preço"), ", ", el("b", {}, "atraso"), " ou ", el("b", {}, "prazo"), "."),
+    ...(presos ? [convite((presos === 1 ? "Mais 1 resultado está" : `Mais ${presos} resultados estão`) + (st_google() ? " no kit principal, que é vendido à parte." : " no Kit Google e Reclamação, que é vendido à parte."), KIT.find(c => !liberado(c)))] : [])];
+}
+
+function telaFavoritos() {
+  const l = favVisiveis();
+  return [el("h1", {}, "Favoritos"), el("p", { class:"intro" }, "Os scripts que você marcou com a estrela."),
+    l.length ? el("ul", { class:"itens", style:"margin-top:18px" }, ...l.map(s => linha(s, { onde:true }))) : el("p", { class:"vazio" }, el("b", {}, "Nada por aqui ainda. "), "Abra um script e toque na estrela para guardar.")];
+}
+
+function telaDados() {
+  const fala = ["o", "a"].map(g => el("button", { type:"button", onclick:() => { st.fala = g; salvar(); pinta(); } }, g === "o" ? "Obrigado" : "Obrigada"));
+  const pinta = () => fala.forEach((b, i) => b.setAttribute("aria-pressed", String((st.fala || "o") === "oa"[i])));
+  pinta();
+  return [el("h1", {}, "Meus dados"), el("p", { class:"intro" }, "Preencha uma vez. Entra sozinho em todas as mensagens e fica salvo só neste aparelho."),
+    el("section", { class:"bloco ficha" }, el("label", {}, "Seu nome", campoFixo("seu nome")), el("label", {}, "Empresa", campoFixo("empresa")),
+      el("div", { role:"group", "aria-label":"Como você agradece" }, el("p", { class:"rotulo", style:"margin:0" }, "Ao agradecer, você diz"), el("div", { class:"fala" }, ...fala))),
+    el("section", { class:"bloco" }, el("h3", {}, "Seu acesso"), el("p", { id:"quem", title:acesso.email }, acesso.email), el("div", { class:"acoes" }, el("button", { type:"button", class:"leve", id:"sair", onclick:sair }, "Sair deste aparelho")))];
+}
 
 const st_google = () => KIT.some(c => c.aba === "google" && liberado(c));
 function convite(texto, cat) {
@@ -620,83 +729,28 @@ function convite(texto, cat) {
 function desenhar() {
   if (!acesso) return;
   vivos = []; diaDaTela = hojeISO();
-  const termo = semAcento(busca.value.trim());
-  const cat = KIT.find(c => c.aba === st.aba) || KIT[0];
-  $("#limpar").hidden = !busca.value;
-  $("#ver-fav").setAttribute("aria-pressed", String(modo === "fav" && !termo));
-  document.body.classList.toggle("e-google", !termo && modo === "aba" && cat.aba === "google");
-  document.querySelectorAll("#nav button").forEach(b => b.setAttribute("aria-current", String(!termo && modo === "aba" && b.dataset.aba === cat.aba)));
-
-  if (termo) {
-    /* procura cada palavra em título, dica, palavras extras e texto completo de todas as opções; aceita plural */
-    const ps = termo.split(/\s+/).map(p => p.length > 4 && p.endsWith("s") ? p.slice(0, -1) : p);
-    const tem = t => p => t.includes(p);
-    const achados = scripts.map(s => {
-      const tudo = s.base + " " + s.corpos.join(" ");
-      if (!ps.every(tem(tudo))) return null;
-      const op = s.corpos.flatMap((c, k) => ps.every(tem(s.base + " " + c)) && ps.some(tem(c)) ? [k] : []);
-      const salva = st.opcao[s.id] || 0;
-      return { s, op, k: !op.length || op.includes(salva) ? null : op[0], peso: ps.every(tem(semAcento(s.titulo))) ? 0 : ps.every(tem(s.base)) ? 1 : 2 };
-    }).concat(guias.map(g => ps.every(tem(g.base)) ? { g, op:[], peso:3 } : null)).filter(Boolean);
-    const cats = a => (a.s || a.g).cat;
-    const vis = achados.filter(a => liberado(cats(a))).sort((a, b) => a.peso - b.peso), presos = achados.length - vis.length;
-    const n = vis.length, varios = vis.some(a => a.op.length && a.s.textos.length > 1);
-    const bloco = g => { const b = BLOCOS[g.tipo](g); b.classList.add("inteiro"); b.prepend(el("p", { class:"onde" }, g.cat.nome)); if (g.cat.aba === "google") b.classList.add("do-google"); return b; };
-    main.replaceChildren(abre(n ? (n === 1 ? "1 resultado" : n + " resultados") : "Nenhum resultado", varios ? "A bolinha verde mostra em quais opções do cartão a palavra aparece." : ""),
-      n ? el("div", { class:"grade" }, ...vis.map(a => a.s ? cartao(a.s, true, a.k, a.op) : bloco(a.g)))
-        : el("p", { class:"vazio" }, "Tente uma palavra mais curta, como ", el("b", {}, "preço"), ", ", el("b", {}, "atraso"), " ou ", el("b", {}, "prazo"), "."),
-      ...(presos ? [el("div", { class:"grade" }, convite((presos === 1 ? "Mais 1 resultado está" : `Mais ${presos} resultados estão`) + (st_google() ? " no kit principal, que é vendido à parte." : " no Kit Google e Reclamação, que é vendido à parte."), KIT.find(c => !liberado(c))))] : []));
-    return;
-  }
-  if (modo === "fav") {
-    const l = favVisiveis();
-    main.replaceChildren(abre("Favoritos", l.length ? "Os scripts que você mais usa, em um lugar só." : ""),
-      l.length ? el("div", { class:"grade" }, ...l.map(s => cartao(s, true)))
-        : el("p", { class:"vazio" }, el("b", {}, "Você ainda não tem favoritos. "), "Toque na estrela de um script para guardar aqui."));
-    return;
-  }
-  const cab = cat.selo ? el("header", { class:"abre painel-google" }, el("span", { class:"selo" }, cat.selo), el("h2", {}, cat.nome), el("p", {}, cat.intro)) : abre(cat.nome, cat.intro);
-  if (!liberado(cat)) {
-    main.replaceChildren(cab, el("div", { class:"grade" }, convite(cat.aba === "google" ? "O Kit Google e Reclamação é vendido à parte e não faz parte do seu acesso atual. Compre com este mesmo e-mail e a seção é liberada aqui, sem trocar de código." : "Esta parte é do kit principal e não faz parte do seu acesso atual. Compre com este mesmo e-mail e ela é liberada aqui.", cat)));
-    return;
-  }
-  const partes = [cab];
-  if (cat.filtros) {
-    if (!cat.filtros.includes(filtro)) filtro = "";
-    partes.push(el("div", { class:"filtros", role:"group", "aria-label":"Filtrar por momento" }, ...["", ...cat.filtros].map(f =>
-      el("button", { type:"button", "aria-pressed":String(f === filtro), onclick:() => { filtro = f; desenhar(); [...document.querySelectorAll(".filtros button")].find(b => b.getAttribute("aria-pressed") === "true").focus({ preventScroll:true }); } }, f || "Todos"))));
-  }
-  partes.push(el("div", { class:"grade" }, ...cat.itens.filter(i => !cat.filtros || !filtro || i.grupo === filtro)
-    .map(i => { if (i.textos) return cartao(i); const b = BLOCOS[i.tipo](i); if (cat.aba === "google") b.classList.add("do-google"); return b; })));
+  const [tela, a, b] = rota().split("/");
+  const s = tela === "script" && scripts.find(s => s.id === a), c = KIT.find(c => c.aba === (s ? s.cat.aba : a));
+  const g = tela === "guia" && c && guias.find(g => g.cat === c && c.itens.indexOf(g) === +b);
+  const op = opcaoAchada; opcaoAchada = null;
+  let partes;
+  if (s) partes = liberado(c) ? [telaScript(s, op)] : telaArea(c);
+  else if (g && liberado(c)) partes = [el("article", { class:"detalhe guia" }, topoVolta(c), el("h1", {}, g.titulo), BLOCOS[g.tipo](g))];
+  else if (tela === "area" && c) partes = telaArea(c);
+  else if (tela === "favoritos") partes = telaFavoritos();
+  else if (tela === "dados") partes = telaDados();
+  else partes = telaInicio();
   main.replaceChildren(...partes);
+  const menu = tela === "favoritos" || tela === "dados" ? tela : "", dentro = c && (s || tela === "guia" || tela === "area");
+  document.body.classList.toggle("e-google", !!dentro && c.aba === "google");
+  document.body.classList.toggle("lendo", !!s && liberado(c));
+  $("#rodape").hidden = !!dentro || tela === "favoritos";
+  const largo = matchMedia("(min-width:900px)").matches;
+  document.querySelectorAll("#nav button").forEach(b => b.setAttribute("aria-current", String(largo && dentro ? b.dataset.r === "area/" + c.aba : b.dataset.r === menu)));
 }
-const subir = () => { const y = main.getBoundingClientRect().top + scrollY - $(".busca").offsetHeight - 24; if (scrollY > y) scrollTo(0, Math.max(0, y)); };
-const mostrar = () => { const y = main.getBoundingClientRect().top + scrollY - $(".busca").offsetHeight - 24; scrollTo(0, Math.max(0, y)); };
+const montarMenu = () => $("#nav").replaceChildren(...[["", "inicio", "Início"], ...KIT.map(c => ["area/" + c.aba, c.aba, c.nome, 1]), ["favoritos", "estrela", "Favoritos"], ["dados", "pessoa", "Meus dados"]]
+  .map(([r, i, n, largo]) => el("button", { type:"button", "data-r":r, class:largo && "so-largo", onclick:() => { if (!r) termoBusca = ""; if (r === rota()) desenhar(); ir(r); } }, svg(IC[i]), n)));
 
-const montarMenu = () => $("#nav").replaceChildren(...KIT.map(c => el("button", { type:"button", "data-aba":c.aba, onclick:() => {
-  modo = "aba"; st.aba = c.aba; filtro = ""; busca.value = ""; salvar(); desenhar(); mostrar(); main.focus({ preventScroll:true });
-} }, svg(IC[c.aba]), el("span", { class:"curto" }, c.curto), el("span", { class:"longo" }, c.nome))));
-
-$("#ver-fav").addEventListener("click", () => { modo = modo === "fav" && !busca.value ? "aba" : "fav"; busca.value = ""; desenhar(); mostrar(); });
-let tBusca;
-busca.addEventListener("input", () => { clearTimeout(tBusca); tBusca = setTimeout(() => { desenhar(); busca.value.trim() ? mostrar() : subir(); }, 120); });
-busca.addEventListener("keydown", e => { if (e.key === "Enter") busca.blur(); });
-$("#limpar").addEventListener("click", () => { busca.value = ""; desenhar(); subir(); busca.focus({ preventScroll:true }); });
-
-document.querySelectorAll("[data-campo]").forEach(i => {
-  i.value = st.campos[i.dataset.campo] || "";
-  i.addEventListener("input", () => { st.campos[i.dataset.campo] = i.value; salvar(); vivos.forEach(f => f()); });
-  i.addEventListener("keydown", e => { if (e.key === "Enter") i.blur(); });
-});
-const pintarFala = () => document.querySelectorAll("[data-fala]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.fala === (st.fala || "o"))));
-document.querySelectorAll("[data-fala]").forEach(b => b.addEventListener("click", () => { st.fala = b.dataset.fala; salvar(); pintarFala(); vivos.forEach(f => f()); }));
-pintarFala();
-$("#novo-cliente").setAttribute("aria-label", "Limpar dados deste cliente");
-$("#novo-cliente").addEventListener("click", () => {
-  st.campos.cliente = ""; $("#f-cliente").value = ""; for (const k in extras) delete extras[k];
-  document.querySelectorAll("[data-extra]").forEach(o => o.value = "");
-  salvar(); vivos.forEach(f => f()); $("#f-cliente").focus();
-});
 /* virou o dia com a página aberta: checklists recomeçam */
 document.addEventListener("visibilitychange", () => { if (!document.hidden && diaDaTela !== hojeISO()) desenhar(); });
 
@@ -708,14 +762,13 @@ function abrir(p) {              // usa o conteúdo recebido do servidor
 function mostrarTela() {
   document.querySelectorAll("[data-app]").forEach(e => e.hidden = !acesso);
   $("#porta").hidden = !!acesso;
-  $("#quem").textContent = $("#quem").title = acesso ? acesso.email : "";
-  if (acesso) { contarFav(); desenhar(); }
-  else { main.replaceChildren(); $("#nav").replaceChildren(); vivos = []; KIT = []; scripts.length = guias.length = 0; document.body.classList.remove("e-google"); }
+  if (acesso) desenhar();
+  else { main.replaceChildren(); $("#nav").replaceChildren(); vivos = []; KIT = []; scripts.length = guias.length = 0; document.body.classList.remove("e-google", "lendo"); $("#rodape").hidden = false; }
 }
 const recado = $("#a-erro");
 const dizer = (t, campo, bom) => { recado.textContent = t; recado.classList.toggle("bom", !!bom); recado.hidden = false; if (campo) campo.focus(); };
 function fechar(motivo) {
-  acesso = null; guardarAcesso(); busca.value = ""; modo = "aba"; filtro = "";
+  acesso = null; guardarAcesso(); termoBusca = ""; history.replaceState({ n:0, y:0 }, "", location.pathname + location.search);
   $("#a-email").value = ""; $("#a-codigo").value = ""; recado.hidden = true;
   $("#toast").classList.remove("vis"); mostrarTela(); scrollTo(0, 0);
   if (motivo) dizer(motivo);
@@ -755,7 +808,7 @@ $("#a-reenviar").addEventListener("click", async () => {
   } catch (x) { dizer(SEM_REDE); }
   finally { b.disabled = false; }
 });
-$("#sair").addEventListener("click", () => { const t = acesso.token; fechar(); chamar("sair", { token:t }).catch(() => {}); });
+function sair() { const t = acesso.token; fechar(); chamar("sair", { token:t }).catch(() => {}); }
 
 /* abre na hora com o que está guardado e confere com o servidor; sem internet, continua funcionando */
 async function conferir() {
