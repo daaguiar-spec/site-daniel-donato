@@ -255,6 +255,14 @@ html{scroll-padding:14px 0 calc(var(--nav) + 24px)}
 .porta button{width:100%;min-height:58px;margin-top:22px;background:var(--amarelo);color:var(--tinta);border:0;border-radius:15px;font-size:1.15rem;font-weight:750}
 .porta button.claro{margin-top:10px;min-height:52px;background:none;color:var(--tinta);border:1.5px solid var(--campo);font-size:1.05rem;font-weight:650}
 .porta button:disabled{opacity:.65}
+.l-titulo{margin-top:30px}
+.porta .l-titulo+.intro{margin-top:8px}
+.porta label small{font-weight:400;color:var(--suave)}
+.l-nota{margin-top:16px;font-size:1rem;line-height:1.45;color:var(--suave)}
+.selo-lic{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:.95rem;line-height:1.35;color:var(--suave)}
+.selo-lic svg{width:18px;height:18px;color:var(--verde)}
+.selo-lic b{font-weight:650;color:var(--tinta)}
+footer .lic{margin-top:14px;color:var(--tinta);font-weight:600}
 .porta .reserva{margin-top:22px;max-width:480px}
 .porta #de-novo{max-width:480px;display:block;margin-top:12px}
 .porta .erro{max-width:480px;margin-top:16px;background:var(--vermelho-claro);color:var(--vermelho);border-radius:10px;padding:12px 14px;font-size:1rem;font-weight:600}
@@ -325,6 +333,23 @@ footer .uso{margin-top:16px;font-size:1rem}
   </div>
 </section>
 
+<section class="porta" id="licenca" hidden>
+  <div class="largura">
+    <div class="marca"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20.500l1.200-4.300A8.500 8.500 0 1 1 8.500 19.400z"/><path d="M8.500 12l2.600 2.600 5-5.200"/></svg></span><p class="nome">Atendimento <span>que <em>Fecha</em></span></p></div>
+    <h1 class="l-titulo">Seu acesso está quase pronto</h1>
+    <p class="intro">Em nome de quem fica a licença de uso?</p>
+    <form id="f-licenca" novalidate>
+      <label for="l-nome">Seu nome e sobrenome</label>
+      <input id="l-nome" type="text" autocomplete="name" autocapitalize="words" maxlength="60" enterkeyhint="next">
+      <label for="l-empresa">Sua empresa <small>(se tiver)</small></label>
+      <input id="l-empresa" type="text" autocomplete="organization" autocapitalize="words" maxlength="60" enterkeyhint="done">
+      <p class="erro" id="l-erro" role="alert" hidden></p>
+      <button type="submit">Liberar neste aparelho</button>
+      <p class="l-nota">A licença vale para quem comprou e a equipe da empresa. Não compartilhe o link. Seu nome já entra sozinho nas respostas e fica salvo só neste aparelho.</p>
+    </form>
+  </div>
+</section>
+
 <div data-app hidden>
   <nav class="nav" id="nav" aria-label="Menu"></nav>
   <main id="main" tabindex="-1"></main>
@@ -334,7 +359,8 @@ footer .uso{margin-top:16px;font-size:1rem}
   <div class="largura">
     <p class="assina">Daniel Donato</p>
     <p>Palestrante e consultor de experiência do cliente</p>
-    <p class="uso">Uso pessoal e da equipe da empresa compradora. Não é permitido revender, publicar ou repassar este material a terceiros.</p>
+    <p class="lic" id="rod-lic" hidden></p>
+    <p class="uso">Uso pessoal e da equipe da empresa compradora. Não compartilhe o link de acesso. Não é permitido revender, publicar ou repassar este material a terceiros.</p>
   </div>
 </footer>
 <dialog id="falta" aria-labelledby="falta-t">
@@ -400,7 +426,7 @@ const IC = {
 
 /* ---------- memória no navegador ---------- */
 const CHAVE = "kit-atendimento-que-fecha";
-const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[], meus:{}, usos:{} };
+const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[], meus:{}, usos:{}, licenca:null };
 let st = { ...padrao };
 try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && typeof g === "object") st = { ...padrao, ...g }; } catch (e) {}
 let avisouMemoria = false;
@@ -878,7 +904,7 @@ function telaResponder() {
   const nome = valorDe("seu nome").split(" ")[0];
   return [corpo(el("div", { class:"marca" }, el("span", { class:"logo", "aria-hidden":"true" }, icone("selo")), el("p", { class:"nome", html:"Atendimento <span>que <em>Fecha</em></span>" }),
       el("button", { type:"button", class:"pessoa" + (nome && valorDe("empresa") ? "" : " falta-nome"), "aria-label":"Meus dados" + (nome ? "" : ": preencha seu nome e empresa"), onclick:() => ir("dados") }, icone("pessoa"))),
-    el("h1", { class:"ola" }, nome ? `Olá, ${nome} 👋` : "Olá! 👋"), el("p", { class:"intro" }, "Vamos fechar mais vendas hoje?"),
+    el("h1", { class:"ola" }, nome ? `Olá, ${nome} 👋` : "Olá! 👋"), el("p", { class:"intro" }, "Vamos fechar mais vendas hoje?"), st.licenca && el("p", { class:"selo-lic" }, icone("ok"), el("span", {}, "Licença de uso: ", el("b", {}, textoLicenca()))),
     el("div", { class:"busca-campo", role:"search" }, icone("lupa"), campo, x, filtrar), chips, area)];
 }
 const maisUsados = () => scripts.filter(s => st.usos[s.id] && liberado(s.cat)).sort((a, b) => st.usos[b.id] - st.usos[a.id]);
@@ -927,7 +953,7 @@ function telaDados() {
     el("div", { class:"dados-tela" }, el("section", { class:"bloco ficha" }, el("label", {}, "Seu nome", campoFixo("seu nome")), el("label", {}, "Empresa", campoFixo("empresa")),
       el("div", { role:"group", "aria-label":"Como você agradece" }, el("p", { style:"font-weight:650;font-size:1rem;color:var(--tinta)" }, "Ao agradecer, você diz"), el("div", { class:"fala" }, ...botoes)),
       el("button", { type:"button", class:"copiar", onclick:() => history.state && history.state.dentro ? history.back() : ir("") }, "Pronto")),
-    el("section", { class:"bloco" }, el("h3", {}, "Seu acesso"), el("p", { id:"quem", title:acesso.email }, acesso.email || "Liberado pelo link da compra."), el("div", { class:"acoes" }, el("button", { type:"button", class:"leve", id:"sair", onclick:sair }, "Sair deste aparelho")))))];
+    el("section", { class:"bloco" }, el("h3", {}, "Seu acesso"), el("p", { id:"quem", title:acesso.email }, acesso.email || "Liberado pelo link da compra."), st.licenca && el("p", {}, "Licença de uso: " + textoLicenca()), el("div", { class:"acoes acoes-r" }, el("button", { type:"button", onclick:() => { $("#l-nome").value = st.licenca.nome; $("#l-empresa").value = st.licenca.empresa; st.licenca = null; mostrarTela(); scrollTo(0, 0); } }, "Corrigir o nome da licença")), el("div", { class:"acoes" }, el("button", { type:"button", class:"leve", id:"sair", onclick:sair }, "Sair deste aparelho")))))];
 }
 
 const st_google = () => KIT.some(c => c.aba === "google" && liberado(c));
@@ -956,6 +982,24 @@ const montarMenu = () => { AREAS = organizar(); $("#nav").replaceChildren(...[["
 /* virou o dia com a página aberta: checklists recomeçam */
 document.addEventListener("visibilitychange", () => { if (!document.hidden && diaDaTela !== hojeISO()) desenhar(); });
 
+/* ---------- licença em nome de quem comprou ---------- */
+const textoLicenca = () => [st.licenca.nome, st.licenca.empresa].filter(Boolean).join(", ");
+function pedirLicenca() {
+  const n = $("#l-nome"), e = $("#l-empresa");
+  if (!n.value) n.value = st.campos["seu nome"] || "";
+  if (!e.value) e.value = st.campos.empresa || "";
+}
+$("#f-licenca").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const nome = $("#l-nome").value.trim(), empresa = $("#l-empresa").value.trim(), erro = $("#l-erro");
+  if (nome.length < 2) { erro.textContent = "Escreva o nome de quem fica com a licença."; erro.hidden = false; return $("#l-nome").focus(); }
+  erro.hidden = true;
+  st.licenca = { nome, empresa };
+  if (!valorDe("seu nome")) st.campos["seu nome"] = nome;
+  if (!valorDe("empresa") && empresa) st.campos.empresa = empresa;
+  salvar(); document.activeElement.blur(); mostrarTela(); scrollTo(0, 0); toast("Tudo certo. Acesso liberado neste aparelho.");
+});
+
 /* ---------- entrar e sair ---------- */
 const deLink = e => /@link\.kit$/.test(e || "");
 /* junta os passes: cada área fica liberada se algum deles libera */
@@ -975,8 +1019,11 @@ function abrir(p) {              // usa o conteúdo recebido do servidor
   indexar(); montarMenu();
 }
 function mostrarTela() {
-  document.querySelectorAll("[data-app]").forEach(e => e.hidden = !acesso);
-  $("#porta").hidden = !!acesso;
+  const semNome = !!acesso && !st.licenca;
+  document.querySelectorAll("[data-app]").forEach(e => e.hidden = !acesso || semNome);
+  $("#porta").hidden = !!acesso; $("#licenca").hidden = !semNome;
+  $("#rod-lic").hidden = !acesso || semNome; $("#rod-lic").textContent = acesso && !semNome ? "Licença de uso: " + textoLicenca() : "";
+  if (semNome) pedirLicenca();
   if (acesso) desenhar();
   else { main.replaceChildren(); $("#nav").replaceChildren(); vivos = []; KIT = []; scripts.length = guias.length = 0; }
 }
@@ -1023,7 +1070,7 @@ $("#a-reenviar").addEventListener("click", async () => {
   } catch (x) { dizer(SEM_REDE); }
   finally { b.disabled = false; }
 });
-function sair() { const ts = passes.map(p => p.token); fechar(); ts.forEach(t => chamar("sair", { token:t }).catch(() => {})); }
+function sair() { st.licenca = null; $("#l-nome").value = $("#l-empresa").value = ""; salvar(); const ts = passes.map(p => p.token); fechar(); ts.forEach(t => chamar("sair", { token:t }).catch(() => {})); }
 
 /* ---------- link de acesso: ...#k=identificador.chave ---------- */
 const LINK = /#k=([a-z0-9]{8,40})\.([a-z0-9]{8,60})/i;
