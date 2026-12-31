@@ -133,7 +133,7 @@ h1{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:750;letter-spacing:-.025em;lin
 .passo{display:flex;align-items:center;gap:9px;margin-top:18px;font-weight:700;color:var(--tinta)}
 .passo i{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--tinta);color:#fff;font-style:normal;font-size:.95rem}
 .passo+.msg{margin-top:8px}
-.msg+.copiar{margin-top:10px}
+.msg+.copiar,.vaga+.copiar{margin-top:10px}
 .vaga{display:block;margin-top:6px;line-height:1.4;color:var(--tinta)}
 .vaga textarea{display:block;margin-top:8px;min-height:84px;padding:13px 15px;border:2px dashed var(--campo);border-radius:14px;line-height:1.45;font-size:1.08rem;font-weight:400;resize:none;overflow:hidden}
 .vaga textarea.tem{border-style:solid;border-color:var(--tinta)}
@@ -511,8 +511,8 @@ function resposta(s, opcaoForcada) {
     let tb;
     b.addEventListener("click", async () => {
       if (!await copiar(typeof texto === "function" ? texto() : texto)) {
-        const r = document.createRange(); r.selectNodeContents(msg);
-        const g = getSelection(); g.removeAllRanges(); g.addRange(r);
+        if (msg.select) { msg.focus(); msg.select(); }
+        else { const r = document.createRange(); r.selectNodeContents(msg); const g = getSelection(); g.removeAllRanges(); g.addRange(r); }
         return toast("O texto foi selecionado. Toque nele e escolha Copiar.");
       }
       if (conta) contarUso(s.id);
@@ -533,14 +533,16 @@ function resposta(s, opcaoForcada) {
       const cheia = campos.length > 0 && campos.every(c => c.value.trim());
       partes.classList.toggle("cheia", cheia);
       if (tudo) { tudo.classList.add("tudo"); tudo.hidden = !cheia; limpa.hidden = !campos.some(c => c.value.trim()); }
-      campos.forEach(c => { c.classList.toggle("tem", !!c.value.trim()); c.style.height = "auto"; if (c.scrollHeight) c.style.height = c.scrollHeight + 4 + "px"; });
+      campos.forEach(c => { c.classList.toggle("tem", !!c.value.trim()); c.copia.hidden = !c.value.trim(); c.style.height = "auto"; if (c.scrollHeight) c.style.height = c.scrollHeight + 4 + "px"; });
     };
     partes.replaceChildren(...(varias ? ps : [t]).flatMap((p, i) => {
       const passo = x => varias && el("p", { class:"passo" }, el("i", {}, String(i + 1)), x), vaga = varias && p.match(VAGA);
       if (vaga) {
         const c = el("textarea", { rows:"2", placeholder:"Toque para escrever" }); c.value = st.vagas[chave(i)] || ""; campos.push(c);
         c.addEventListener("input", () => { c.value.trim() ? st.vagas[chave(i)] = c.value : delete st.vagas[chave(i)]; salvar(); ajusta(); });
-        return [passo("Agora é com você"), el("label", { class:"vaga" }, vaga[1], c)];
+        const b = botaoCopiar(() => c.value.trim(), c, "Copiar parte " + (i + 1), false, false);
+        c.copia = b; b.hidden = true;
+        return [passo("Agora é com você"), el("label", { class:"vaga" }, vaga[1], c), b];
       }
       const msg = el("div", { class:"msg" }, p);
       return [passo("Copie e envie"), msg, botaoCopiar(p, msg, varias ? "Copiar parte " + (i + 1) : "Copiar resposta", varias && ps[i + 1], i === 0)].filter(Boolean);
