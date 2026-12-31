@@ -140,9 +140,9 @@ h1{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:750;letter-spacing:-.025em;lin
 .extras input,.ficha input{margin-top:4px;font-weight:400}
 .pe{margin-top:16px}
 .outra{display:block;width:100%;min-height:50px;margin-top:8px;background:none;border:1.5px solid var(--tinta);border-radius:14px;font-weight:650;color:var(--tinta);line-height:1.25;padding:6px 12px}
-.modo{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:12px;padding:4px;background:#EFEFEB;border-radius:13px}
+.modo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:12px;padding:4px;background:#EFEFEB;border-radius:13px}
 .modo button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:650;font-size:1rem;color:var(--tinta)}
-.modo button[aria-pressed=true]{background:var(--papel)}
+.modo button[aria-pressed=true]{background:var(--papel);box-shadow:var(--sombra)}
 .sinal{margin-top:12px;font-weight:700;font-size:1rem;color:var(--bronze)}
 .sinal+.msg{margin-top:6px}
 .acoes-r{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}
@@ -426,7 +426,7 @@ const IC = {
 
 /* ---------- memória no navegador ---------- */
 const CHAVE = "kit-atendimento-que-fecha";
-const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[], meus:{}, usos:{}, licenca:null };
+const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[], meus:{}, usos:{}, licenca:null, modo:"curta" };
 let st = { ...padrao };
 try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && typeof g === "object") st = { ...padrao, ...g }; } catch (e) {}
 let avisouMemoria = false;
@@ -470,7 +470,7 @@ KIT.forEach(c => c.itens.forEach(i => { if (!i.textos && i.tipo !== "titulo") {
   i.cat = c; guias.push(i); i.base = semAcento([i.titulo, i.texto, i.itens].map(soTexto).join(" "));
 } else if (i.textos) {
   i.cat = c; scripts.push(i);
-  i.base = semAcento([i.titulo, i.grupo || "", i.quando || "", i.busca || "", i.falar || "", c.nome].join(" "));
+  i.base = semAcento([i.titulo, i.grupo || "", i.quando || "", i.busca || "", i.falar || "", i.curta || "", c.nome].join(" "));
   i.corpos = i.textos.map(t => semAcento(t[0] + " " + t[1]));
 }}));
 }
@@ -531,9 +531,11 @@ function confirmarFalta(lista) {
 function resposta(s, opcaoForcada) {
   let op = opcaoForcada != null ? opcaoForcada : (st.opcao[s.id] || 0);
   if (!s.textos[op]) op = 0;
-  let falando = false, exemplo = false;
-  const meu = () => (st.meus[s.id] || {})[op];
-  const fonte = () => falando ? s.falar : meu() || s.textos[op][1];
+  let modoAtual = opcaoForcada != null ? "completa" : modoDe(s), exemplo = false;
+  const chaveMeu = () => modoAtual === "curta" ? "c" : op;
+  const original = () => modoAtual === "falar" ? s.falar : modoAtual === "curta" ? s.curta : s.textos[op][1];
+  const meu = () => modoAtual === "falar" ? "" : (st.meus[s.id] || {})[chaveMeu()];
+  const fonte = () => meu() || original();
   const valorEx = n => valorDe(n) || (s.ex || {})[n] || EXEMPLOS[n] || NOMES_EX[n] || "";
   const sinal = el("p", { class:"sinal", hidden:true });
   const msg = el("div", { class:"msg" });
@@ -559,7 +561,7 @@ function resposta(s, opcaoForcada) {
     }
     msg.append(t.slice(fim));
     aviso.hidden = true;
-    sinal.hidden = !exemplo && !(meu() && !falando);
+    sinal.hidden = !exemplo && !meu();
     sinal.textContent = exemplo ? "Exemplo de como fica" : "Sua versão";
   };
   /* o que esta mensagem precisa: cliente, nome e empresa se ainda vazios, e os campos próprios dela */
@@ -615,10 +617,10 @@ function resposta(s, opcaoForcada) {
   } });
   const nomear = () => {
     const prox = s.textos[(op + 1) % n][0];
-    dica.replaceChildren(el("b", {}, etapas ? "Etapa " + s.textos[op][0] : n > 1 ? s.textos[op][0] : "Dica"), document.createElement("br"), s.quando || "");
+    outra.hidden = modoAtual !== "completa"; editar.hidden = modoAtual === "falar";
+    dica.replaceChildren(el("b", {}, modoAtual !== "completa" || n < 2 ? "Dica" : etapas ? "Etapa " + s.textos[op][0] : s.textos[op][0]), document.createElement("br"), s.quando || "");
     outra.textContent = etapas ? (op + 1 < n ? "Ir para a etapa " + prox : "Voltar para a etapa " + prox) : `Ver outra resposta (${op + 1} de ${n})`;
   };
-  nomear();
 
   /* ver um exemplo preenchido, falar em vez de escrever, guardar a própria versão */
   const verEx = el("button", { type:"button", onclick:() => { exemplo = !exemplo; pintar(); rotEx(); } });
@@ -628,19 +630,20 @@ function resposta(s, opcaoForcada) {
     exemplo = false; rotEx(); pintar();
     const t = el("textarea", { "aria-label":"Seu texto", rows:"9" }); t.value = fonte();
     const fecha = () => { ed.remove(); [sinal, msg, areaExtras, limpa, pe, outra, ferramentas, modo].forEach(x => x && x.classList.remove("some")); zerar(); pintar(); montarExtras(); caixa.scrollIntoView({ block:"nearest" }); };
-    const guarda = v => { const m = { ...(st.meus[s.id] || {}) }; v ? m[op] = v : delete m[op]; st.meus[s.id] = m; salvar(); fecha(); };
+    const guarda = v => { const m = { ...(st.meus[s.id] || {}) }; v ? m[chaveMeu()] = v : delete m[chaveMeu()]; st.meus[s.id] = m; salvar(); fecha(); };
     const ed = el("div", { class:"editor" }, t, el("p", {}, "Mantenha as palavras entre [colchetes]: elas são preenchidas sozinhas. Sua versão fica salva só neste aparelho."),
-      el("div", { class:"pe" }, el("button", { type:"button", class:"copiar", onclick:() => { const v = t.value.trim(); if (!v) return toast("O texto está vazio."); guarda(v === s.textos[op][1].trim() ? "" : v); toast("Sua versão foi salva"); } }, "Salvar minha versão")),
+      el("div", { class:"pe" }, el("button", { type:"button", class:"copiar", onclick:() => { const v = t.value.trim(); if (!v) return toast("O texto está vazio."); guarda(v === original().trim() ? "" : v); toast("Sua versão foi salva"); } }, "Salvar minha versão")),
       el("button", { type:"button", class:"outra", onclick:fecha }, "Cancelar"),
       meu() && el("div", { class:"acoes-r" }, el("button", { type:"button", onclick:() => { const v = meu(); guarda(""); toast("Voltou ao texto original", "Desfazer", () => guarda(v)); } }, "Voltar ao texto original")));
     [sinal, msg, areaExtras, limpa, pe, outra, ferramentas, modo].forEach(x => x && x.classList.add("some"));
     msg.after(ed); t.focus();
   } }, "Editar do meu jeito");
   const ferramentas = el("div", { class:"acoes-r" }, verEx, editar);
-  const modo = s.falar && el("div", { class:"modo", role:"group", "aria-label":"Como você vai responder" }, ...["Para escrever", "Para falar"].map((t, i) => el("button", { type:"button", "aria-pressed":String(!i), onclick:() => {
-    falando = !!i; exemplo = false; rotEx(); zerar(); pintar(); montarExtras();
-    [...modo.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
-    outra.hidden = editar.hidden = falando;
+  const botoes = [["curta", "Curta", s.curta], ["completa", "Completa", 1], ["falar", "Falar", s.falar]].filter(m => m[2]);
+  const modo = botoes.length > 1 && el("div", { class:"modo", role:"group", "aria-label":"Tamanho da resposta" }, ...botoes.map(([m, t]) => el("button", { type:"button", "data-m":m, "aria-pressed":String(m === modoAtual), onclick:() => {
+    modoAtual = st.modo = m; salvar(); exemplo = false; rotEx(); zerar(); pintar(); montarExtras(); nomear();
+    [...modo.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+    main.querySelectorAll(".fala-c").forEach(b => b.atualiza());
   } }, t)));
   const depois = (s.depois || []).filter(d => !d[2] || scripts.some(x => x.id === d[2]));
   const proximo = depois.length && el("section", { class:"depois" }, el("h3", {}, "E depois?"), el("ul", {}, ...depois.map(([se, faca, id]) => {
@@ -662,7 +665,7 @@ function resposta(s, opcaoForcada) {
   fav.addEventListener("click", () => { alternar(); eFav() ? toast("Salvo nos favoritos") : toast("Saiu dos favoritos", "Desfazer", alternar); });
   pintarFav();
 
-  pintar(); montarExtras(); vivos = [() => { exemplo = false; rotEx(); pintar(); limpa.hidden = ![...areaExtras.querySelectorAll("input")].some(i => i.value.trim()); }];
+  pintar(); montarExtras(); nomear(); vivos = [() => { exemplo = false; rotEx(); pintar(); limpa.hidden = ![...areaExtras.querySelectorAll("input")].some(i => i.value.trim()); }];
   const caixa = el("div", { class:"resposta" }, el("div", { class:"res-cab" }, dica, fav), modo, sinal, msg, areaExtras, limpa, pe, n > 1 && outra, ferramentas, proximo, saber);
   return caixa;
 }
@@ -740,12 +743,25 @@ const BLOCOS = {
   }
 };
 
+/* ---------- curta, completa ou falar ---------- */
+/* usa a última escolha da pessoa; quem já adaptou a completa continua vendo a sua versão */
+function modoDe(s) {
+  const m = st.meus[s.id] || {};
+  if (st.modo === "falar" && s.falar) return "falar";
+  return !s.curta || st.modo === "completa" || (!m.c && Object.keys(m).length) ? "completa" : "curta";
+}
+/* texto que a lista mostra e copia; op vem da busca quando a palavra está em uma opção da completa */
+function textoLista(s, op) {
+  const m = st.meus[s.id] || {}, n = op != null ? op : s.textos[st.opcao[s.id]] ? st.opcao[s.id] : 0;
+  return op == null && s.curta && modoDe(s) !== "completa" ? m.c || s.curta : m[n] || s.textos[n][1];
+}
+
 /* ---------- cópia rápida, direto da lista ---------- */
 const contarUso = id => { st.usos[id] = (st.usos[id] || 0) + 1; salvar(); };
 /* diz para quem saiu a mensagem, para não mandar com o nome do cliente anterior */
 const avisoCopiado = t => /\[cliente\]/.test(t) && valorDe("cliente") ? "Copiado para " + valorDe("cliente") + ". Agora é só colar." : "Copiado! Agora é só colar na conversa.";
 async function copiaRapida(s, op, botao, abre) {
-  const base = textoDe((st.meus[s.id] || {})[op] || s.textos[op][1]), faltam = new Set();
+  const base = textoDe(textoLista(s, op)), faltam = new Set();
   const t = base.replace(RE, (m, n, i) => { const v = valorDe(n); if (!v) faltam.add(n); return v ? encaixe(base, { 0:m, index:i }, v) : m; });
   if (faltam.size && !await confirmarFalta([...faltam])) return abre([...faltam][0]);
   if (!await copiar(t)) return abre();
@@ -815,7 +831,7 @@ const ICONE = { "w-preco":"etiqueta", "w-caro":"etiqueta", "w-barato":"etiqueta"
 const iconeDe = i => i.id && ICONE[i.id] || (i.tipo === "lista" ? "marcar" : i.tipo === "tabela" ? "grade" : i.tipo ? "ler" : CATS.find(c => c[0] === areaDe(i))[2]);
 /* começo da mensagem sem o "Oi, aqui é...", que se repete em todas */
 function previa(s, op) {
-  const t = textoDe((st.meus[s.id] || {})[op] || s.textos[op][1]).replace(/\s+/g, " ");
+  const t = textoDe(textoLista(s, op)).replace(/\s+/g, " ");
   const f = t.split(/(?<=[.!?:])\s+/); while (f.length > 1 && /\[seu nome\]|^(oi|olá)\b/i.test(f[0])) f.shift();
   return f.join(" ").replace(RE, (m, n) => valorDe(n) || m).slice(0, 110);
 }
@@ -826,10 +842,10 @@ const resumo = i => i.tipo === "lista" ? contagem(i) : i.tipo === "tabela" ? (st
 /* a regra da página: tocou na fala, a resposta abre logo embaixo; tocou de novo, fecha */
 let aberta = null;
 function fala(i, { sub, opcao, selo } = {}) {
-  const area = areaDe(i), op = i.textos ? (opcao != null ? opcao : i.textos[st.opcao[i.id]] ? st.opcao[i.id] : 0) : 0;
+  const area = areaDe(i);
   const baixo = el("small", { class:sub || !i.textos ? "" : "uma previa" }), li = el("li", { class:"c-" + area });
   const estrela = icone("estrela", "marcado");
-  const atualiza = () => { const t = sub || (i.textos ? previa(i, i.textos[st.opcao[i.id]] ? st.opcao[i.id] : op) : resumo(i)); baixo.replaceChildren(t || ""); baixo.hidden = !t; estrela.toggleAttribute("hidden", !st.fav.includes(i.id)); };
+  const atualiza = () => { const t = sub || (i.textos ? previa(i, opcao) : resumo(i)); baixo.replaceChildren(t || ""); baixo.hidden = !t; estrela.toggleAttribute("hidden", !st.fav.includes(i.id)); };
   const b = el("button", { type:"button", class:"fala-c", "data-id":i.id, "aria-expanded":"false" }, el("span", { class:"quadro" }, icone(iconeDe(i))),
     el("span", { style:"min-width:0" }, el("b", {}, nomes.get(i) || i.titulo, i.textos && estrela), baixo, selo && el("span", { class:"selo" }, nomeCat(area))), !i.textos && icone("abrir", "abre"));
   const fecha = () => { b.setAttribute("aria-expanded", "false"); li.classList.remove("aberto"); const p = li.querySelector(".painel"); if (p) p.remove(); vivos = []; aberta = null; atualiza(); };
@@ -843,11 +859,11 @@ function fala(i, { sub, opcao, selo } = {}) {
     const q = li.getBoundingClientRect(), largo = matchMedia("(min-width:900px)").matches, topo = largo ? 74 : 8, fim = innerHeight - (largo ? 0 : $("#nav").offsetHeight) - 12;
     if (q.bottom > fim) scrollBy({ top:Math.min(q.bottom - fim, q.top - topo), behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
   };
-  b.addEventListener("click", abre);
+  b.addEventListener("click", abre); b.atualiza = atualiza;
   li.append(b);
   if (i.textos) {
     const c = el("button", { type:"button", class:"rapido", "aria-label":"Copiar: " + (nomes.get(i) || i.titulo) }, svg(IC.copiar), el("span", {}, "Copiar"));
-    c.addEventListener("click", () => copiaRapida(i, opcao != null ? opcao : i.textos[st.opcao[i.id]] ? st.opcao[i.id] : 0, c, campo => {
+    c.addEventListener("click", () => copiaRapida(i, opcao, c, campo => {
       if (aberta !== fecha) abre();
       if (campo) { const x = [...li.querySelectorAll(".extras input")].find(x => (x.dataset.campo || x.dataset.extra) === campo); if (x) { x.scrollIntoView({ block:"center" }); x.focus({ preventScroll:true }); } }
     }));
@@ -884,7 +900,7 @@ function telaResponder() {
     [...chips.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === filtroCat)));
     const t = semAcento(termoBusca.trim());
     if (t || filtroCat) return area.replaceChildren(...resultados(t));
-    const usados = maisUsados().slice(0, 4), lista = usados.length ? usados : ["w-desconto", "w-sumiu3", "w-caro", "w-pos1"].map(id => scripts.find(s => s.id === id)).filter(s => s && liberado(s.cat));
+    const mais = maisUsados().slice(0, 4), usados = mais.length > 2 ? mais : [], comuns = ["w-desconto", "w-sumiu3", "w-caro", "w-pos1"].map(id => scripts.find(s => s.id === id)).filter(s => s && liberado(s.cat)), lista = usados.length ? usados : [...new Set([...mais, ...comuns])].slice(0, 4);
     area.replaceChildren(
       el("section", { class:"grupo" }, el("div", { class:"sec-cab" }, el("h2", {}, "Categorias"), verMais("Ver todas", "todos")),
         el("div", { class:"cats" }, ...CATS.map(([a, n, ic]) => {
@@ -925,7 +941,7 @@ function resultados(termo) {
     if (!ps.every(tem(base + " " + s.corpos.join(" ")))) return null;
     const op = s.corpos.flatMap((c, k) => ps.every(tem(base + " " + c)) && ps.some(tem(c)) ? [k] : []);
     const salva = st.opcao[s.id] || 0;
-    return { i:s, k: !op.length ? null : op.includes(salva) ? salva : op[0], peso: ps.every(tem(semAcento(s.titulo + " " + (nomes.get(s) || "")))) ? 0 : ps.every(tem(base)) ? 1 : 2 };
+    return { i:s, k: !op.length || ps.every(tem(base)) ? null : op.includes(salva) ? salva : op[0], peso: ps.every(tem(semAcento(s.titulo + " " + (nomes.get(s) || "")))) ? 0 : ps.every(tem(base)) ? 1 : 2 };
   }).concat(guias.map(g => ps.every(tem(g.base + " " + semAcento(nomes.get(g) || ""))) ? { i:g, k:null, peso:3 } : null)).filter(Boolean);
   const daCat = achados.filter(a => !filtroCat || areaDe(a.i) === filtroCat), vis = daCat.filter(a => liberado(a.i.cat)), presos = daCat.length - vis.length, n = vis.length;
   if (termo) vis.sort((a, b) => a.peso - b.peso);
