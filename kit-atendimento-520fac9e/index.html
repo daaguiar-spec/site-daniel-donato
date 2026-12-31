@@ -51,8 +51,9 @@ h1{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:750;letter-spacing:-.025em;lin
 .marca{display:flex;align-items:center;gap:13px}
 .logo{width:54px;height:54px;border-radius:15px;background:var(--amarelo);color:var(--tinta);display:grid;place-items:center;flex:none}
 .logo svg{width:36px;height:36px}
-.nome{flex:1;min-width:0;font-size:1.42rem;font-weight:750;line-height:1.08;letter-spacing:-.02em;color:var(--tinta)}
-.nome em{display:table;font-style:normal;color:#F5B700;padding-bottom:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 6.500C30 2.500 66 1.500 99 3' fill='none' stroke='%23FFCB14' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") left bottom/100% 7px no-repeat}
+.nome{flex:1;min-width:0;font-size:1.6rem;font-weight:750;line-height:1.08;letter-spacing:-.02em;color:var(--tinta)}
+.nome span{display:block}
+.nome em{display:inline-block;font-style:normal;color:#F5B700;padding-bottom:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 6.500C30 2.500 66 1.500 99 3' fill='none' stroke='%23FFCB14' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") left bottom/100% 7px no-repeat}
 .pessoa{position:relative;flex:none;width:50px;height:50px;border:0;border-radius:50%;background:var(--papel);box-shadow:var(--sombra);display:grid;place-items:center;color:var(--tinta)}
 .pessoa svg{width:25px;height:25px}
 .pessoa.falta-nome::after{content:"";position:absolute;right:1px;top:1px;width:13px;height:13px;border-radius:50%;background:var(--amarelo);border:2px solid var(--fundo)}
@@ -94,7 +95,7 @@ h1{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:750;letter-spacing:-.025em;lin
 .cat b,.cat small{overflow-wrap:normal}
 .cat small{white-space:nowrap}
 @media(max-width:619px){.cat{column-gap:9px;padding:13px 10px 14px}.cat .bola{width:38px;height:38px}.cat .bola svg{width:21px;height:21px}.cat>svg{display:none}.cat b{font-size:.98rem}.cat small{font-size:.86rem}}
-@media(max-width:374px){.cat{grid-template-columns:minmax(0,1fr);row-gap:9px}.nome{font-size:1.2rem}}
+@media(max-width:374px){.cat{grid-template-columns:minmax(0,1fr);row-gap:9px}.nome{font-size:1.4rem}}
 .trilho{grid-column:1/-1;height:7px;border-radius:4px;background:#ECECE8;overflow:hidden}
 .trilho i{display:block;height:100%;border-radius:4px;background:var(--barra)}
 
@@ -248,7 +249,7 @@ html{scroll-padding:14px 0 calc(var(--nav) + 24px)}
 .porta form{max-width:480px}
 .porta .logo{width:68px;height:68px;border-radius:19px}
 .porta .logo svg{width:46px;height:46px}
-.porta .nome{font-size:clamp(1.6rem,7.4vw,2.3rem)}
+.porta .nome{font-size:clamp(1.8rem,8.6vw,2.6rem)}
 .porta .intro{margin-top:22px}
 .porta label{display:block;margin:20px 0 5px;font-weight:650;color:var(--tinta)}
 .porta button{width:100%;min-height:58px;margin-top:22px;background:var(--amarelo);color:var(--tinta);border:0;border-radius:15px;font-size:1.15rem;font-weight:750}
@@ -301,7 +302,7 @@ footer .uso{margin-top:16px;font-size:1rem}
 
 <section class="porta" id="porta" hidden>
   <div class="largura">
-    <div class="marca"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20.500l1.200-4.300A8.500 8.500 0 1 1 8.500 19.400z"/><path d="M8.500 12l2.600 2.600 5-5.200"/></svg></span><h1 class="nome">Atendimento que <em>Fecha</em></h1></div>
+    <div class="marca"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20.500l1.200-4.300A8.500 8.500 0 1 1 8.500 19.400z"/><path d="M8.500 12l2.600 2.600 5-5.200"/></svg></span><h1 class="nome">Atendimento <span>que <em>Fecha</em></span></h1></div>
     <p class="intro">Entre com o e-mail da compra e o código que você recebeu.</p>
     <form id="entrar" novalidate>
       <label for="a-email">E-mail</label>
@@ -865,7 +866,7 @@ function telaResponder() {
   campo.addEventListener("keydown", e => { if (e.key === "Enter") campo.blur(); });
   miolo();
   const nome = valorDe("seu nome").split(" ")[0];
-  return [corpo(el("div", { class:"marca" }, el("span", { class:"logo", "aria-hidden":"true" }, icone("selo")), el("p", { class:"nome", html:"Atendimento que <em>Fecha</em>" }),
+  return [corpo(el("div", { class:"marca" }, el("span", { class:"logo", "aria-hidden":"true" }, icone("selo")), el("p", { class:"nome", html:"Atendimento <span>que <em>Fecha</em></span>" }),
       el("button", { type:"button", class:"pessoa" + (nome && valorDe("empresa") ? "" : " falta-nome"), "aria-label":"Meus dados" + (nome ? "" : ": preencha seu nome e empresa"), onclick:() => ir("dados") }, icone("pessoa"))),
     el("h1", { class:"ola" }, nome ? `Olá, ${nome} 👋` : "Olá! 👋"), el("p", { class:"intro" }, "Vamos fechar mais vendas hoje?"),
     el("div", { class:"busca-campo", role:"search" }, icone("lupa"), campo, x, filtrar), chips, area)];
