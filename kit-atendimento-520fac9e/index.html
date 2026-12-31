@@ -85,7 +85,7 @@ h1 em{font-style:normal;color:var(--ouro)}
 .msg{margin-top:12px;padding-top:14px;border-top:1px solid #E3CB92;white-space:pre-wrap;color:var(--tinta);font-size:1.08rem;line-height:1.55}
 .guia{margin:8px 0 10px}
 .v{border-radius:4px;padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.v.ok{background:var(--marca)}
+.v.ok{padding:0;border-radius:0;box-shadow:inset 0 -2px 0 #C39A45}
 .v.falta{background:var(--papel);box-shadow:inset 0 0 0 1.5px var(--campo);font-weight:600}
 .v[role=button]{cursor:pointer}
 .extras{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
@@ -93,6 +93,34 @@ h1 em{font-style:normal;color:var(--ouro)}
 .extras input,.ficha input{margin-top:4px;font-weight:400}
 .pe{margin-top:16px}
 .outra{display:block;width:100%;min-height:50px;margin-top:8px;background:none;border:1.5px solid var(--tinta);border-radius:14px;font-weight:650;color:var(--tinta);line-height:1.25;padding:6px 12px}
+.modo{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:12px;padding:4px;background:#EBD9AC;border-radius:13px}
+.modo button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:650;font-size:1rem;color:var(--tinta)}
+.modo button[aria-pressed=true]{background:var(--papel)}
+.sinal{margin-top:12px;font-weight:700;font-size:1rem;color:var(--bronze)}
+.sinal+.msg{margin-top:6px}
+.acoes-r{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}
+.acoes-r button{min-height:46px;padding:0;background:none;border:0;font-weight:600;font-size:1rem;color:var(--tinta);text-decoration:underline;text-underline-offset:3px;text-align:left}
+.editor textarea{margin-top:12px;min-height:230px;line-height:1.5}
+.editor p{margin-top:8px;font-size:1rem;line-height:1.4}
+.depois{margin-top:14px;padding-top:14px;border-top:1px solid #E3CB92}
+.depois h3{font-size:1.05rem}
+.depois ul{margin-top:8px;display:grid;gap:8px}
+.depois li>*{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;padding:9px 13px;text-align:left;background:var(--papel);border:1px solid var(--linha);border-radius:12px;font-size:1rem;line-height:1.35;color:var(--tinta)}
+.depois li>p{border-color:transparent;background:rgba(255,255,255,.5)}
+.depois b{font-weight:650}
+.depois span span{display:block;color:var(--suave)}
+.depois svg{width:20px;height:20px;color:var(--bronze)}
+.some{display:none!important}
+details{margin-top:12px}
+summary{min-height:46px;display:flex;align-items:center;gap:8px;font-weight:650;cursor:pointer;color:var(--tinta);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.5rem;line-height:1;font-weight:500;color:var(--bronze)}
+details[open] summary::after{content:"−"}
+.pq{display:grid;gap:8px}
+.pq p{padding:12px 14px;border-radius:12px;font-size:1rem;line-height:1.45;color:var(--tinta)}
+.pq b{display:block}
+.pq .bom{background:var(--verde-claro)}.pq .bom b{color:var(--verde)}
+.pq .mau{background:var(--vermelho-claro)}.pq .mau b{color:var(--vermelho)}
 .novo-c{min-height:46px;margin:6px 0 -8px;padding:0;background:none;border:0;font-weight:600;font-size:1rem;color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
 .copiar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;background:var(--preto);color:var(--ouro);border:0;border-radius:14px;font-size:1.15rem;font-weight:750}
 .copiar svg{width:23px;height:23px}
@@ -302,7 +330,7 @@ const IC = {
 
 /* ---------- memória no navegador ---------- */
 const CHAVE = "kit-atendimento-que-fecha";
-const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[] };
+const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[], meus:{} };
 let st = { ...padrao };
 try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && typeof g === "object") st = { ...padrao, ...g }; } catch (e) {}
 let avisouMemoria = false;
@@ -315,6 +343,12 @@ const FIXOS = ["seu nome", "empresa", "cliente"];
 const RE = /\[([^\[\]]+)\]/g;
 /* troca "Obrigado" e "eu mesmo" pela forma feminina quando a pessoa escolhe "Obrigada" */
 const textoDe = t => st.fala === "a" ? t.replace(/\b(obrigad)o\b/gi, "$1a").replace(/\b(eu mesm)o\b/gi, "$1a") : t;
+/* encaixa o valor na frase: maiúscula no começo da linha e sem pontuação repetida */
+function encaixe(t, m, v) {
+  if (/^[.,;:!?]/.test(t.slice(m.index + m[0].length)) && !/^https?:/.test(v)) v = v.replace(/[.,;:!?\s]+$/, "");
+  return /(^|\n)(\d\) |✅ )?$/.test(t.slice(0, m.index)) && !/^https?:/.test(v) ? v.charAt(0).toUpperCase() + v.slice(1) : v;
+}
+const NOMES_EX = { cliente:"Marina", empresa:"Studio Bela", "seu nome":"Paulo" };
 const valorDe = n => ((FIXOS.includes(n) ? st.campos[n] : extras[n]) || "").trim();
 
 /* ---------- acesso do comprador (conferido no servidor) ---------- */
@@ -339,7 +373,7 @@ KIT.forEach(c => c.itens.forEach(i => { if (!i.textos && i.tipo !== "titulo") {
   i.cat = c; guias.push(i); i.base = semAcento([i.titulo, i.texto, i.itens].map(soTexto).join(" "));
 } else if (i.textos) {
   i.cat = c; scripts.push(i);
-  i.base = semAcento([i.titulo, i.grupo || "", i.quando || "", i.busca || "", c.nome].join(" "));
+  i.base = semAcento([i.titulo, i.grupo || "", i.quando || "", i.busca || "", i.falar || "", c.nome].join(" "));
   i.corpos = i.textos.map(t => semAcento(t[0] + " " + t[1]));
 }}));
 }
@@ -400,6 +434,11 @@ function confirmarFalta(lista) {
 function resposta(s, opcaoForcada) {
   let op = opcaoForcada != null ? opcaoForcada : (st.opcao[s.id] || 0);
   if (!s.textos[op]) op = 0;
+  let falando = false, exemplo = false;
+  const meu = () => (st.meus[s.id] || {})[op];
+  const fonte = () => falando ? s.falar : meu() || s.textos[op][1];
+  const valorEx = n => valorDe(n) || (s.ex || {})[n] || EXEMPLOS[n] || NOMES_EX[n] || "";
+  const sinal = el("p", { class:"sinal", hidden:true });
   const msg = el("div", { class:"msg" });
   const areaExtras = el("div", { class:"extras" });
   const aviso = el("p", { class:"aviso", hidden:true });
@@ -410,10 +449,10 @@ function resposta(s, opcaoForcada) {
 
   const pintar = () => {
     msg.replaceChildren();
-    const t = textoDe(s.textos[op][1]); let fim = 0;
+    const t = textoDe(fonte()); let fim = 0;
     for (const m of t.matchAll(RE)) {
       msg.append(t.slice(fim, m.index)); fim = m.index + m[0].length;
-      const n = m[1], v = valorDe(n);
+      const n = m[1], bruto = exemplo ? valorEx(n) : valorDe(n), v = bruto && encaixe(t, m, bruto);
       const a = { class:"v " + (v ? "ok" : "falta") };
       if (FIXOS.includes(n)) {
         Object.assign(a, { role:"button", tabindex:"0", "aria-label":(v || n) + ", tocar para editar", onclick:() => irParaCampo(n),
@@ -423,18 +462,21 @@ function resposta(s, opcaoForcada) {
     }
     msg.append(t.slice(fim));
     aviso.hidden = true;
+    sinal.hidden = !exemplo && !(meu() && !falando);
+    sinal.textContent = exemplo ? "Exemplo de como fica" : "Sua versão";
   };
   /* o que esta mensagem precisa: cliente, nome e empresa se ainda vazios, e os campos próprios dela */
   const montarExtras = () => {
-    const nomes = [...new Set([...s.textos[op][1].matchAll(RE)].map(m => m[1]))].filter(n => n === "cliente" || !FIXOS.includes(n) || !valorDe(n));
+    const nomes = [...new Set([...fonte().matchAll(RE)].map(m => m[1]))].filter(n => n === "cliente" || !FIXOS.includes(n) || !valorDe(n));
     nomes.sort((a, b) => FIXOS.includes(b) - FIXOS.includes(a) || (b === "cliente") - (a === "cliente"));
     areaExtras.replaceChildren(...nomes.map(n => {
       const nome = NOME_CAMPO[n] || n, fixo = FIXOS.includes(n);
-      const i = fixo ? campoFixo(n) : el("input", { "data-extra":n, autocomplete:"off", placeholder:EXEMPLOS[n] ? "Ex.: " + EXEMPLOS[n] : "" });
-      if (!fixo) { i.value = extras[n] || ""; i.addEventListener("input", () => { extras[n] = i.value; vivos.forEach(f => f()); }); }
+      const i = fixo ? campoFixo(n) : el("input", { "data-extra":n, autocomplete:"off", autocapitalize:"none", placeholder:(s.ex || {})[n] || EXEMPLOS[n] ? "Ex.: " + ((s.ex || {})[n] || EXEMPLOS[n]) : "" });
+      if (!fixo) { i.value = extras[n] || ""; i.addEventListener("input", () => { extras[n] = i.value; exemplo = false; vivos.forEach(f => f()); }); }
       return el("label", {}, nome[0].toUpperCase() + nome.slice(1), i);
     }));
     areaExtras.hidden = !nomes.length;
+    verEx.hidden = !fonte().match(RE);
     limpa.hidden = !nomes.some(valorDe);
   };
   const limpa = el("button", { type:"button", class:"novo-c", onclick:() => {
@@ -443,8 +485,9 @@ function resposta(s, opcaoForcada) {
   } }, "Limpar e começar com outro cliente");
 
   btn.addEventListener("click", async () => {
-    const faltam = new Set();
-    const txt = textoDe(s.textos[op][1]).replace(RE, (m, n) => { const v = valorDe(n); if (!v) faltam.add(n); return v || m; });
+    if (exemplo) { exemplo = false; pintar(); rotEx(); }
+    const faltam = new Set(), base = textoDe(fonte());
+    const txt = base.replace(RE, (m, n, i) => { const v = valorDe(n); if (!v) faltam.add(n); return v ? encaixe(base, { 0:m, index:i }, v) : m; });
     if (faltam.size && !await confirmarFalta([...faltam])) {
       const n = [...faltam][0];
       if (FIXOS.includes(n)) irParaCampo(n);
@@ -468,8 +511,8 @@ function resposta(s, opcaoForcada) {
   /* uma opção por vez; o botão passa para a próxima */
   const n = s.textos.length, etapas = s.id === "k-reclama", dica = el("p");
   const outra = el("button", { type:"button", class:"outra", onclick:() => {
-    op = (op + 1) % n; st.opcao[s.id] = etapas ? 0 : op; salvar();
-    zerar(); pintar(); montarExtras(); nomear();
+    exemplo = false; op = (op + 1) % n; st.opcao[s.id] = etapas ? 0 : op; salvar();
+    zerar(); pintar(); montarExtras(); nomear(); rotEx();
     const y = caixa.getBoundingClientRect().top; if (y < 0) scrollBy(0, y - 70);
   } });
   const nomear = () => {
@@ -478,6 +521,38 @@ function resposta(s, opcaoForcada) {
     outra.textContent = etapas ? (op + 1 < n ? "Ir para a etapa " + prox : "Voltar para a etapa " + prox) : `Ver outra resposta (${op + 1} de ${n})`;
   };
   nomear();
+
+  /* ver um exemplo preenchido, falar em vez de escrever, guardar a própria versão */
+  const verEx = el("button", { type:"button", onclick:() => { exemplo = !exemplo; pintar(); rotEx(); } });
+  const rotEx = () => { verEx.textContent = exemplo ? "Voltar ao meu texto" : "Ver um exemplo"; };
+  rotEx();
+  const editar = el("button", { type:"button", onclick:() => {
+    exemplo = false; rotEx(); pintar();
+    const t = el("textarea", { "aria-label":"Seu texto", rows:"9" }); t.value = fonte();
+    const fecha = () => { ed.remove(); [sinal, msg, areaExtras, limpa, pe, outra, ferramentas, modo].forEach(x => x && x.classList.remove("some")); zerar(); pintar(); montarExtras(); caixa.scrollIntoView({ block:"nearest" }); };
+    const guarda = v => { const m = { ...(st.meus[s.id] || {}) }; v ? m[op] = v : delete m[op]; st.meus[s.id] = m; salvar(); fecha(); };
+    const ed = el("div", { class:"editor" }, t, el("p", {}, "Mantenha as palavras entre [colchetes]: elas são preenchidas sozinhas. Sua versão fica salva só neste aparelho."),
+      el("div", { class:"pe" }, el("button", { type:"button", class:"copiar", onclick:() => { const v = t.value.trim(); if (!v) return toast("O texto está vazio."); guarda(v === s.textos[op][1].trim() ? "" : v); toast("Sua versão foi salva"); } }, "Salvar minha versão")),
+      el("button", { type:"button", class:"outra", onclick:fecha }, "Cancelar"),
+      meu() && el("div", { class:"acoes-r" }, el("button", { type:"button", onclick:() => { const v = meu(); guarda(""); toast("Voltou ao texto original", "Desfazer", () => guarda(v)); } }, "Voltar ao texto original")));
+    [sinal, msg, areaExtras, limpa, pe, outra, ferramentas, modo].forEach(x => x && x.classList.add("some"));
+    msg.after(ed); t.focus();
+  } }, "Editar do meu jeito");
+  const ferramentas = el("div", { class:"acoes-r" }, verEx, editar);
+  const modo = s.falar && el("div", { class:"modo", role:"group", "aria-label":"Como você vai responder" }, ...["Para escrever", "Para falar"].map((t, i) => el("button", { type:"button", "aria-pressed":String(!i), onclick:() => {
+    falando = !!i; exemplo = false; rotEx(); zerar(); pintar(); montarExtras();
+    [...modo.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    outra.hidden = editar.hidden = falando;
+  } }, t)));
+  const depois = (s.depois || []).filter(d => !d[2] || scripts.some(x => x.id === d[2]));
+  const proximo = depois.length && el("section", { class:"depois" }, el("h3", {}, "E depois?"), el("ul", {}, ...depois.map(([se, faca, id]) => {
+    const alvo = id && scripts.find(x => x.id === id), frase = alvo && (nomes.get(alvo) || alvo.titulo);
+    const t = el("span", {}, el("b", {}, se), el("span", {}, [faca, alvo && (faca ? "Abrir: " : "Abra: ") + frase].filter(Boolean).join(". ")));
+    return el("li", {}, alvo ? el("button", { type:"button", onclick:() => abrirPor(id) }, t, icone("ir")) : el("p", {}, t));
+  })));
+  const saber = (s.porque || s.evite) && el("details", {}, el("summary", {}, "Por que funciona e o que evitar"), el("div", { class:"pq" },
+    s.porque && el("p", { class:"bom" }, el("b", {}, "Por que funciona"), s.porque), s.evite && el("p", { class:"mau" }, el("b", {}, "Evite"), s.evite)));
+  const pe = el("div", { class:"pe" }, btn, aviso);
 
   const eFav = () => st.fav.includes(s.id);
   const fav = el("button", { type:"button", class:"fav" }, svg(IC.estrela));
@@ -489,8 +564,8 @@ function resposta(s, opcaoForcada) {
   fav.addEventListener("click", () => { alternar(); eFav() ? toast("Salvo nos favoritos") : toast("Saiu dos favoritos", "Desfazer", alternar); });
   pintarFav();
 
-  pintar(); montarExtras(); vivos = [() => { pintar(); limpa.hidden = ![...areaExtras.querySelectorAll("input")].some(i => i.value.trim()); }];
-  const caixa = el("div", { class:"resposta" }, el("div", { class:"res-cab" }, dica, fav), msg, areaExtras, limpa, el("div", { class:"pe" }, btn, aviso), n > 1 && outra);
+  pintar(); montarExtras(); vivos = [() => { exemplo = false; rotEx(); pintar(); limpa.hidden = ![...areaExtras.querySelectorAll("input")].some(i => i.value.trim()); }];
+  const caixa = el("div", { class:"resposta" }, el("div", { class:"res-cab" }, dica, fav), modo, sinal, msg, areaExtras, limpa, pe, n > 1 && outra, ferramentas, proximo, saber);
   return caixa;
 }
 const favVisiveis = () => scripts.filter(s => st.fav.includes(s.id) && liberado(s.cat));
@@ -582,15 +657,17 @@ addEventListener("popstate", () => { desenhar(); scrollTo(0, (history.state && h
 
 /* Como cada situação aparece na conversa. Para mudar a frase, troque aqui; o que não estiver na lista usa o título. */
 const RESPONDER = [
-  ["O cliente disse", { "w-primeira":"“Oi, tudo bem?”", "w-preco":"“Quanto custa?”", "w-caro":"“Está caro”", "w-pensar":"“Vou pensar”", "w-volto":"“Depois eu volto”", "w-cancelar":"“Quero cancelar”", "w-irritado":"“Isso é um absurdo!”" }],
+  ["O cliente disse", { "w-primeira":"“Oi, tudo bem?”", "w-entender":"“Quero saber mais”", "w-preco":"“Quanto custa?”", "w-cancelar":"“Quero cancelar”", "w-irritado":"“Isso é um absurdo!”" }],
+  ["O cliente está em dúvida", { "w-caro":"“Está caro”", "w-barato":"“Achei mais barato”", "w-desconto":"“Faz um desconto?”", "w-pensar":"“Vou pensar”", "w-socio":"“Preciso falar com outra pessoa”", "w-confianca":"“Será que funciona para mim?”", "w-agora":"“Agora não dá”", "w-volto":"“Depois eu volto”" }],
   ["O cliente sumiu", { "w-sumiu1":"Pediu preço ontem e sumiu", "w-sumiu3":"Pediu preço há 3 dias e sumiu", "w-sumiu7":"Pediu preço há 7 dias e sumiu", "r-1":"Parou de responder: 1ª mensagem", "r-2":"Parou de responder: 2ª mensagem", "r-3":"Parou de responder: 3ª mensagem", "r-90":"Não compra há 90 dias" }],
-  ["O cliente vai comprar ou já comprou", { "w-fechar":"Quer fechar", "w-pos1":"Comprou hoje", "w-pos7":"Comprou há 7 dias", "w-indica":"Gostou e pode indicar" }],
-  ["Eu preciso avisar", { "w-fora":"Estamos fora do horário", "w-atraso":"Vou atrasar", "w-reagendar":"Preciso mudar o horário" }],
+  ["O cliente vai comprar ou já comprou", { "w-fechar":"Quer fechar", "w-pos1":"Comprou hoje", "w-pos7":"Comprou há 7 dias", "w-indica":"Gostou e pode indicar", "w-depoimento":"Teve um bom resultado" }],
+  ["Eu preciso avisar ou chamar", { "w-fora":"Estamos fora do horário", "w-atraso":"Vou atrasar", "w-reagendar":"Preciso mudar o horário", "w-cobrar":"O pagamento não caiu", "w-frio":"Quero chamar alguém novo" }],
   ["O cliente está na minha frente", { "e-30presencial":"Acabou de entrar", "e-nome":"Não sei o nome dele", "e-conduzir":"Está só olhando", "e-encerrar":"Está indo embora" }]
 ];
 const EQUIPE = [
+  ["Comece por aqui", { "c-comeco":"Comece hoje, em 20 minutos" }],
   ["Fazer todo dia", { "c-abertura":"Checklist de abertura", "c-fechamento":"Checklist de fechamento", "tabela":"Lista de clientes para acompanhar" }],
-  ["Ensinar a equipe", { "Roteiro presencial":"Os primeiros 30 segundos na loja", "Roteiro no WhatsApp":"Os primeiros 30 segundos no WhatsApp", "e-30whats":"Mensagem de abertura da equipe", "pares":"Frases proibidas e frases que encantam", "Chamar pelo nome":"Como chamar o cliente pelo nome", "Conduzir":"Como conduzir a conversa", "Encerrar":"Como encerrar o atendimento" }],
+  ["Ensinar a equipe", { "Roteiro presencial":"Os primeiros 30 segundos na loja", "Roteiro no WhatsApp":"Os primeiros 30 segundos no WhatsApp", "e-30whats":"Mensagem de abertura da equipe", "pares":"Frases proibidas e frases que encantam", "Chamar pelo nome":"Como chamar o cliente pelo nome", "Conduzir":"Como conduzir a conversa", "Encerrar":"Como encerrar o atendimento", "Regras de um bom WhatsApp":"Regras de um bom WhatsApp", "Cuidados com o cliente":"Cuidados com o contato do cliente" }],
   ["Para o gestor", { "c-7dias":"Implantar o padrão em 7 dias", "O que fazer":"Cobrar sem fiscalização chata", "g-elogio":"Elogiar um bom atendimento", "g-corrigir":"Corrigir sem desanimar", "g-reuniao":"Reunião semanal de 10 minutos", "numeros":"Os 5 números da semana" }]
 ];
 const GOOGLE = [
@@ -621,7 +698,7 @@ function fala(i, { sub, opcao, cheia } = {}) {
   const baixo = el("small"), li = el("li", { class:cheia && "cheio" });
   const estrela = icone("estrela", "marcado");
   const atualiza = () => { const t = sub || resumo(i); baixo.replaceChildren(t || ""); baixo.hidden = !t; estrela.toggleAttribute("hidden", !st.fav.includes(i.id)); };
-  const b = el("button", { type:"button", class:"fala-c" + (cheia ? " cheia" : ""), "aria-expanded":"false" }, el("span", {}, nomes.get(i) || i.titulo, baixo), i.textos && estrela, icone("abrir"));
+  const b = el("button", { type:"button", class:"fala-c" + (cheia ? " cheia" : ""), "data-id":i.id, "aria-expanded":"false" }, el("span", {}, nomes.get(i) || i.titulo, baixo), i.textos && estrela, icone("abrir"));
   const fecha = () => { b.setAttribute("aria-expanded", "false"); if (li.children[1]) li.children[1].remove(); vivos = []; aberta = null; atualiza(); };
   b.addEventListener("click", () => {
     const era = aberta === fecha, y = b.getBoundingClientRect().top;
@@ -635,6 +712,15 @@ function fala(i, { sub, opcao, cheia } = {}) {
   });
   atualiza(); li.append(b);
   return li;
+}
+/* abre outra situação, na mesma tela ou na área dela */
+function abrirPor(id) {
+  const acha = () => [...main.querySelectorAll(".fala-c")].find(b => b.dataset.id === id);
+  if (!acha()) { termoBusca = ""; const r = ["equipe", "google"].find(a => AREAS[a].some(g => g[1].some(i => i.id === id))) || ""; r === rota() ? desenhar() : ir(r); }
+  const b = acha(); if (!b) return;
+  if (b.getAttribute("aria-expanded") !== "true") b.click();
+  const topo = matchMedia("(min-width:900px)").matches ? 78 : 12;
+  requestAnimationFrame(() => { scrollTo(0, b.getBoundingClientRect().top + scrollY - topo); b.focus({ preventScroll:true }); });
 }
 const grupo = (t, itens, op) => el("section", { class:"grupo" }, el("h2", {}, t), el("ul", { class:"falas" }, ...itens.map(i => fala(i, op))));
 const capa = (titulo, ...resto) => el("header", { class:"capa" }, el("div", { class:"largura" },
