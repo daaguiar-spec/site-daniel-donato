@@ -56,7 +56,6 @@ h1{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:750;letter-spacing:-.025em;lin
 .nome em{display:inline-block;font-style:normal;color:#F5B700;padding-bottom:7px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 6.500C30 2.500 66 1.500 99 3' fill='none' stroke='%23FFCB14' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") left bottom/100% 7px no-repeat}
 .pessoa{position:relative;flex:none;width:50px;height:50px;border:0;border-radius:50%;background:var(--papel);box-shadow:var(--sombra);display:grid;place-items:center;color:var(--tinta)}
 .pessoa svg{width:25px;height:25px}
-.pessoa.falta-nome::after{content:"";position:absolute;right:1px;top:1px;width:13px;height:13px;border-radius:50%;background:var(--amarelo);border:2px solid var(--fundo)}
 .ola{margin-top:24px}
 .intro{margin-top:6px;color:var(--suave);line-height:1.4;max-width:36em}
 .pagina{display:flex;align-items:center;gap:6px;min-height:52px}
@@ -131,20 +130,21 @@ h1{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:750;letter-spacing:-.025em;lin
 .fav svg{width:27px;height:27px}
 .fav[aria-pressed=true] svg{fill:var(--amarelo)}
 .msg{margin-top:12px;padding:15px;background:var(--amarelo-claro);border-radius:4px 16px 16px 16px;white-space:pre-wrap;color:var(--tinta);font-size:1.08rem;line-height:1.55}
-.v{border-radius:4px;padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.v.ok{padding:0;border-radius:0;box-shadow:inset 0 -2px 0 #E0AA00}
-.v.falta{background:var(--papel);box-shadow:inset 0 0 0 1.5px var(--campo);font-weight:600}
-.v[role=button]{cursor:pointer}
-.extras{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
-.extras label,.ficha label{font-size:1rem;font-weight:650;color:var(--tinta)}
-.extras input,.ficha input{margin-top:4px;font-weight:400}
+.passo{display:flex;align-items:center;gap:9px;margin-top:18px;font-weight:700;color:var(--tinta)}
+.passo i{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--tinta);color:#fff;font-style:normal;font-size:.95rem}
+.passo+.msg{margin-top:8px}
+.msg+.copiar{margin-top:10px}
+.vaga{margin-top:8px;padding:13px 15px;border:2px dashed var(--campo);border-radius:14px;line-height:1.45;color:var(--tinta)}
+.ficha label{font-size:1rem;font-weight:650;color:var(--tinta)}
+.ficha input{margin-top:4px;font-weight:400}
+.dica-nome{margin-top:10px;font-size:1rem;line-height:1.4;color:var(--suave)}
 .pe{margin-top:16px}
 .outra{display:block;width:100%;min-height:50px;margin-top:8px;background:none;border:1.5px solid var(--tinta);border-radius:14px;font-weight:650;color:var(--tinta);line-height:1.25;padding:6px 12px}
-.modo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-top:12px;padding:4px;background:#EFEFEB;border-radius:13px}
-.modo button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:650;font-size:1rem;color:var(--tinta)}
+.modo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:4px;margin-top:12px;padding:4px;background:#EFEFEB;border-radius:13px}
+.modo button{min-height:44px;padding:0 4px;white-space:nowrap;border:0;border-radius:10px;background:none;font-weight:650;font-size:1rem;color:var(--tinta)}
 .modo button[aria-pressed=true]{background:var(--papel);box-shadow:var(--sombra)}
 .sinal{margin-top:12px;font-weight:700;font-size:1rem;color:var(--bronze)}
-.sinal+.msg{margin-top:6px}
+.sinal+.partes>.msg:first-child{margin-top:6px}
 .acoes-r{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}
 .acoes-r button{min-height:46px;padding:0;background:none;border:0;font-weight:600;font-size:1rem;color:var(--tinta);text-decoration:underline;text-underline-offset:3px;text-align:left}
 .editor textarea{margin-top:12px;min-height:230px;line-height:1.5}
@@ -363,12 +363,6 @@ footer .uso{margin-top:16px;font-size:1rem}
     <p class="uso">Uso pessoal e da equipe da empresa compradora. Não compartilhe o link de acesso. Não é permitido revender, publicar ou repassar este material a terceiros.</p>
   </div>
 </footer>
-<dialog id="falta" aria-labelledby="falta-t">
-  <h2 id="falta-t">Tem campo vazio</h2>
-  <p><b id="falta-lista"></b> Copiar mesmo assim ou voltar e preencher?</p>
-  <button type="button" class="copiar" id="falta-voltar">Voltar e preencher</button>
-  <button type="button" class="leve" id="falta-copiar">Copiar mesmo assim</button>
-</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:20px">Para usar o kit, abra esta página no navegador (Chrome ou Safari) com JavaScript ativado.</p></noscript>
 
@@ -434,25 +428,21 @@ const salvar = () => {
   try { localStorage.setItem(CHAVE, JSON.stringify(st)); }
   catch (e) { if (!avisouMemoria) { avisouMemoria = true; toast("Este navegador não está salvando os dados. Saia da aba anônima."); } }
 };
-const extras = {};               // valor, data, produto...: valem só até fechar a página
-const FIXOS = ["seu nome", "empresa", "cliente"];
-const RE = /\[([^\[\]]+)\]/g;
 /* troca "Obrigado" e "eu mesmo" pela forma feminina quando a pessoa escolhe "Obrigada" */
 const textoDe = t => st.fala === "a" ? t.replace(/\b(obrigad)o\b/gi, "$1a").replace(/\b(eu mesm)o\b/gi, "$1a") : t;
-/* encaixa o valor na frase: maiúscula no começo da linha e sem pontuação repetida */
-function encaixe(t, m, v) {
-  if (/^[.,;:!?]/.test(t.slice(m.index + m[0].length)) && !/^https?:/.test(v)) v = v.replace(/[.,;:!?\s]+$/, "");
-  return /(^|\n)(\d\) |✅ )?$/.test(t.slice(0, m.index)) && !/^https?:/.test(v) ? v.charAt(0).toUpperCase() + v.slice(1) : v;
-}
-const NOMES_EX = { cliente:"Marina", empresa:"Studio Bela", "seu nome":"Paulo" };
-const valorDe = n => ((FIXOS.includes(n) ? st.campos[n] : extras[n]) || "").trim();
+/* linha que começa com ">> ": o que só a pessoa sabe (valor, dia, link). Separa o texto em mensagens prontas */
+const VAGA = /^>> *(.+)$/m;
+const partesDe = t => t.split(/\n*^(>> *.+)$\n*/m).map(x => x.trim()).filter(Boolean);
+const semVaga = t => t.replace(/^>> *.+$/gm, " ").replace(/\s+/g, " ").trim();
+/* versões guardadas antes, com [cliente], [seu nome] e [empresa] */
+for (const id in st.meus) for (const k in st.meus[id]) st.meus[id][k] = st.meus[id][k].replace(/,? ?\[cliente\]/g, "").replace(/\[(seu nome|empresa)\]/g, (m, n) => (st.campos || {})[n] || m);
 
 /* ---------- acesso do comprador (conferido no servidor) ---------- */
 const API = "https://ouxzzduwjxmtixfftpsy.supabase.co/functions/v1/kit/";
 const CHAVE_ACESSO = CHAVE + ":acesso";
 let passes = [];                 // um por link ou login aberto: { email, token, versao, kit, exemplos, links }
 let acesso = null;               // a soma dos passes
-let KIT = [], EXEMPLOS = {}, LINKS = {};
+let KIT = [], LINKS = {};
 const liberado = c => !!c.liberado;
 async function chamar(rota, dados) {
   const r = await fetch(API + rota, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(dados) });
@@ -471,7 +461,7 @@ KIT.forEach(c => c.itens.forEach(i => { if (!i.textos && i.tipo !== "titulo") {
 } else if (i.textos) {
   i.cat = c; scripts.push(i);
   i.base = semAcento([i.titulo, i.grupo || "", i.quando || "", i.busca || "", i.falar || "", i.curta || "", c.nome].join(" "));
-  i.corpos = i.textos.map(t => semAcento(t[0] + " " + t[1]));
+  i.corpos = i.textos.map(t => semAcento(t[0] + " " + semVaga(t[1])));
 }}));
 }
 
@@ -499,120 +489,51 @@ async function copiar(txt) {
 }
 
 /* ---------- resposta: abre embaixo da fala ---------- */
-let vivos = [];   // textos na tela, atualizados quando um campo muda
-function irParaCampo(n) {
-  const c = [...main.querySelectorAll("[data-campo]")].find(x => x.dataset.campo === n);
-  if (!c) return ir("dados", n);
-  c.scrollIntoView({ block:"center" }); c.focus({ preventScroll:true });
-}
-/* campo ligado aos dados fixos: nome, empresa e cliente */
-function campoFixo(n) {
-  const i = el("input", { "data-campo":n, autocomplete:"off", autocapitalize:"words", maxlength:"60", enterkeyhint:"done" });
-  i.value = st.campos[n] || "";
-  i.addEventListener("input", () => { st.campos[n] = i.value; salvar(); vivos.forEach(f => f()); });
-  i.addEventListener("keydown", e => { if (e.key === "Enter") i.blur(); });
-  return i;
-}
-const NOME_CAMPO = { "seu nome":"seu nome", "empresa":"empresa", "cliente":"nome do cliente" };
-/* pergunta antes de copiar com campo vazio; responde true para copiar */
-function confirmarFalta(lista) {
-  const d = $("#falta"), txt = "Falta preencher: " + lista.map(n => NOME_CAMPO[n] || n).join(", ") + ".";
-  if (!d.showModal) return Promise.resolve(confirm(txt + " Copiar mesmo assim?"));
-  $("#falta-lista").textContent = txt;
-  return new Promise(ok => {
-    let resp = false;
-    $("#falta-copiar").onclick = () => { resp = true; d.close(); ok(true); };
-    $("#falta-voltar").onclick = () => d.close();
-    d.onclick = e => { if (e.target === d) { const q = d.getBoundingClientRect(); if (e.clientY < q.top || e.clientY > q.bottom || e.clientX < q.left || e.clientX > q.right) d.close(); } };
-    d.onclose = () => { if (!resp) ok(false); };
-    d.showModal();
-  });
-}
 function resposta(s, opcaoForcada) {
   let op = opcaoForcada != null ? opcaoForcada : (st.opcao[s.id] || 0);
   if (!s.textos[op]) op = 0;
-  let modoAtual = opcaoForcada != null ? "completa" : modoDe(s), exemplo = false;
+  let modoAtual = opcaoForcada != null ? "completa" : modoDe(s);
   const chaveMeu = () => modoAtual === "curta" ? "c" : op;
   const original = () => modoAtual === "falar" ? s.falar : modoAtual === "curta" ? s.curta : s.textos[op][1];
   const meu = () => modoAtual === "falar" ? "" : (st.meus[s.id] || {})[chaveMeu()];
   const fonte = () => meu() || original();
-  const valorEx = n => valorDe(n) || (s.ex || {})[n] || EXEMPLOS[n] || NOMES_EX[n] || "";
-  const sinal = el("p", { class:"sinal", hidden:true });
-  const msg = el("div", { class:"msg" });
-  const areaExtras = el("div", { class:"extras" });
-  const aviso = el("p", { class:"aviso", hidden:true });
-  const rotulo = el("span", {}, "Copiar resposta");
-  const btn = el("button", { type:"button", class:"copiar", "aria-label":"Copiar: " + s.titulo }, svg(IC.copiar), rotulo);
-  let tBtn;
-  const zerar = () => { clearTimeout(tBtn); btn.classList.remove("feito"); btn.firstChild.replaceWith(svg(IC.copiar)); rotulo.textContent = "Copiar resposta"; };
+  const sinal = el("p", { class:"sinal", hidden:true }), partes = el("div", { class:"partes" });
+  const lembra = el("p", { class:"dica-nome" }, "Se quiser, comece com o nome do cliente.");
 
-  const pintar = () => {
-    msg.replaceChildren();
-    const t = textoDe(fonte()); let fim = 0;
-    for (const m of t.matchAll(RE)) {
-      msg.append(t.slice(fim, m.index)); fim = m.index + m[0].length;
-      const n = m[1], bruto = exemplo ? valorEx(n) : valorDe(n), v = bruto && encaixe(t, m, bruto);
-      const a = { class:"v " + (v ? "ok" : "falta") };
-      if (FIXOS.includes(n)) {
-        Object.assign(a, { role:"button", tabindex:"0", "aria-label":(v || n) + ", tocar para editar", onclick:() => irParaCampo(n),
-          onkeydown:e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); irParaCampo(n); } } });
+  /* botão de copiar de uma mensagem; "falta" é o que a pessoa escreve depois dela */
+  const botaoCopiar = (texto, msg, rot, falta, conta) => {
+    const rotulo = el("span", {}, rot), b = el("button", { type:"button", class:"copiar", "aria-label":rot + ": " + s.titulo }, svg(IC.copiar), rotulo);
+    let tb;
+    b.addEventListener("click", async () => {
+      if (!await copiar(texto)) {
+        const r = document.createRange(); r.selectNodeContents(msg);
+        const g = getSelection(); g.removeAllRanges(); g.addRange(r);
+        return toast("O texto foi selecionado. Toque nele e escolha Copiar.");
       }
-      msg.append(el("span", a, v || m[0]));
-    }
-    msg.append(t.slice(fim));
-    aviso.hidden = true;
-    sinal.hidden = !exemplo && !meu();
-    sinal.textContent = exemplo ? "Exemplo de como fica" : "Sua versão";
+      if (conta) contarUso(s.id);
+      clearTimeout(tb); b.classList.add("feito"); b.firstChild.replaceWith(svg(IC.ok)); rotulo.textContent = "Copiado!";
+      tb = setTimeout(() => { b.classList.remove("feito"); b.firstChild.replaceWith(svg(IC.copiar)); rotulo.textContent = rot; }, 2400);
+      toast(falta ? "Copiado! Depois de enviar, escreva a sua parte." : AVISO);
+    });
+    return b;
   };
-  /* o que esta mensagem precisa: cliente, nome e empresa se ainda vazios, e os campos próprios dela */
-  const montarExtras = () => {
-    const nomes = [...new Set([...fonte().matchAll(RE)].map(m => m[1]))].filter(n => n === "cliente" || !FIXOS.includes(n) || !valorDe(n));
-    nomes.sort((a, b) => FIXOS.includes(b) - FIXOS.includes(a) || (b === "cliente") - (a === "cliente"));
-    areaExtras.replaceChildren(...nomes.map(n => {
-      const nome = NOME_CAMPO[n] || n, fixo = FIXOS.includes(n);
-      const i = fixo ? campoFixo(n) : el("input", { "data-extra":n, autocomplete:"off", autocapitalize:"none", placeholder:(s.ex || {})[n] || EXEMPLOS[n] ? "Ex.: " + ((s.ex || {})[n] || EXEMPLOS[n]) : "" });
-      if (!fixo) { i.value = extras[n] || ""; i.addEventListener("input", () => { extras[n] = i.value; exemplo = false; vivos.forEach(f => f()); }); }
-      return el("label", {}, nome[0].toUpperCase() + nome.slice(1), i);
+  const pintar = () => {
+    const t = textoDe(fonte()), ps = partesDe(t), varias = ps.some(p => VAGA.test(p));
+    partes.replaceChildren(...(varias ? ps : [t]).flatMap((p, i) => {
+      const passo = x => varias && el("p", { class:"passo" }, el("i", {}, String(i + 1)), x), vaga = varias && p.match(VAGA);
+      if (vaga) return [passo("Agora é com você"), el("p", { class:"vaga" }, vaga[1])];
+      const msg = el("div", { class:"msg" }, p);
+      return [passo("Copie e envie"), msg, botaoCopiar(p, msg, varias ? "Copiar parte " + (i + 1) : "Copiar resposta", varias && ps[i + 1], i === 0)].filter(Boolean);
     }));
-    areaExtras.hidden = !nomes.length;
-    verEx.hidden = !fonte().match(RE);
-    limpa.hidden = !nomes.some(valorDe);
+    sinal.hidden = !meu(); sinal.textContent = "Sua versão";
+    lembra.hidden = modoAtual !== "completa" || !["whatsapp", "recuperacao"].includes(areaDe(s));
   };
-  const limpa = el("button", { type:"button", class:"novo-c", onclick:() => {
-    st.campos.cliente = ""; for (const k in extras) delete extras[k];
-    salvar(); montarExtras(); pintar(); const i = areaExtras.querySelector("input"); if (i) i.focus();
-  } }, "Limpar e começar com outro cliente");
-
-  btn.addEventListener("click", async () => {
-    if (exemplo) { exemplo = false; pintar(); rotEx(); }
-    const faltam = new Set(), base = textoDe(fonte());
-    const txt = base.replace(RE, (m, n, i) => { const v = valorDe(n); if (!v) faltam.add(n); return v ? encaixe(base, { 0:m, index:i }, v) : m; });
-    if (faltam.size && !await confirmarFalta([...faltam])) {
-      const n = [...faltam][0];
-      if (FIXOS.includes(n)) irParaCampo(n);
-      else { const i = [...areaExtras.querySelectorAll("input")].find(x => x.dataset.extra === n); i.scrollIntoView({ block:"center" }); i.focus({ preventScroll:true }); }
-      return;
-    }
-    if (await copiar(txt)) {
-      contarUso(s.id);
-      zerar(); btn.classList.add("feito"); btn.firstChild.replaceWith(svg(IC.ok)); rotulo.textContent = "Copiado!";
-      tBtn = setTimeout(zerar, 2400);
-      const f = [...faltam];
-      aviso.hidden = !f.length;
-      aviso.textContent = f.length ? "Antes de enviar, complete: " + f.map(n => NOME_CAMPO[n] || n).join(", ") + "." : "";
-      toast(f.length ? "Copiado com campos vazios. Complete antes de enviar." : avisoCopiado(base));
-    } else {
-      const r = document.createRange(); r.selectNodeContents(msg);
-      const g = getSelection(); g.removeAllRanges(); g.addRange(r);
-      toast("O texto foi selecionado. Toque nele e escolha Copiar.");
-    }
-  });
 
   /* uma opção por vez; o botão passa para a próxima */
   const n = s.textos.length, etapas = s.id === "k-reclama", dica = el("p");
   const outra = el("button", { type:"button", class:"outra", onclick:() => {
-    exemplo = false; op = (op + 1) % n; st.opcao[s.id] = etapas ? 0 : op; salvar();
-    zerar(); pintar(); montarExtras(); nomear(); rotEx();
+    op = (op + 1) % n; st.opcao[s.id] = etapas ? 0 : op; salvar();
+    pintar(); nomear();
     const y = caixa.getBoundingClientRect().top; if (y < 0) scrollBy(0, y - 70);
   } });
   const nomear = () => {
@@ -622,26 +543,22 @@ function resposta(s, opcaoForcada) {
     outra.textContent = etapas ? (op + 1 < n ? "Ir para a etapa " + prox : "Voltar para a etapa " + prox) : `Ver outra resposta (${op + 1} de ${n})`;
   };
 
-  /* ver um exemplo preenchido, falar em vez de escrever, guardar a própria versão */
-  const verEx = el("button", { type:"button", onclick:() => { exemplo = !exemplo; pintar(); rotEx(); } });
-  const rotEx = () => { verEx.textContent = exemplo ? "Voltar ao meu texto" : "Ver um exemplo"; };
-  rotEx();
+  /* guardar a própria versão */
   const editar = el("button", { type:"button", onclick:() => {
-    exemplo = false; rotEx(); pintar();
     const t = el("textarea", { "aria-label":"Seu texto", rows:"9" }); t.value = fonte();
-    const fecha = () => { ed.remove(); [sinal, msg, areaExtras, limpa, pe, outra, ferramentas, modo].forEach(x => x && x.classList.remove("some")); zerar(); pintar(); montarExtras(); caixa.scrollIntoView({ block:"nearest" }); };
+    const fecha = () => { ed.remove(); [sinal, partes, lembra, outra, ferramentas, modo].forEach(x => x && x.classList.remove("some")); pintar(); caixa.scrollIntoView({ block:"nearest" }); };
     const guarda = v => { const m = { ...(st.meus[s.id] || {}) }; v ? m[chaveMeu()] = v : delete m[chaveMeu()]; st.meus[s.id] = m; salvar(); fecha(); };
-    const ed = el("div", { class:"editor" }, t, el("p", {}, "Mantenha as palavras entre [colchetes]: elas são preenchidas sozinhas. Sua versão fica salva só neste aparelho."),
+    const ed = el("div", { class:"editor" }, t, el("p", {}, (VAGA.test(t.value) ? "A linha com >> é a parte que só você sabe. Troque pelo seu texto e tudo vira uma mensagem só, pronta para copiar. " : "") + "Sua versão fica salva só neste aparelho."),
       el("div", { class:"pe" }, el("button", { type:"button", class:"copiar", onclick:() => { const v = t.value.trim(); if (!v) return toast("O texto está vazio."); guarda(v === original().trim() ? "" : v); toast("Sua versão foi salva"); } }, "Salvar minha versão")),
       el("button", { type:"button", class:"outra", onclick:fecha }, "Cancelar"),
       meu() && el("div", { class:"acoes-r" }, el("button", { type:"button", onclick:() => { const v = meu(); guarda(""); toast("Voltou ao texto original", "Desfazer", () => guarda(v)); } }, "Voltar ao texto original")));
-    [sinal, msg, areaExtras, limpa, pe, outra, ferramentas, modo].forEach(x => x && x.classList.add("some"));
-    msg.after(ed); t.focus();
+    [sinal, partes, lembra, outra, ferramentas, modo].forEach(x => x && x.classList.add("some"));
+    partes.after(ed); t.focus();
   } }, "Editar do meu jeito");
-  const ferramentas = el("div", { class:"acoes-r" }, verEx, editar);
+  const ferramentas = el("div", { class:"acoes-r" }, editar);
   const botoes = [["curta", "Curta", s.curta], ["completa", "Completa", 1], ["falar", "Falar", s.falar]].filter(m => m[2]);
   const modo = botoes.length > 1 && el("div", { class:"modo", role:"group", "aria-label":"Tamanho da resposta" }, ...botoes.map(([m, t]) => el("button", { type:"button", "data-m":m, "aria-pressed":String(m === modoAtual), onclick:() => {
-    modoAtual = st.modo = m; salvar(); exemplo = false; rotEx(); zerar(); pintar(); montarExtras(); nomear();
+    modoAtual = st.modo = m; salvar(); pintar(); nomear();
     [...modo.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
     main.querySelectorAll(".fala-c").forEach(b => b.atualiza());
   } }, t)));
@@ -653,7 +570,6 @@ function resposta(s, opcaoForcada) {
   })));
   const saber = (s.porque || s.evite) && el("details", {}, el("summary", {}, "Por que funciona e o que evitar"), el("div", { class:"pq" },
     s.porque && el("p", { class:"bom" }, el("b", {}, "Por que funciona"), s.porque), s.evite && el("p", { class:"mau" }, el("b", {}, "Evite"), s.evite)));
-  const pe = el("div", { class:"pe" }, btn, aviso);
 
   const eFav = () => st.fav.includes(s.id);
   const fav = el("button", { type:"button", class:"fav" }, svg(IC.estrela));
@@ -665,8 +581,8 @@ function resposta(s, opcaoForcada) {
   fav.addEventListener("click", () => { alternar(); eFav() ? toast("Salvo nos favoritos") : toast("Saiu dos favoritos", "Desfazer", alternar); });
   pintarFav();
 
-  pintar(); montarExtras(); nomear(); vivos = [() => { exemplo = false; rotEx(); pintar(); limpa.hidden = ![...areaExtras.querySelectorAll("input")].some(i => i.value.trim()); }];
-  const caixa = el("div", { class:"resposta" }, el("div", { class:"res-cab" }, dica, fav), modo, sinal, msg, areaExtras, limpa, pe, n > 1 && outra, ferramentas, proximo, saber);
+  pintar(); nomear();
+  const caixa = el("div", { class:"resposta" }, el("div", { class:"res-cab" }, dica, fav), modo, sinal, partes, lembra, n > 1 && outra, ferramentas, proximo, saber);
   return caixa;
 }
 const favVisiveis = () => scripts.filter(s => st.fav.includes(s.id) && liberado(s.cat));
@@ -758,17 +674,15 @@ function textoLista(s, op) {
 
 /* ---------- cópia rápida, direto da lista ---------- */
 const contarUso = id => { st.usos[id] = (st.usos[id] || 0) + 1; salvar(); };
-/* diz para quem saiu a mensagem, para não mandar com o nome do cliente anterior */
-const avisoCopiado = t => /\[cliente\]/.test(t) && valorDe("cliente") ? "Copiado para " + valorDe("cliente") + ". Agora é só colar." : "Copiado! Agora é só colar na conversa.";
+const AVISO = "Copiado! Agora é só colar na conversa.";
 async function copiaRapida(s, op, botao, abre) {
-  const base = textoDe(textoLista(s, op)), faltam = new Set();
-  const t = base.replace(RE, (m, n, i) => { const v = valorDe(n); if (!v) faltam.add(n); return v ? encaixe(base, { 0:m, index:i }, v) : m; });
-  if (faltam.size && !await confirmarFalta([...faltam])) return abre([...faltam][0]);
+  const t = textoDe(textoLista(s, op));
+  if (VAGA.test(t)) return abre();          // tem uma parte da pessoa: abre para copiar por etapas
   if (!await copiar(t)) return abre();
   contarUso(s.id);
   botao.classList.add("feito"); botao.replaceChildren(svg(IC.ok), el("span", {}, "Pronto"));
   setTimeout(() => { botao.classList.remove("feito"); botao.replaceChildren(svg(IC.copiar), el("span", {}, "Copiar")); }, 2200);
-  toast(faltam.size ? "Copiado com campos vazios. Complete antes de enviar." : avisoCopiado(base));
+  toast(AVISO);
 }
 
 /* ---------- telas ---------- */
@@ -777,10 +691,10 @@ let diaDaTela = hojeISO(), termoBusca = "";
 const rota = () => location.hash.slice(1);
 history.scrollRestoration = "manual";
 const icone = (n, classe) => { const i = svg(IC[n]); if (classe) i.setAttribute("class", classe); return i; };
-function ir(r, campo) {
+function ir(r) {
   if (r !== rota()) { history.replaceState({ y:scrollY }, ""); history.pushState({ y:0, dentro:true }, "", r ? "#" + r : location.pathname + location.search); }
   desenhar(); scrollTo(0, 0);
-  if (campo) irParaCampo(campo); else main.focus({ preventScroll:true });
+  main.focus({ preventScroll:true });
 }
 addEventListener("popstate", () => { desenhar(); scrollTo(0, (history.state && history.state.y) || 0); });
 
@@ -831,9 +745,9 @@ const ICONE = { "w-preco":"etiqueta", "w-caro":"etiqueta", "w-barato":"etiqueta"
 const iconeDe = i => i.id && ICONE[i.id] || (i.tipo === "lista" ? "marcar" : i.tipo === "tabela" ? "grade" : i.tipo ? "ler" : CATS.find(c => c[0] === areaDe(i))[2]);
 /* começo da mensagem sem o "Oi, aqui é...", que se repete em todas */
 function previa(s, op) {
-  const t = textoDe(textoLista(s, op)).replace(/\s+/g, " ");
-  const f = t.split(/(?<=[.!?:])\s+/); while (f.length > 1 && /\[seu nome\]|^(oi|olá)\b/i.test(f[0])) f.shift();
-  return f.join(" ").replace(RE, (m, n) => valorDe(n) || m).slice(0, 110);
+  const t = semVaga(textoDe(textoLista(s, op)));
+  const f = t.split(/(?<=[.!?:])\s+/); while (f.length > 1 && /^(oi|olá)\b/i.test(f[0])) f.shift();
+  return f.join(" ").slice(0, 110);
 }
 
 const contagem = i => { const c = st.checks[i.id], t = i.itens.length, n = c && c.p === periodo(i.periodo) ? c.on.length : 0; return n === t ? "Tudo feito" : `${n} de ${t} feitos`; };
@@ -844,11 +758,11 @@ let aberta = null;
 function fala(i, { sub, opcao, selo } = {}) {
   const area = areaDe(i);
   const baixo = el("small", { class:sub || !i.textos ? "" : "uma previa" }), li = el("li", { class:"c-" + area });
-  const estrela = icone("estrela", "marcado");
-  const atualiza = () => { const t = sub || (i.textos ? previa(i, opcao) : resumo(i)); baixo.replaceChildren(t || ""); baixo.hidden = !t; estrela.toggleAttribute("hidden", !st.fav.includes(i.id)); };
+  const estrela = icone("estrela", "marcado"); let rapido = null;
+  const atualiza = () => { const t = sub || (i.textos ? previa(i, opcao) : resumo(i)); baixo.replaceChildren(t || ""); baixo.hidden = !t; estrela.toggleAttribute("hidden", !st.fav.includes(i.id)); if (rapido && !rapido.classList.contains("feito")) { const abrir = VAGA.test(textoLista(i, opcao)); rapido.lastChild.textContent = abrir ? "Abrir" : "Copiar"; rapido.setAttribute("aria-label", (abrir ? "Abrir: " : "Copiar: ") + (nomes.get(i) || i.titulo)); } };
   const b = el("button", { type:"button", class:"fala-c", "data-id":i.id, "aria-expanded":"false" }, el("span", { class:"quadro" }, icone(iconeDe(i))),
     el("span", { style:"min-width:0" }, el("b", {}, nomes.get(i) || i.titulo, i.textos && estrela), baixo, selo && el("span", { class:"selo" }, nomeCat(area))), !i.textos && icone("abrir", "abre"));
-  const fecha = () => { b.setAttribute("aria-expanded", "false"); li.classList.remove("aberto"); const p = li.querySelector(".painel"); if (p) p.remove(); vivos = []; aberta = null; atualiza(); };
+  const fecha = () => { b.setAttribute("aria-expanded", "false"); li.classList.remove("aberto"); const p = li.querySelector(".painel"); if (p) p.remove(); aberta = null; atualiza(); };
   const abre = () => {
     const era = aberta === fecha, y = b.getBoundingClientRect().top;
     if (aberta) aberta();
@@ -863,10 +777,8 @@ function fala(i, { sub, opcao, selo } = {}) {
   li.append(b);
   if (i.textos) {
     const c = el("button", { type:"button", class:"rapido", "aria-label":"Copiar: " + (nomes.get(i) || i.titulo) }, svg(IC.copiar), el("span", {}, "Copiar"));
-    c.addEventListener("click", () => copiaRapida(i, opcao, c, campo => {
-      if (aberta !== fecha) abre();
-      if (campo) { const x = [...li.querySelectorAll(".extras input")].find(x => (x.dataset.campo || x.dataset.extra) === campo); if (x) { x.scrollIntoView({ block:"center" }); x.focus({ preventScroll:true }); } }
-    }));
+    c.addEventListener("click", () => copiaRapida(i, opcao, c, () => { if (aberta !== fecha) abre(); }));
+    rapido = c;
     li.append(c);
   }
   atualiza();
@@ -895,7 +807,7 @@ function telaResponder() {
   const filtrar = el("button", { type:"button", class:"filtrar", "aria-label":"Filtrar por categoria", onclick:() => { filtrosAbertos = !filtrosAbertos; if (!filtrosAbertos) filtroCat = ""; miolo(); } }, icone("filtro"));
   const area = el("div");
   const miolo = () => {
-    aberta = null; vivos = [];
+    aberta = null;
     x.hidden = !campo.value; chips.hidden = !filtrosAbertos; filtrar.setAttribute("aria-expanded", String(filtrosAbertos));
     [...chips.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === filtroCat)));
     const t = semAcento(termoBusca.trim());
@@ -917,9 +829,9 @@ function telaResponder() {
   campo.addEventListener("input", () => { termoBusca = campo.value; x.hidden = !campo.value; clearTimeout(t); t = setTimeout(miolo, 120); });
   campo.addEventListener("keydown", e => { if (e.key === "Enter") campo.blur(); });
   miolo();
-  const nome = valorDe("seu nome").split(" ")[0];
+  const nome = (st.licenca ? st.licenca.nome : "").split(" ")[0];
   return [corpo(el("div", { class:"marca" }, el("span", { class:"logo", "aria-hidden":"true" }, icone("selo")), el("p", { class:"nome", html:"Atendimento <span>que <em>Fecha</em></span>" }),
-      el("button", { type:"button", class:"pessoa" + (nome && valorDe("empresa") ? "" : " falta-nome"), "aria-label":"Meus dados" + (nome ? "" : ": preencha seu nome e empresa"), onclick:() => ir("dados") }, icone("pessoa"))),
+      el("button", { type:"button", class:"pessoa", "aria-label":"Meus dados", onclick:() => ir("dados") }, icone("pessoa"))),
     el("h1", { class:"ola" }, nome ? `Olá, ${nome} 👋` : "Olá! 👋"), el("p", { class:"intro" }, "Vamos fechar mais vendas hoje?"), st.licenca && el("p", { class:"selo-lic" }, icone("ok"), el("span", {}, "Licença de uso: ", el("b", {}, textoLicenca()))),
     el("div", { class:"busca-campo", role:"search" }, icone("lupa"), campo, x, filtrar), chips, area)];
 }
@@ -948,7 +860,7 @@ function resultados(termo) {
   /* mostra o trecho do texto em que a palavra aparece */
   const trecho = a => {
     if (!termo) return "";
-    const t = (a.i.textos ? (a.k == null ? "" : a.i.textos[a.k][1]) : [a.i.texto, a.i.itens].map(soTexto).join(" ")).replace(/\s+/g, " "), b = semAcento(t);
+    const t = (a.i.textos ? (a.k == null ? "" : semVaga(a.i.textos[a.k][1])) : [a.i.texto, a.i.itens].map(soTexto).join(" ")).replace(/\s+/g, " "), b = semAcento(t);
     if (b.length !== t.length) return "";
     const p = ps.find(tem(b)); if (!p) return "";
     const j = b.indexOf(p); let de = Math.max(0, j - 28); if (de) de = t.indexOf(" ", de) + 1; if (de > j) de = j;
@@ -965,9 +877,8 @@ function telaDados() {
   const botoes = ["o", "a"].map(g => el("button", { type:"button", onclick:() => { st.fala = g; salvar(); pinta(); } }, g === "o" ? "Obrigado" : "Obrigada"));
   const pinta = () => botoes.forEach((b, i) => b.setAttribute("aria-pressed", String((st.fala || "o") === "oa"[i])));
   pinta();
-  return [corpo(topoPagina("Meus dados", "Preencha uma vez. Entra sozinho em todas as respostas e fica salvo só neste aparelho.", true),
-    el("div", { class:"dados-tela" }, el("section", { class:"bloco ficha" }, el("label", {}, "Seu nome", campoFixo("seu nome")), el("label", {}, "Empresa", campoFixo("empresa")),
-      el("div", { role:"group", "aria-label":"Como você agradece" }, el("p", { style:"font-weight:650;font-size:1rem;color:var(--tinta)" }, "Ao agradecer, você diz"), el("div", { class:"fala" }, ...botoes)),
+  return [corpo(topoPagina("Meus dados", "Fica salvo só neste aparelho.", true),
+    el("div", { class:"dados-tela" }, el("section", { class:"bloco ficha" },       el("div", { role:"group", "aria-label":"Como você agradece" }, el("p", { style:"font-weight:650;font-size:1rem;color:var(--tinta)" }, "Ao agradecer, você diz"), el("div", { class:"fala" }, ...botoes)),
       el("button", { type:"button", class:"copiar", onclick:() => history.state && history.state.dentro ? history.back() : ir("") }, "Pronto")),
     el("section", { class:"bloco" }, el("h3", {}, "Seu acesso"), el("p", { id:"quem", title:acesso.email }, acesso.email || "Liberado pelo link da compra."), st.licenca && el("p", {}, "Licença de uso: " + textoLicenca()), el("div", { class:"acoes acoes-r" }, el("button", { type:"button", onclick:() => { $("#l-nome").value = st.licenca.nome; $("#l-empresa").value = st.licenca.empresa; st.licenca = null; mostrarTela(); scrollTo(0, 0); } }, "Corrigir o nome da licença")), el("div", { class:"acoes" }, el("button", { type:"button", class:"leve", id:"sair", onclick:sair }, "Sair deste aparelho")))))];
 }
@@ -983,7 +894,7 @@ function convite(texto, cat) {
 }
 function desenhar() {
   if (!acesso) return;
-  vivos = []; aberta = null; diaDaTela = hojeISO();
+  aberta = null; diaDaTela = hojeISO();
   const r = rota(), cat = a => KIT.find(c => c.aba === a);
   main.replaceChildren(...(r === "whatsapp" ? telaArea(r, "WhatsApp", "O que o cliente disse ou fez? Toque para abrir ou copie direto.", true)
     : r === "recuperacao" ? telaArea(r, "Recuperação", "Para chamar de volta quem sumiu, sem parecer cobrança.", true)
@@ -1002,8 +913,6 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && di
 const textoLicenca = () => [st.licenca.nome, st.licenca.empresa].filter(Boolean).join(", ");
 function pedirLicenca() {
   const n = $("#l-nome"), e = $("#l-empresa");
-  if (!n.value) n.value = st.campos["seu nome"] || "";
-  if (!e.value) e.value = st.campos.empresa || "";
 }
 $("#f-licenca").addEventListener("submit", ev => {
   ev.preventDefault();
@@ -1011,8 +920,6 @@ $("#f-licenca").addEventListener("submit", ev => {
   if (nome.length < 2) { erro.textContent = "Escreva o nome de quem fica com a licença."; erro.hidden = false; return $("#l-nome").focus(); }
   erro.hidden = true;
   st.licenca = { nome, empresa };
-  if (!valorDe("seu nome")) st.campos["seu nome"] = nome;
-  if (!valorDe("empresa") && empresa) st.campos.empresa = empresa;
   salvar(); document.activeElement.blur(); mostrarTela(); scrollTo(0, 0); toast("Tudo certo. Acesso liberado neste aparelho.");
 });
 
@@ -1031,7 +938,7 @@ function guardarPasse(d) {
   acesso = somar(); abrir(acesso);
 }
 function abrir(p) {              // usa o conteúdo recebido do servidor
-  KIT = p.kit; EXEMPLOS = p.exemplos || {}; LINKS = p.links || {};
+  KIT = p.kit; LINKS = p.links || {};
   indexar(); montarMenu();
 }
 function mostrarTela() {
@@ -1041,7 +948,7 @@ function mostrarTela() {
   $("#rod-lic").hidden = !acesso || semNome; $("#rod-lic").textContent = acesso && !semNome ? "Licença de uso: " + textoLicenca() : "";
   if (semNome) pedirLicenca();
   if (acesso) desenhar();
-  else { main.replaceChildren(); $("#nav").replaceChildren(); vivos = []; KIT = []; scripts.length = guias.length = 0; }
+  else { main.replaceChildren(); $("#nav").replaceChildren(); KIT = []; scripts.length = guias.length = 0; }
 }
 const recado = $("#a-erro");
 const dizer = (t, campo, bom) => { recado.textContent = t; recado.classList.toggle("bom", !!bom); recado.hidden = false; if (campo) campo.focus(); };
