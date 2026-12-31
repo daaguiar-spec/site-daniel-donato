@@ -134,7 +134,12 @@ h1{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:750;letter-spacing:-.025em;lin
 .passo i{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:var(--tinta);color:#fff;font-style:normal;font-size:.95rem}
 .passo+.msg{margin-top:8px}
 .msg+.copiar{margin-top:10px}
-.vaga{margin-top:8px;padding:13px 15px;border:2px dashed var(--campo);border-radius:14px;line-height:1.45;color:var(--tinta)}
+.vaga{display:block;margin-top:6px;line-height:1.4;color:var(--tinta)}
+.vaga textarea{display:block;margin-top:8px;min-height:84px;padding:13px 15px;border:2px dashed var(--campo);border-radius:14px;line-height:1.45;font-size:1.08rem;font-weight:400;resize:none;overflow:hidden}
+.vaga textarea.tem{border-style:solid;border-color:var(--tinta)}
+.partes.cheia .parte:not(.feito){background:var(--papel);box-shadow:inset 0 0 0 1.5px var(--tinta)}
+.tudo{margin-top:18px}
+.limpa{min-height:46px;padding:0;background:none;border:0;font-weight:600;font-size:1rem;color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
 .ficha label{font-size:1rem;font-weight:650;color:var(--tinta)}
 .ficha input{margin-top:4px;font-weight:400}
 .dica-nome{margin-top:10px;font-size:1rem;line-height:1.4;color:var(--suave)}
@@ -420,7 +425,7 @@ const IC = {
 
 /* ---------- memória no navegador ---------- */
 const CHAVE = "kit-atendimento-que-fecha";
-const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[], meus:{}, usos:{}, licenca:null, modo:"curta" };
+const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[], meus:{}, usos:{}, licenca:null, modo:"curta", vagas:{} };
 let st = { ...padrao };
 try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && typeof g === "object") st = { ...padrao, ...g }; } catch (e) {}
 let avisouMemoria = false;
@@ -505,7 +510,7 @@ function resposta(s, opcaoForcada) {
     const rotulo = el("span", {}, rot), b = el("button", { type:"button", class:"copiar", "aria-label":rot + ": " + s.titulo }, svg(IC.copiar), rotulo);
     let tb;
     b.addEventListener("click", async () => {
-      if (!await copiar(texto)) {
+      if (!await copiar(typeof texto === "function" ? texto() : texto)) {
         const r = document.createRange(); r.selectNodeContents(msg);
         const g = getSelection(); g.removeAllRanges(); g.addRange(r);
         return toast("O texto foi selecionado. Toque nele e escolha Copiar.");
@@ -513,18 +518,35 @@ function resposta(s, opcaoForcada) {
       if (conta) contarUso(s.id);
       clearTimeout(tb); b.classList.add("feito"); b.firstChild.replaceWith(svg(IC.ok)); rotulo.textContent = "Copiado!";
       tb = setTimeout(() => { b.classList.remove("feito"); b.firstChild.replaceWith(svg(IC.copiar)); rotulo.textContent = rot; }, 2400);
-      toast(falta ? "Copiado! Depois de enviar, escreva a sua parte." : AVISO);
+      toast(falta && !partes.classList.contains("cheia") ? "Copiado! Depois de enviar, escreva a sua parte." : AVISO);
     });
     return b;
   };
   const pintar = () => {
     const t = textoDe(fonte()), ps = partesDe(t), varias = ps.some(p => VAGA.test(p));
+    /* o que a pessoa escreve fica guardado neste aparelho, por resposta */
+    const chave = i => [s.id, chaveMeu(), i].join("|"), campos = [], escrito = i => (st.vagas[chave(i)] || "").trim();
+    const junto = () => ps.map((p, i) => VAGA.test(p) ? escrito(i) : p).join("\n\n");
+    const tudo = varias && botaoCopiar(junto, partes, "Copiar tudo junto", false, true);
+    const limpa = varias && el("button", { type:"button", class:"limpa", onclick:() => { campos.forEach(c => { c.value = ""; c.dispatchEvent(new Event("input")); }); campos[0].focus(); } }, "Apagar o que escrevi");
+    const ajusta = () => {
+      const cheia = campos.length > 0 && campos.every(c => c.value.trim());
+      partes.classList.toggle("cheia", cheia);
+      if (tudo) { tudo.classList.add("tudo"); tudo.hidden = !cheia; limpa.hidden = !campos.some(c => c.value.trim()); }
+      campos.forEach(c => { c.classList.toggle("tem", !!c.value.trim()); c.style.height = "auto"; if (c.scrollHeight) c.style.height = c.scrollHeight + 4 + "px"; });
+    };
     partes.replaceChildren(...(varias ? ps : [t]).flatMap((p, i) => {
       const passo = x => varias && el("p", { class:"passo" }, el("i", {}, String(i + 1)), x), vaga = varias && p.match(VAGA);
-      if (vaga) return [passo("Agora é com você"), el("p", { class:"vaga" }, vaga[1])];
+      if (vaga) {
+        const c = el("textarea", { rows:"2", placeholder:"Toque para escrever" }); c.value = st.vagas[chave(i)] || ""; campos.push(c);
+        c.addEventListener("input", () => { c.value.trim() ? st.vagas[chave(i)] = c.value : delete st.vagas[chave(i)]; salvar(); ajusta(); });
+        return [passo("Agora é com você"), el("label", { class:"vaga" }, vaga[1], c)];
+      }
       const msg = el("div", { class:"msg" }, p);
       return [passo("Copie e envie"), msg, botaoCopiar(p, msg, varias ? "Copiar parte " + (i + 1) : "Copiar resposta", varias && ps[i + 1], i === 0)].filter(Boolean);
-    }));
+    }), ...(varias ? [tudo, limpa] : []));
+    if (varias) partes.querySelectorAll(".copiar:not(.tudo)").forEach(b => b !== tudo && b.classList.add("parte"));
+    ajusta(); if (campos.length) requestAnimationFrame(ajusta);
     sinal.hidden = !meu(); sinal.textContent = "Sua versão";
     lembra.hidden = modoAtual !== "completa" || !["whatsapp", "recuperacao"].includes(areaDe(s));
   };
