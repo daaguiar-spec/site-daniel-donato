@@ -54,8 +54,10 @@ h1 em{font-style:normal;color:var(--ouro)}
 .nome{font-family:var(--nobre);font-weight:600;color:#fff;line-height:.92;letter-spacing:.01em}
 .nome span{display:block}
 .nome em{font-style:normal;color:var(--ouro)}
-.marca .nome{font-size:1.72rem;white-space:nowrap}
-@media(max-width:374px){.marca .nome{font-size:1.6rem}.marca button span{display:none}}
+.marca .nome{font-size:1.72rem;white-space:nowrap;flex:none}
+.marca button{min-width:0}
+.marca button span{min-width:0}
+@media(max-width:379px){.marca .nome{font-size:1.6rem}.marca button span{display:none}}
 .porta .nome{font-size:clamp(1.9rem,12vw,4.6rem);margin-top:22px}
 .porta .nome em{font-size:1.22em}
 .porta .capa{padding-bottom:28px}
