@@ -44,12 +44,22 @@ main,.porta{background:var(--fundo)}
 main{min-height:100vh;min-height:100svh;padding-bottom:40px}
 main:focus{outline:none}
 .capa{background:var(--preto);color:#fff;padding:14px 0 20px}
-.marca{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;color:var(--ouro);font-weight:650;font-size:1rem;line-height:1.25}
+.marca{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;color:var(--ouro);font-weight:650;font-size:1rem;line-height:1.25}
 .marca button{display:flex;align-items:center;gap:8px;min-height:46px;max-width:52%;padding:0 14px;background:none;border:1px solid #6B5B3A;border-radius:23px;color:var(--ouro);font-weight:600;font-size:1rem}
 .marca button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .marca svg{width:20px;height:20px}
 h1{font:600 clamp(2.25rem,10vw,3.1rem)/1.02 var(--nobre);font-feature-settings:"lnum";color:#fff;margin-top:14px;letter-spacing:-.01em}
 h1 em{font-style:normal;color:var(--ouro)}
+/* nome do produto em duas linhas */
+.nome{font-family:var(--nobre);font-weight:600;color:#fff;line-height:.92;letter-spacing:.01em}
+.nome span{display:block}
+.nome em{font-style:normal;color:var(--ouro)}
+.marca .nome{font-size:1.72rem;white-space:nowrap}
+@media(max-width:374px){.marca .nome{font-size:1.6rem}.marca button span{display:none}}
+.porta .nome{font-size:clamp(1.9rem,12vw,4.6rem);margin-top:22px}
+.porta .nome em{font-size:1.22em}
+.porta .capa{padding-bottom:28px}
+.porta .intro{margin-top:16px}
 .intro{margin-top:10px;color:#D3C9B5;line-height:1.4;max-width:36em}
 .busca-campo{position:relative;margin-top:16px}
 .busca-campo input{min-height:56px;padding-left:50px;padding-right:52px;border:0;border-radius:14px;-webkit-appearance:none;appearance:none}
@@ -251,7 +261,7 @@ footer .uso{margin-top:16px;font-size:1rem}
 
 <section class="porta" id="porta" hidden>
   <div class="capa"><div class="largura">
-    <h1>Atendimento <em>que Fecha</em></h1>
+    <h1 class="nome">ATENDIMENTO <span>que <em>FECHA</em></span></h1>
     <p class="intro">Entre com o e-mail da compra e o código que você recebeu.</p>
   </div></div>
   <div class="largura">
@@ -724,7 +734,7 @@ function abrirPor(id) {
 }
 const grupo = (t, itens, op) => el("section", { class:"grupo" }, el("h2", {}, t), el("ul", { class:"falas" }, ...itens.map(i => fala(i, op))));
 const capa = (titulo, ...resto) => el("header", { class:"capa" }, el("div", { class:"largura" },
-  el("div", { class:"marca" }, el("span", {}, "Atendimento que Fecha"), rota() !== "dados" && el("button", { type:"button", onclick:() => ir("dados") }, icone("pessoa"), el("span", {}, valorDe("seu nome").split(" ")[0] || "Meus dados"))),
+  el("div", { class:"marca" }, el("p", { class:"nome", html:"ATENDIMENTO <span>que <em>FECHA</em></span>" }), rota() !== "dados" && el("button", { type:"button", "aria-label":"Meus dados", onclick:() => ir("dados") }, icone("pessoa"), el("span", {}, valorDe("seu nome").split(" ")[0] || "Meus dados"))),
   el("h1", { html:titulo }), ...resto));
 const corpo = (...f) => el("div", { class:"largura" }, ...f);
 
