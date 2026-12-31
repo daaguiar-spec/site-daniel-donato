@@ -102,6 +102,9 @@ h1{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:750;letter-spacing:-.025em;lin
 .falas{margin-top:4px}
 .falas>li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;border-bottom:1px solid var(--linha)}
 .falas>li:last-child{border-bottom:0}
+.inicio{margin-top:20px;padding:4px 14px 6px;background:var(--papel);border:1px solid var(--linha);border-radius:18px;box-shadow:var(--sombra)}
+.inicio .falas{margin-top:0}
+.agora-nao{min-height:46px;padding:0;background:none;border:0;font-weight:600;font-size:1rem;color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
 .fala-c{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;width:100%;min-height:72px;padding:12px 0;text-align:left;background:none;border:0;color:var(--tinta)}
 .quadro{width:44px;height:44px;border-radius:12px;background:var(--tom);display:grid;place-items:center;color:var(--tinta);align-self:start;margin-top:2px}
 .quadro svg{width:23px;height:23px}
@@ -425,7 +428,7 @@ const IC = {
 
 /* ---------- memória no navegador ---------- */
 const CHAVE = "kit-atendimento-que-fecha";
-const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[], meus:{}, usos:{}, licenca:null, modo:"curta", vagas:{} };
+const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[], meus:{}, usos:{}, licenca:null, modo:"curta", vagas:{}, semInicio:false };
 let st = { ...padrao };
 try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && typeof g === "object") st = { ...padrao, ...g }; } catch (e) {}
 let avisouMemoria = false;
@@ -637,14 +640,14 @@ const BLOCOS = {
     const conta = el("span", { class:"conta" }), barra = el("div", { class:"barra", "aria-hidden":"true" }, el("i"));
     const caixas = i.itens.map((t, k) => { const x = el("input", { type:"checkbox" }); x.checked = c.on.includes(k);
       x.addEventListener("change", () => { c.on = caixas.flatMap((b, j) => b.checked ? [j] : []); st.checks[i.id] = c; salvar(); pinta();
-        if (x.checked && c.on.length === caixas.length) toast(i.titulo + ": tudo feito!"); });
+        if (x.checked && c.on.length === caixas.length) toast((i.id === "c-comeco" ? "Primeiros passos" : i.titulo) + ": tudo feito!"); });
       return x; });
     const pinta = () => { const n = c.on.length, t = caixas.length; conta.textContent = `${n} de ${t}`;
       barra.firstChild.style.transform = `scaleX(${n / t})`; barra.classList.toggle("cheia", n === t); };
     pinta();
     const quando = nomePeriodo(i.periodo);
     return el("section", { class:"bloco" + (i.periodo === "dia" ? "" : " inteiro") + (i.id === "c-reputacao" ? " do-google" : "") },
-      el("div", { class:"lista-cab" }, el("h3", {}, i.titulo), conta),
+      el("div", { class:"lista-cab" }, el("h3", {}, i.id === "c-comeco" ? "Em 20 minutos" : i.titulo), conta),
       (i.texto || quando) && el("p", { class:"quando" }, [quando && quando[0].toUpperCase() + quando.slice(1) + ".", i.texto].filter(Boolean).join(" ")),
       barra,
       el("ul", { class:"lista" }, ...i.itens.map((t, k) => el("li", {}, el("label", {}, caixas[k], el("span", { html:t }))))),
@@ -734,7 +737,7 @@ const RECUPERA = [
   ["Acompanhar", { "tabela":"Lista de clientes para acompanhar" }]
 ];
 const EQUIPE = [
-  ["Comece por aqui", { "c-comeco":"Comece hoje, em 20 minutos" }],
+  ["Comece por aqui", { "c-comeco":"Primeiros passos" }],
   ["O cliente está na loja", { "e-30presencial":"Cliente acabou de entrar", "e-nome":"Não sei o nome do cliente", "e-conduzir":"Cliente está só olhando", "e-encerrar":"Cliente está indo embora" }],
   ["Fazer todo dia", { "c-abertura":"Checklist de abertura", "c-fechamento":"Checklist de fechamento", "tabela":"Lista de clientes para acompanhar" }],
   ["Ensinar a equipe", { "Roteiro presencial":"Os primeiros 30 segundos na loja", "Roteiro no WhatsApp":"Os primeiros 30 segundos no WhatsApp", "e-30whats":"Mensagem de abertura da equipe", "pares":"Frases proibidas e frases que encantam", "Chamar pelo nome":"Como chamar o cliente pelo nome", "Conduzir":"Como conduzir a conversa", "Encerrar":"Como encerrar o atendimento", "Regras de um bom WhatsApp":"Regras de um bom WhatsApp", "Cuidados com o cliente":"Cuidados com o contato do cliente" }],
@@ -837,7 +840,12 @@ function telaResponder() {
     const t = semAcento(termoBusca.trim());
     if (t || filtroCat) return area.replaceChildren(...resultados(t));
     const mais = maisUsados().slice(0, 4), usados = mais.length > 2 ? mais : [], comuns = ["w-desconto", "w-sumiu3", "w-caro", "w-pos1"].map(id => scripts.find(s => s.id === id)).filter(s => s && liberado(s.cat)), lista = usados.length ? usados : [...new Set([...mais, ...comuns])].slice(0, 4);
+    /* primeiros passos: some quando termina ou quando a pessoa dispensa; continua em Equipe */
+    const ini = guias.find(i => i.id === "c-comeco"), feitos = ini && st.checks[ini.id] ? st.checks[ini.id].on.length : 0;
+    const dispensar = v => { st.semInicio = v; salvar(); miolo(); };
     area.replaceChildren(
+      ...(ini && liberado(ini.cat) && !st.semInicio && feitos < ini.itens.length ? [el("section", { class:"inicio", "aria-label":"Primeiros passos" }, el("ul", { class:"falas" }, fala(ini)),
+        el("button", { type:"button", class:"agora-nao", onclick:() => { dispensar(true); toast("Os primeiros passos continuam em Equipe.", "Desfazer", () => dispensar(false)); } }, "Agora não"))] : []),
       el("section", { class:"grupo" }, el("div", { class:"sec-cab" }, el("h2", {}, "Categorias"), verMais("Ver todas", "todos")),
         el("div", { class:"cats" }, ...CATS.map(([a, n, ic]) => {
           const ok = abertaPara(a), l = scriptsDa(a), u = l.filter(s => st.usos[s.id]).length;
