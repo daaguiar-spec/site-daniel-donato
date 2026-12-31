@@ -255,7 +255,9 @@ html{scroll-padding:14px 0 calc(var(--nav) + 24px)}
 .porta button{width:100%;min-height:58px;margin-top:22px;background:var(--amarelo);color:var(--tinta);border:0;border-radius:15px;font-size:1.15rem;font-weight:750}
 .porta button.claro{margin-top:10px;min-height:52px;background:none;color:var(--tinta);border:1.5px solid var(--campo);font-size:1.05rem;font-weight:650}
 .porta button:disabled{opacity:.65}
-.porta .erro{margin-top:16px;background:var(--vermelho-claro);color:var(--vermelho);border-radius:10px;padding:12px 14px;font-size:1rem;font-weight:600}
+.porta .reserva{margin-top:22px;max-width:480px}
+.porta #de-novo{max-width:480px;display:block;margin-top:12px}
+.porta .erro{max-width:480px;margin-top:16px;background:var(--vermelho-claro);color:var(--vermelho);border-radius:10px;padding:12px 14px;font-size:1rem;font-weight:600}
 .porta .erro.bom{background:var(--verde-claro);color:var(--verde)}
 .bloqueado{text-align:left}
 .bloqueado .copiar{margin-top:18px;text-decoration:none;text-align:center;padding:8px 16px}
@@ -303,16 +305,23 @@ footer .uso{margin-top:16px;font-size:1rem}
 <section class="porta" id="porta" hidden>
   <div class="largura">
     <div class="marca"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20.500l1.200-4.300A8.500 8.500 0 1 1 8.500 19.400z"/><path d="M8.500 12l2.600 2.600 5-5.200"/></svg></span><h1 class="nome">Atendimento <span>que <em>Fecha</em></span></h1></div>
-    <p class="intro">Entre com o e-mail da compra e o código que você recebeu.</p>
+    <p class="intro" id="p-recado">Toque no link que você recebeu na compra. Ele abre a página já liberada.</p>
+    <p class="erro" id="a-erro" role="alert" hidden></p>
+    <button type="button" id="de-novo" hidden>Tentar de novo</button>
+    <form id="colar" novalidate>
+      <label for="a-link">Ou cole o link aqui</label>
+      <input id="a-link" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button type="submit" id="a-abrir">Abrir</button>
+    </form>
+    <details class="reserva"><summary>Tenho e-mail e código</summary>
     <form id="entrar" novalidate>
       <label for="a-email">E-mail</label>
       <input id="a-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false">
       <label for="a-codigo">Código de acesso</label>
       <input id="a-codigo" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KIT-XXXX-XXXX">
-      <p class="erro" id="a-erro" role="alert" hidden></p>
       <button type="submit" id="a-entrar">Entrar</button>
       <button type="button" class="claro" id="a-reenviar">Receber meu código por e-mail</button>
-    </form>
+    </form></details>
   </div>
 </section>
 
@@ -415,14 +424,15 @@ const valorDe = n => ((FIXOS.includes(n) ? st.campos[n] : extras[n]) || "").trim
 /* ---------- acesso do comprador (conferido no servidor) ---------- */
 const API = "https://ouxzzduwjxmtixfftpsy.supabase.co/functions/v1/kit/";
 const CHAVE_ACESSO = CHAVE + ":acesso";
-let acesso = null;               // { email, token, versao, kit, exemplos, links }
+let passes = [];                 // um por link ou login aberto: { email, token, versao, kit, exemplos, links }
+let acesso = null;               // a soma dos passes
 let KIT = [], EXEMPLOS = {}, LINKS = {};
 const liberado = c => !!c.liberado;
 async function chamar(rota, dados) {
   const r = await fetch(API + rota, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(dados) });
   return { status:r.status, d:await r.json().catch(() => ({})) };
 }
-const guardarAcesso = () => { try { acesso ? localStorage.setItem(CHAVE_ACESSO, JSON.stringify(acesso)) : localStorage.removeItem(CHAVE_ACESSO); } catch (e) {} };
+const guardarAcesso = () => { try { passes.length ? localStorage.setItem(CHAVE_ACESSO, JSON.stringify(passes)) : localStorage.removeItem(CHAVE_ACESSO); } catch (e) {} };
 
 /* ---------- índice ---------- */
 const semAcento = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -832,7 +842,7 @@ function abrirPor(id) {
 const grupo = (t, itens, op) => el("section", { class:"grupo" }, t && el("h2", {}, t), el("ul", { class:"falas" }, ...itens.map(i => fala(i, op))));
 const corpo = (...f) => el("div", { class:"largura" }, ...f.filter(Boolean));
 const topoPagina = (titulo, intro, volta) => el("header", {}, el("div", { class:"pagina" }, volta && el("button", { type:"button", class:"volta", "aria-label":"Voltar", onclick:() => history.state && history.state.dentro ? history.back() : ir("") }, icone("voltar")), el("h1", {}, titulo)), intro && el("p", { class:"intro" }, intro));
-const textoBloqueio = a => a === "google" ? "O Google 5 Estrelas + Reclamação sem Crise é vendido à parte e não faz parte do seu acesso atual. Compre com este mesmo e-mail e a seção é liberada aqui, sem trocar de código." : "Esta parte é do Atendimento que Fecha e não faz parte do seu acesso atual. Compre com este mesmo e-mail e ela é liberada aqui.";
+const textoBloqueio = a => a === "google" ? "O Google 5 Estrelas + Reclamação sem Crise é vendido à parte. Já comprou? Toque no link dele neste mesmo aparelho e esta parte abre." : "Esta parte é do Atendimento que Fecha. Já comprou? Toque no link dele neste mesmo aparelho e ela abre.";
 const verMais = (t, r) => el("button", { type:"button", class:"ver", onclick:() => ir(r) }, t, icone("ir"));
 
 let filtroCat = "", filtrosAbertos = false;
@@ -917,7 +927,7 @@ function telaDados() {
     el("div", { class:"dados-tela" }, el("section", { class:"bloco ficha" }, el("label", {}, "Seu nome", campoFixo("seu nome")), el("label", {}, "Empresa", campoFixo("empresa")),
       el("div", { role:"group", "aria-label":"Como você agradece" }, el("p", { style:"font-weight:650;font-size:1rem;color:var(--tinta)" }, "Ao agradecer, você diz"), el("div", { class:"fala" }, ...botoes)),
       el("button", { type:"button", class:"copiar", onclick:() => history.state && history.state.dentro ? history.back() : ir("") }, "Pronto")),
-    el("section", { class:"bloco" }, el("h3", {}, "Seu acesso"), el("p", { id:"quem", title:acesso.email }, acesso.email), el("div", { class:"acoes" }, el("button", { type:"button", class:"leve", id:"sair", onclick:sair }, "Sair deste aparelho")))))];
+    el("section", { class:"bloco" }, el("h3", {}, "Seu acesso"), el("p", { id:"quem", title:acesso.email }, acesso.email || "Liberado pelo link da compra."), el("div", { class:"acoes" }, el("button", { type:"button", class:"leve", id:"sair", onclick:sair }, "Sair deste aparelho")))))];
 }
 
 const st_google = () => KIT.some(c => c.aba === "google" && liberado(c));
@@ -947,6 +957,19 @@ const montarMenu = () => { AREAS = organizar(); $("#nav").replaceChildren(...[["
 document.addEventListener("visibilitychange", () => { if (!document.hidden && diaDaTela !== hojeISO()) desenhar(); });
 
 /* ---------- entrar e sair ---------- */
+const deLink = e => /@link\.kit$/.test(e || "");
+/* junta os passes: cada área fica liberada se algum deles libera */
+function somar() {
+  if (!passes.length) return null;
+  const ps = JSON.parse(JSON.stringify(passes)), base = ps[ps.length - 1];
+  return { ...base, email:(ps.find(p => !deLink(p.email)) || {}).email || "",
+    kit:base.kit.map(c => ps.map(p => p.kit.find(x => x.aba === c.aba)).find(x => x && x.liberado) || c),
+    links:{ kit:ps.map(p => (p.links || {}).kit).find(Boolean) || "", google:ps.map(p => (p.links || {}).google).find(Boolean) || "" } };
+}
+function guardarPasse(d) {
+  passes = [...passes.filter(p => p.email !== d.email), d]; guardarAcesso();
+  acesso = somar(); abrir(acesso);
+}
 function abrir(p) {              // usa o conteúdo recebido do servidor
   KIT = p.kit; EXEMPLOS = p.exemplos || {}; LINKS = p.links || {};
   indexar(); montarMenu();
@@ -960,8 +983,8 @@ function mostrarTela() {
 const recado = $("#a-erro");
 const dizer = (t, campo, bom) => { recado.textContent = t; recado.classList.toggle("bom", !!bom); recado.hidden = false; if (campo) campo.focus(); };
 function fechar(motivo) {
-  acesso = null; guardarAcesso(); termoBusca = ""; history.replaceState({ y:0 }, "", location.pathname + location.search);
-  $("#a-email").value = ""; $("#a-codigo").value = ""; recado.hidden = true;
+  passes = []; acesso = null; guardarAcesso(); termoBusca = ""; history.replaceState({ y:0 }, "", location.pathname + location.search);
+  $("#a-email").value = $("#a-codigo").value = $("#a-link").value = ""; recado.hidden = true;
   $("#toast").classList.remove("vis"); mostrarTela(); scrollTo(0, 0);
   if (motivo) dizer(motivo);
 }
@@ -985,8 +1008,8 @@ $("#entrar").addEventListener("submit", async e => {
   try {
     const { status, d } = await chamar("entrar", { email:m, codigo:c });
     if (status !== 200) return dizer(FALHAS[d.erro] || SEM_REDE, d.erro === "nao_confere" && $("#a-codigo"));
-    acesso = d; guardarAcesso(); $("#a-codigo").value = ""; document.activeElement.blur();
-    abrir(acesso); mostrarTela(); scrollTo(0, 0);
+    $("#a-codigo").value = ""; document.activeElement.blur();
+    guardarPasse(d); mostrarTela(); scrollTo(0, 0);
   } catch (x) { dizer(SEM_REDE); }
   finally { b.disabled = false; b.textContent = "Entrar"; }
 });
@@ -1000,27 +1023,64 @@ $("#a-reenviar").addEventListener("click", async () => {
   } catch (x) { dizer(SEM_REDE); }
   finally { b.disabled = false; }
 });
-function sair() { const t = acesso.token; fechar(); chamar("sair", { token:t }).catch(() => {}); }
+function sair() { const ts = passes.map(p => p.token); fechar(); ts.forEach(t => chamar("sair", { token:t }).catch(() => {})); }
+
+/* ---------- link de acesso: ...#k=identificador.chave ---------- */
+const LINK = /#k=([a-z0-9]{8,40})\.([a-z0-9]{8,60})/i;
+let ultimoLink = null;
+async function abrirLink(m) {
+  const email = m[1].toLowerCase() + "@link.kit", tinha = !!acesso;
+  if (passes.some(p => p.email === email)) return;
+  ultimoLink = m; recado.hidden = $("#de-novo").hidden = true;
+  const p = $("#p-recado"), antes = p.dataset.t || (p.dataset.t = p.textContent);
+  p.textContent = "Abrindo seu acesso..."; $("#colar").hidden = $(".reserva").hidden = true;
+  let erro = "", rede = false;
+  try {
+    const { status, d } = await chamar("entrar", { email, codigo:m[2] });
+    if (status === 200) { guardarPasse(d); ultimoLink = null; $("#a-link").value = ""; mostrarTela(); scrollTo(0, 0); if (tinha) toast("Novo conteúdo liberado neste aparelho."); }
+    else { rede = status >= 500; erro = d.erro === "muitas" ? FALHAS.muitas : rede ? SEM_REDE : "Este link não está mais ativo. Procure a mensagem da compra ou fale com quem vendeu."; }
+  } catch (x) { erro = SEM_REDE; rede = true; }
+  p.textContent = antes; $("#colar").hidden = $(".reserva").hidden = false;
+  if (erro) { acesso ? toast(erro) : dizer(erro); $("#de-novo").hidden = !rede; }
+}
+$("#de-novo").addEventListener("click", () => ultimoLink && abrirLink(ultimoLink));
+$("#colar").addEventListener("submit", e => {
+  e.preventDefault();
+  const m = LINK.exec($("#a-link").value);
+  m ? abrirLink(m) : dizer("Este não parece ser o link da compra. Copie o link inteiro, do começo ao fim.", $("#a-link"));
+});
+/* tira a chave do endereço, para não ir junto se a pessoa compartilhar a página */
+function lerEndereco() {
+  const m = LINK.exec(location.hash);
+  if (!m) return;
+  history.replaceState({ y:0 }, "", location.pathname + location.search);
+  if (acesso) desenhar();
+  abrirLink(m);
+}
+addEventListener("hashchange", lerEndereco);
 
 /* abre na hora com o que está guardado e confere com o servidor; sem internet, continua funcionando */
 async function conferir() {
-  if (!acesso) return;
-  const token = acesso.token;
-  try {
-    const { status, d } = await chamar("conteudo", { token, versao:acesso.versao });
-    if (!acesso || acesso.token !== token) return;
-    if (status === 401) return fechar(FALHAS.inativo);
-    if (status !== 200 || d.igual) return;
-    acesso = { ...d, token }; guardarAcesso(); abrir(acesso);
-    const a = document.activeElement;            // não atrapalha quem já está escrevendo
-    if (a && a !== document.body && main.contains(a)) return;
-    mostrarTela();
+  let mudou = false;
+  for (const p of [...passes]) try {
+    const { status, d } = await chamar("conteudo", { token:p.token, versao:p.versao });
+    const i = passes.findIndex(x => x.token === p.token);
+    if (i < 0) continue;
+    if (status === 401) { passes.splice(i, 1); mudou = true; }
+    else if (status === 200 && !d.igual) { passes[i] = { ...d, token:p.token }; mudou = true; }
   } catch (x) {}
+  if (!mudou) return;
+  if (!passes.length) return fechar("Este acesso não está mais ativo. Se for engano, fale com quem vendeu.");
+  guardarAcesso(); acesso = somar(); abrir(acesso);
+  const a = document.activeElement;            // não atrapalha quem já está escrevendo
+  if (a && a !== document.body && main.contains(a)) return;
+  mostrarTela();
 }
-try { const g = JSON.parse(localStorage.getItem(CHAVE_ACESSO)); if (g && g.token && Array.isArray(g.kit)) { acesso = g; abrir(g); } } catch (x) { acesso = null; }
+try { const g = JSON.parse(localStorage.getItem(CHAVE_ACESSO)); passes = (Array.isArray(g) ? g : [g]).filter(p => p && p.token && Array.isArray(p.kit)); acesso = somar(); if (acesso) abrir(acesso); } catch (x) { passes = []; acesso = null; }
 conferir();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) conferir(); });
 mostrarTela();
+lerEndereco();
 })();
 </script>
 
