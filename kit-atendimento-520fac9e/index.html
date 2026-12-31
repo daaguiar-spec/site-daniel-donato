@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kit Atendimento que Fecha | Daniel Donato</title>
+<meta name="description" content="Scripts prontos de atendimento para WhatsApp e presencial, por Daniel Donato.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFC917">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FFC917'/%3E%3Cpath d='M8 16l6 6 11-12' fill='none' stroke='%231C1E22' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/* ===== CORES: mude aqui para trocar a cara da página ===== */
+:root{
+  --amarelo:#FFC917; --amarelo-claro:#FFF0B8; --marca:#FFE27A;
+  --tinta:#1C1E22; --texto:#33363C; --suave:#5C6169;
+  --fundo:#F5F6F7; --papel:#FFFFFF; --linha:#D9DCE0; --campo:#868C95;
+  --verde:#12703E; --verde-claro:#E4F4EA; --vermelho:#A8261B; --vermelho-claro:#FCEBE8;
+  --google:#DFE8F6; --google-linha:#B4C6E2;
+  --titulo:"Kit Titulo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --corpo:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --nav:calc(68px + env(safe-area-inset-bottom,0px));
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--fundo);color:var(--texto);font:400 18px/1.5 var(--corpo);padding-bottom:var(--nav);overflow-wrap:break-word}
+h1,h2,h3,p,ol,ul{margin:0}
+h1,h2,h3{font-family:var(--titulo);color:var(--tinta);line-height:1.15;text-wrap:balance}
+ol,ul{padding:0;list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,select,textarea{width:100%;min-width:0;min-height:52px;padding:10px 14px;background:var(--papel);color:var(--tinta);border:1.5px solid var(--campo);border-radius:10px}
+textarea{resize:vertical;display:block}
+input::placeholder,textarea::placeholder{color:#6B717A;opacity:1}
+:focus-visible{outline:3px solid #1D5FD1;outline-offset:2px}
+[hidden]{display:none!important}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.largura{width:100%;max-width:1180px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+
+/* topo */
+.topo{background:var(--amarelo);color:var(--tinta);padding:26px 0 22px}
+.topo h1{font-size:clamp(2.1rem,9.4vw,3.5rem);letter-spacing:-.025em;line-height:1}
+.topo .frase{margin-top:12px;font-size:1.12rem;line-height:1.4;max-width:34em}
+.dados{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dados label{display:block;font-weight:650;font-size:1rem;margin-bottom:5px}
+.dados input{border-color:var(--tinta)}
+.dados .cli{grid-column:1/-1}
+.cli-linha{display:flex;gap:8px}
+.cli-linha button{flex:none;min-height:52px;padding:0 16px;background:var(--tinta);color:#fff;border:0;border-radius:10px;font-weight:650}
+.fala{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fala span{flex:1 0 100%;font-weight:650;font-size:1rem;margin-right:4px}
+.fala button{min-height:46px;padding:0 16px;border:1.5px solid var(--tinta);border-radius:10px;background:none;font-weight:650;color:var(--tinta)}
+.fala button[aria-pressed=true]{background:var(--papel)}
+.fala button[aria-pressed=true]::before{content:"✓ "}
+.topo .nota{margin-top:12px;font-size:.95rem;line-height:1.4}
+
+/* busca */
+.busca{position:sticky;top:0;z-index:20;background:var(--fundo);border-bottom:1px solid var(--linha);padding:10px 0}
+.busca .largura{display:flex;gap:8px}
+.busca-campo{position:relative;flex:1;min-width:0}
+.busca-campo input{padding-left:46px;padding-right:50px;-webkit-appearance:none;appearance:none}
+.busca-campo input::-webkit-search-cancel-button{display:none}
+.busca-campo>svg{position:absolute;left:14px;top:15px;width:22px;height:22px;pointer-events:none;color:var(--suave)}
+.limpar{position:absolute;right:2px;top:2px;width:48px;height:48px;background:none;border:0;font-size:1.6rem;line-height:1;color:var(--suave)}
+.ver-fav{flex:none;display:flex;align-items:center;gap:6px;min-height:52px;min-width:64px;justify-content:center;padding:0 12px;background:var(--papel);border:1.5px solid var(--campo);border-radius:10px;font-weight:700;color:var(--tinta)}
+.ver-fav[aria-pressed=true]{background:var(--amarelo);border-color:var(--tinta)}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ver-fav svg,.fav svg{width:24px;height:24px}
+
+/* navegação */
+.nav{position:fixed;inset:auto 0 0 0;z-index:30;background:var(--papel);border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px env(safe-area-inset-bottom,0px)}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;height:67px;padding:0;background:none;border:0;color:var(--suave);font-size:.78rem;font-weight:650;line-height:1.1}
+.nav svg{width:46px;height:30px;padding:3px 0;border-radius:15px}
+.nav button[aria-current=true]{color:var(--tinta)}
+.nav button[aria-current=true] svg{background:var(--amarelo)}
+.nav button[data-aba=google][aria-current=true] svg{background:var(--tinta);color:#fff}
+.nav .longo{display:none}
+@media(max-width:349px){.nav button{font-size:.7rem}}
+
+/* seções */
+.corpo{padding-top:26px;padding-bottom:40px}
+main{min-width:0;scroll-margin-top:90px}
+main:focus{outline:none}
+.abre h2{font-size:clamp(1.75rem,7vw,2.4rem);letter-spacing:-.02em}
+.abre p{margin-top:8px;max-width:38em}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.filtros button{min-height:46px;padding:0 15px;background:var(--papel);border:1.5px solid var(--linha);border-radius:23px;font-size:1rem;font-weight:600;color:var(--tinta)}
+.filtros button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.grade{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:20px}
+.inteiro{grid-column:1/-1}
+.sub{margin-top:22px}
+.sub h3{font-size:1.5rem;letter-spacing:-.01em}
+.sub p{margin-top:6px;max-width:38em}
+
+/* cartões */
+.cartao,.bloco{background:var(--papel);border:1px solid var(--linha);border-radius:16px;padding:18px 16px 16px;min-width:0}
+.cartao{display:flex;flex-direction:column}
+.cab{display:flex;align-items:flex-start;gap:8px}
+.cab>div{flex:1;min-width:0;padding-top:3px}
+.cab h3,.bloco h3{font-size:1.3rem}
+.onde{font-size:.95rem;color:var(--suave);margin-bottom:3px}
+.fav{flex:none;width:52px;height:52px;margin:-8px -8px 0 0;display:grid;place-items:center;background:none;border:0;border-radius:50%;color:var(--suave)}
+.fav[aria-pressed=true]{color:var(--tinta)}
+.fav[aria-pressed=true] svg{fill:var(--amarelo)}
+.quando{margin-top:6px;font-size:1rem;color:var(--suave);line-height:1.45}
+.vars{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.vars button{min-height:46px;padding:4px 14px;background:var(--papel);border:1.5px solid var(--linha);border-radius:10px;font-size:1rem;font-weight:600;line-height:1.2;color:var(--texto)}
+.vars button[aria-pressed=true]{border-color:var(--tinta);background:var(--amarelo-claro);color:var(--tinta)}
+.msg{margin-top:12px;padding:15px 16px;background:var(--fundo);border-radius:4px 14px 14px 14px;white-space:pre-wrap;color:var(--tinta);line-height:1.55}
+.v{border-radius:4px;padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.v.ok{background:var(--marca)}
+.v.falta{background:var(--papel);box-shadow:inset 0 0 0 1.5px var(--campo);font-weight:600}
+.v[role=button]{cursor:pointer}
+.extras{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.extras label{font-size:1rem;font-weight:600;color:var(--tinta)}
+.extras input{margin-top:4px;font-weight:400}
+.pe{margin-top:auto;padding-top:14px}
+.copiar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;background:var(--amarelo);color:var(--tinta);border:0;border-radius:12px;font-size:1.15rem;font-weight:750}
+.copiar svg{width:23px;height:23px}
+.copiar:active{transform:scale(.985)}
+.copiar.feito{background:var(--verde)!important;color:#fff!important}
+.aviso{margin-top:10px;font-size:1rem;color:var(--tinta);line-height:1.4}
+
+/* blocos de guia */
+.bloco>p{margin-top:6px}
+.passos{margin-top:14px;display:grid;gap:14px}
+.passos li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px}
+.passos .t{font-weight:750;color:var(--tinta);background:var(--amarelo-claro);border-radius:8px;padding:5px 4px;text-align:center;font-size:.95rem;line-height:1.3;align-self:start}
+.passos b,.dicas b,.lista b{color:var(--tinta)}
+.dicas{margin-top:12px;display:grid;gap:12px}
+.dicas li{position:relative;padding-left:24px}
+.dicas li::before{content:"";position:absolute;left:3px;top:.52em;width:10px;height:10px;border-radius:3px;background:var(--amarelo);box-shadow:0 0 0 1px var(--tinta)}
+.lista-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.conta{font-weight:700;color:var(--tinta);font-variant-numeric:tabular-nums}
+.barra{height:10px;border-radius:5px;background:#E6E8EB;margin-top:12px;overflow:hidden}
+.barra i{display:block;height:100%;width:100%;background:var(--amarelo);transform-origin:left;transition:transform .25s}
+.barra.cheia i{background:var(--verde)}
+.lista{margin-top:8px}
+.lista label{display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--linha);cursor:pointer}
+.lista li:last-child label{border-bottom:0}
+.lista input{appearance:none;-webkit-appearance:none;flex:none;width:30px;height:30px;min-height:0;padding:0;border:2px solid var(--campo);border-radius:8px;display:grid;place-items:center}
+.lista input:checked{background:var(--verde);border-color:var(--verde)}
+.lista input:checked::after{content:"";width:8px;height:15px;margin-top:-4px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.lista input:checked+span{color:var(--suave)}
+.leve{min-height:48px;padding:0 16px;background:var(--papel);border:1.5px solid var(--campo);border-radius:10px;font-weight:650;color:var(--tinta)}
+.pares{margin-top:14px;display:grid;gap:10px}
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.par>*{border-radius:10px;padding:11px 12px;font-size:1.02rem;line-height:1.4;color:var(--tinta)}
+.par .nao{background:var(--vermelho-claro)}
+.par .sim{background:var(--verde-claro)}
+.par.titulos>*{font-weight:750;padding:4px 12px;background:none}
+.titulos .nao{color:var(--vermelho)!important}.titulos .sim{color:var(--verde)!important}
+.numeros{margin-top:16px;display:grid;gap:22px}
+.numeros li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px}
+.numeros .n{width:44px;height:44px;border-radius:50%;background:var(--amarelo);color:var(--tinta);display:grid;place-items:center;font:800 1.25rem var(--titulo)}
+.numeros h4{margin:0;font:700 1.15rem/1.3 var(--corpo);color:var(--tinta)}
+.numeros p{margin-top:5px}
+.numeros strong{color:var(--tinta)}
+
+/* tabela de acompanhamento */
+.linhas{margin-top:14px;display:grid;gap:14px}
+.linha{border:1.5px solid var(--linha);border-radius:12px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.linha label span{display:block;font-size:1rem;font-weight:600;color:var(--tinta);margin-bottom:4px}
+.linha .apagar{color:var(--vermelho);border-color:var(--vermelho)}
+.tab-cab{display:none}
+.acoes{margin-top:16px}
+.vazio{margin-top:16px;padding:22px 18px;border:2px dashed var(--linha);border-radius:14px}
+.vazio b{color:var(--tinta)}
+
+/* adicional: Kit Google e Reclamação */
+.e-google{background:var(--google)}
+.e-google .busca{background:var(--google);border-color:var(--google-linha)}
+.painel-google{background:var(--tinta);color:#E8EAED;border-radius:18px;padding:22px 18px}
+.painel-google h2{color:#fff}
+.painel-google .selo{display:inline-block;margin-bottom:12px;background:#fff;color:var(--tinta);font-weight:700;font-size:1rem;border-radius:8px;padding:4px 12px}
+.do-google{border-color:var(--google-linha)}
+.do-google .copiar{background:var(--tinta);color:#fff}
+.do-google .barra i{background:var(--tinta)}.do-google .barra.cheia i{background:var(--verde)}
+.do-google .vars button[aria-pressed=true]{background:var(--google)}
+
+/* rodapé e aviso */
+footer{background:var(--papel);border-top:1px solid var(--linha);padding:30px 0}
+footer .assina{font:800 1.6rem/1.1 var(--titulo);color:var(--tinta)}
+footer p{margin-top:6px;max-width:44em}
+footer .uso{margin-top:16px;font-size:1rem}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 12px);transform:translate(-50%,20px);z-index:40;width:max-content;max-width:calc(100vw - 32px);background:var(--tinta);color:#fff;border-radius:12px;padding:12px 18px;font-weight:600;display:flex;align-items:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.toast.vis{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--amarelo);font-weight:750;text-decoration:underline}
+
+@media(min-width:620px){
+  .dados{grid-template-columns:1fr 1fr 1.5fr}.dados .cli{grid-column:auto}
+  .cartao,.bloco{padding:22px}
+  .painel-google{padding:28px}
+}
+/* celular deitado ou teclado aberto: a barra não rouba espaço */
+@media(max-width:899px) and (max-height:430px){.nav{position:static}body{padding-bottom:0}.busca{position:static}}
+@media(min-width:900px){
+  body{padding-bottom:0}
+  .topo{padding:40px 0 32px}
+  .corpo{display:grid;grid-template-columns:236px minmax(0,1fr);gap:32px;padding-top:32px}
+  .nav{position:sticky;top:98px;inset-inline:auto;bottom:auto;align-self:start;z-index:1;display:grid;grid-template-columns:1fr;gap:6px;background:none;border:0;padding:0}
+  .nav button{flex-direction:row;justify-content:flex-start;gap:10px;height:56px;padding:0 14px 0 10px;border-radius:12px;font-size:1.06rem;text-align:left;color:var(--texto)}
+  .nav button:hover{background:rgba(0,0,0,.05)}
+  .nav svg,.nav button[aria-current=true] svg{width:26px;height:26px;padding:0;background:none;flex:none}
+  .nav button[aria-current=true]{background:var(--amarelo)}
+  .nav button[data-aba=google]{margin-top:14px;border:1.5px solid var(--tinta)}
+  .nav button[data-aba=google][aria-current=true]{background:var(--tinta);color:#fff}
+  .nav .longo{display:inline}.nav .curto{display:none}
+  .toast{bottom:28px}
+  .copiar:hover,.leve:hover{filter:brightness(.95)}
+  .tab-cab,.linha{display:grid;grid-template-columns:1fr 165px 1.35fr 1.35fr auto;gap:8px;align-items:start}
+  .tab-cab{font-weight:700;color:var(--tinta);margin-top:16px;padding-right:100px;grid-template-columns:1fr 165px 1.35fr 1.35fr}
+  .linhas{margin-top:8px;gap:8px}
+  .linha{border:0;padding:0;grid-template-columns:1fr 165px 1.35fr 1.35fr 92px}
+  .linha label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .linha textarea{height:52px}
+  .linha .apagar{min-height:52px;padding:0 6px;font-size:1rem}
+  .linha input,.linha select{padding-inline:10px}
+  .acoes .copiar{width:auto;padding:0 28px}
+}
+@media(min-width:1080px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="largura">
+    <h1>Kit Atendimento que&nbsp;Fecha</h1>
+    <p class="frase">Saiba o que dizer para cada cliente, no WhatsApp e no balcão. É só copiar e enviar.</p>
+    <div class="dados">
+      <div><label for="f-nome">Seu nome</label><input id="f-nome" data-campo="seu nome" autocomplete="off" autocapitalize="words" maxlength="60"></div>
+      <div><label for="f-empresa">Empresa</label><input id="f-empresa" data-campo="empresa" autocomplete="off" autocapitalize="words" maxlength="60"></div>
+      <div class="cli"><label for="f-cliente">Nome do cliente</label>
+        <div class="cli-linha"><input id="f-cliente" data-campo="cliente" autocomplete="off" autocapitalize="words" maxlength="60"><button type="button" id="novo-cliente">Limpar</button></div></div>
+    </div>
+    <div class="fala" role="group" aria-label="Como você agradece nos scripts"><span>Nos scripts, você diz</span><button type="button" data-fala="o">Obrigado</button><button type="button" data-fala="a">Obrigada</button></div>
+    <p class="nota">Os nomes entram sozinhos nos scripts e ficam salvos só neste aparelho.</p>
+  </div>
+</header>
+
+<div class="busca" role="search">
+  <div class="largura">
+    <div class="busca-campo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+      <label class="so-leitor" for="busca">Buscar script por palavra</label>
+      <input id="busca" type="search" placeholder="Buscar script" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="limpar" id="limpar" aria-label="Limpar busca" hidden>×</button>
+    </div>
+    <button type="button" class="ver-fav" id="ver-fav" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1 6.6 20l1.1-6.1L3.2 9.6l6.1-.8z"/></svg><span class="so-leitor">Favoritos</span><span id="n-fav">0</span>
+    </button>
+  </div>
+</div>
+
+<div class="largura corpo">
+  <nav class="nav" id="nav" aria-label="Categorias"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<footer>
+  <div class="largura">
+    <p class="assina">Daniel Donato</p>
+    <p>Palestrante e consultor de experiência do cliente</p>
+    <p class="uso">Uso pessoal e da equipe da empresa compradora. Não é permitido revender, publicar ou repassar este material a terceiros.</p>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px">Para usar o kit, abra esta página no navegador (Chrome ou Safari) com JavaScript ativado.</p></noscript>
+
+<script>
+/* =====================================================================
+   TEXTOS DO KIT  (é aqui que você edita)
+
+   - Troque só o que está entre crases ` ` ou entre aspas " ".
+   - [cliente], [empresa] e [seu nome] são preenchidos pelo topo.
+   - Qualquer outra palavra entre colchetes, como [valor] ou [data],
+     vira sozinha um campo para preencher dentro do cartão.
+   - Não mude o "id": é ele que guarda o favorito de cada comprador.
+   - Para criar um script, copie um cartão inteiro, de { até },
+     cole logo abaixo e dê um id novo.
+   - "busca" são palavras extras que ajudam a achar o script.
+   ===================================================================== */
+const KIT = [
+
+/* ------------------------------ WHATSAPP ------------------------------ */
+{ aba:"whatsapp", nome:"WhatsApp", curto:"WhatsApp",
+  intro:"Escolha a situação, confira o texto e copie.",
+  filtros:["Primeiro contato","Preço","Objeções","Fechamento","Pós-venda","Imprevistos"],
+  itens:[
+
+{ id:"w-primeira", grupo:"Primeiro contato", titulo:"Primeira resposta em até 5 minutos",
+  quando:"Responda rápido mesmo sem ter tudo em mãos. O cliente precisa saber que tem alguém ali.",
+  busca:"oi ola boas vindas inicio saudacao",
+  textos:[
+  ["Acolhedora",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Que bom que você chamou 😊
+
+Sou eu quem vai cuidar do seu atendimento. Me conta: o que você está procurando e para quando precisa?
+
+Assim eu já te mostro o que combina com o seu caso, sem te encher de opção.`],
+  ["Já perguntou algo",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Vi sua pergunta e já vou te ajudar.
+
+Só para eu te responder certo: é para você mesmo ou para outra pessoa? E tem alguma data em mente?
+
+Com isso eu já te passo a informação completa.`],
+  ["Em atendimento",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Vi sua mensagem e não quis te deixar sem resposta.
+
+Estou terminando um atendimento e volto a falar com você até [horário].
+
+Se quiser adiantar, me escreve aqui o que você precisa. Eu já volto com a resposta pronta.`]]},
+
+{ id:"w-fora", grupo:"Primeiro contato", titulo:"Resposta fora do horário",
+  quando:"Diga quando você volta, com hora marcada. E volte nessa hora.",
+  busca:"noite fim de semana domingo feriado fechado automatica ausencia",
+  textos:[
+  ["Pessoal",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Recebi sua mensagem.
+
+Agora já encerramos o atendimento, mas você está na minha lista: [data], a partir de [horário], eu te respondo com calma.
+
+Se puder, já me deixa escrito o que você precisa. Assim a gente ganha tempo.`],
+  ["Automática",`Olá! Você falou com a [empresa] e sua mensagem chegou direitinho.
+
+Nosso atendimento volta [data], às [horário]. Quem responde é uma pessoa da equipe, por ordem de chegada.
+
+Para adiantar, escreva aqui o seu nome, o que você procura e para quando precisa. A gente já volta com a resposta encaminhada.`],
+  ["Caso urgente",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Estamos fora do horário, mas vi que o seu caso pode ter pressa.
+
+É algo que precisa ser resolvido ainda hoje ou pode ficar para amanhã cedo?
+
+Se for para hoje, me conta em uma frase o que aconteceu e eu te digo com sinceridade o que consigo fazer agora.`]]},
+
+{ id:"w-preco", grupo:"Preço", titulo:"Envio de preço sem espantar",
+  quando:"Nunca mande o número sozinho. Diga o que está incluso e termine com uma pergunta fácil.",
+  busca:"valor quanto custa orcamento tabela",
+  textos:[
+  ["Preço com contexto",`[cliente], pelo que você me contou, o mais indicado é [produto].
+
+O valor é [valor] e já inclui [o que está incluso]. Você pode pagar com [formas de pagamento].
+
+Quer que eu veja um horário para você ou prefere tirar alguma dúvida antes?`],
+  ["Duas opções",`[cliente], separei duas opções para você comparar com calma:
+
+1) [opção 1]: [valor 1]
+2) [opção 2]: [valor 2]
+
+A primeira resolve bem o que você me pediu. A segunda vale a pena se você quiser algo mais completo.
+
+Qual das duas está mais perto do que você imaginou?`],
+  ["Entender antes",`Claro, [cliente], já te passo o valor!
+
+Ele muda um pouco conforme o caso, e eu não quero te dar um número que depois não seja o certo. Me responde só duas coisas?
+
+1) O que você quer resolver?
+2) Para quando você precisa?
+
+Com isso eu te mando o valor fechado, sem surpresa.`]]},
+
+{ id:"w-sumiu1", grupo:"Preço", titulo:"Pediu preço e sumiu: 1 dia depois",
+  quando:"O cliente pode só ter se distraído. Retome leve, sem cobrar resposta.",
+  busca:"follow up retorno nao respondeu silencio vacuo",
+  textos:[
+  ["Leve",`Oi, [cliente]! É [seu nome], da [empresa].
+
+Te mandei ontem o valor de [produto] e queria saber se ficou tudo claro. Às vezes surge uma dúvida e a correria do dia engole a conversa 😊
+
+Tem algum ponto que você quer que eu explique melhor?`],
+  ["Pergunta simples",`Oi, [cliente], tudo bem? Aqui é [seu nome], da [empresa].
+
+Sobre o orçamento de ontem, me diz em qual ponto você está:
+
+1) Gostei e quero seguir
+2) Tenho uma dúvida
+3) Ainda estou vendo outras opções
+
+Pode responder só com o número. Qualquer resposta me ajuda a te atender melhor.`]]},
+
+{ id:"w-sumiu3", grupo:"Preço", titulo:"Pediu preço e sumiu: 3 dias depois",
+  quando:"Agora traga algo útil. Repetir \"e aí, decidiu?\" só afasta.",
+  busca:"follow up retorno nao respondeu silencio vacuo",
+  textos:[
+  ["Com uma ajuda",`Oi, [cliente]! [seu nome], da [empresa], por aqui.
+
+Lembrei da nossa conversa porque muita gente que procura [produto] fica com a mesma dúvida: [dúvida comum].
+
+A resposta curta é: [resposta].
+
+Era isso que estava pegando para você ou é outra coisa?`],
+  ["Ajustar a proposta",`Oi, [cliente]! Aqui é [seu nome], da [empresa].
+
+Fiquei pensando se a opção que te mandei foi mesmo a melhor para o seu momento. Se o valor, o prazo ou o formato não encaixou, me fala sem cerimônia.
+
+Dependendo do que for, consigo montar de outro jeito. O que você mudaria?`]]},
+
+{ id:"w-sumiu7", grupo:"Preço", titulo:"Pediu preço e sumiu: 7 dias depois",
+  quando:"Última mensagem desta conversa. Tire a pressão e deixe a porta aberta.",
+  busca:"follow up retorno nao respondeu silencio vacuo ultima",
+  textos:[
+  ["Porta aberta",`Oi, [cliente]! É [seu nome], da [empresa].
+
+Como não conseguimos mais nos falar, imagino que agora não seja o melhor momento, e está tudo bem.
+
+Vou parar de te escrever sobre isso para não incomodar. Quando quiser retomar, é só me chamar aqui: a nossa conversa fica guardada e você não precisa explicar tudo de novo.`],
+  ["Sim ou não",`Oi, [cliente]! Aqui é [seu nome], da [empresa].
+
+Estou organizando meus atendimentos e queria saber de você: ainda faz sentido conversar sobre [produto]?
+
+Se sim, eu confiro o valor e a disponibilidade para você hoje mesmo. Se não, sem problema nenhum, é só me dizer que eu encerro por aqui.`]]},
+
+{ id:"w-caro", grupo:"Objeções", titulo:"\"Está caro\"",
+  quando:"Não dê desconto no susto. Primeiro entenda com o que o cliente está comparando.",
+  busca:"objecao desconto preco alto concorrente barato",
+  textos:[
+  ["Entender",`Entendo, [cliente], e agradeço por falar abertamente.
+
+Me ajuda a entender: ficou acima do que você tinha separado ou você viu algo parecido por um valor menor?
+
+Pergunto porque são situações diferentes, e em cada uma eu consigo te ajudar de um jeito.`],
+  ["Mostrar o que inclui",`É justo comparar, [cliente]. Deixa eu te mostrar o que está dentro desse valor:
+
+✅ [item 1]
+✅ [item 2]
+✅ [item 3]
+
+Se você estiver olhando outra opção, vale conferir se ela inclui tudo isso. Se incluir e o preço for melhor, você está fazendo um bom negócio.
+
+Algum desses itens não faz diferença para você? Aí eu vejo se dá para ajustar.`],
+  ["Caber no bolso",`Entendo, [cliente]. Não quero que isso aperte o seu mês.
+
+Tenho dois caminhos: manter tudo e dividir em [parcelas], ou começar por [opção mais simples], que fica em [valor].
+
+Qual dos dois fica mais confortável para você?`]]},
+
+{ id:"w-pensar", grupo:"Objeções", titulo:"\"Vou pensar\"",
+  quando:"Respeite e descubra qual é a dúvida. Combine um dia para voltar a falar.",
+  busca:"objecao indeciso duvida pensar decidir marido esposa socio",
+  textos:[
+  ["Achar a dúvida",`Claro, [cliente], pensa com calma. É uma decisão sua.
+
+Só para eu te deixar com tudo em mãos: o que ainda está pesando mais? É o valor, o prazo ou se isso resolve mesmo o que você precisa?
+
+Se for algo que eu possa esclarecer agora, você já pensa com a informação completa.`],
+  ["Combinar retorno",`Perfeito, [cliente]. Melhor decidir com tranquilidade do que na pressa.
+
+Posso te chamar [data] para saber o que você achou? Assim você não precisa se preocupar em lembrar, e eu não fico te escrevendo antes da hora.`],
+  ["Decide com alguém",`Faz todo sentido conversar em casa antes, [cliente].
+
+Quer que eu te mande um resumo curto, com o que está incluso, o valor e o prazo? Aí você só encaminha para a pessoa e vocês veem juntos.
+
+Se surgir pergunta dos dois lados, pode me mandar que eu respondo.`]]},
+
+{ id:"w-volto", grupo:"Objeções", titulo:"\"Depois eu volto\"",
+  quando:"Agradeça e facilite a volta, com um próximo passo pequeno.",
+  busca:"objecao depois mais tarde outro dia",
+  textos:[
+  ["Facilitar a volta",`Combinado, [cliente]! Vou deixar anotado aqui o que conversamos, para você não ter que repetir nada quando voltar.
+
+Você imagina que seja ainda esta semana ou mais para a frente? Pergunto só para eu saber quando te dar um alô.`],
+  ["Aviso honesto",`Sem problema, [cliente]! Só um cuidado que prefiro te contar agora: o valor que te passei vale até [data].
+
+Se você decidir antes disso, me chama aqui que eu sigo com você de onde paramos. Se passar da data, eu confiro de novo e te aviso antes de qualquer coisa.`],
+  ["No balcão",`Fica à vontade, [cliente]! Obrigado pela visita.
+
+Se quiser, eu anoto seu WhatsApp e te mando a foto e o valor do que você gostou. Assim você olha em casa com calma e, se decidir, já fala direto comigo. Pode ser?`]]},
+
+{ id:"w-fechar", grupo:"Fechamento", titulo:"Fechamento com próximo passo",
+  quando:"Quando o cliente mostra que quer, conduza. Dê um passo claro de cada vez.",
+  busca:"fechar venda pagamento pix confirmar agendar reserva",
+  textos:[
+  ["Cliente disse sim",`Que ótimo, [cliente]! Vamos deixar tudo certo então.
+
+O próximo passo é simples: [próximo passo].
+
+Assim que você fizer isso, eu confirmo aqui na hora e te digo exatamente o que acontece depois. Qualquer dúvida no caminho, me chama.`],
+  ["Escolher horário",`[cliente], para eu já garantir o seu lugar, tenho estes dois horários:
+
+1) [horário 1]
+2) [horário 2]
+
+Qual fica melhor para você? Se nenhum servir, me diz um dia bom que eu procuro outro.`],
+  ["Resumo do combinado",`Tudo certo, [cliente]! Para ficar registrado, combinamos assim:
+
+O quê: [produto]
+Quando: [data], às [horário]
+Valor: [valor]
+
+Está tudo como você esperava? Se estiver, me responde com um "ok" e fica confirmado. Se precisar mudar algo, a hora é agora 😊`]]},
+
+{ id:"w-pos1", grupo:"Pós-venda", titulo:"Pós-venda no mesmo dia",
+  quando:"Mande antes de encerrar o dia. Agradeça e mostre que você continua disponível.",
+  busca:"agradecimento obrigado pos venda depois da compra",
+  textos:[
+  ["Agradecer",`[cliente], aqui é [seu nome], da [empresa]. Passei só para agradecer pela confiança de hoje. Foi muito bom atender você!
+
+Uma dica para aproveitar melhor: [dica de uso].
+
+Se aparecer qualquer dúvida, me chama direto aqui. A venda acabou, mas o atendimento não 😊`],
+  ["Conferir",`Oi, [cliente]! É [seu nome], da [empresa]. Deu tudo certo com [produto]?
+
+Pergunto hoje mesmo porque, se algo não ficou como você esperava, é mais fácil resolver agora do que daqui a uma semana.
+
+Pode me falar com sinceridade.`]]},
+
+{ id:"w-pos7", grupo:"Pós-venda", titulo:"Pós-venda em 7 dias",
+  quando:"O cliente já usou e tem opinião. Pergunte para ouvir, não para vender.",
+  busca:"pos venda uma semana feedback acompanhamento",
+  textos:[
+  ["Como está sendo",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Já faz uma semana e fiquei com vontade de saber: como está sendo com [produto]?
+
+Está do jeito que você imaginava ou tem algo que poderia estar melhor? Os dois tipos de resposta me ajudam.`],
+  ["Uma nota rápida",`Oi, [cliente]! [seu nome], da [empresa], por aqui.
+
+Uma pergunta rápida, de verdade: de 0 a 10, que nota você dá para a sua experiência com a gente?
+
+E o que faltou para ser 10? Leio todas as respostas e levo para a equipe.`]]},
+
+{ id:"w-indica", grupo:"Pós-venda", titulo:"Pedido de indicação",
+  quando:"Peça logo depois de um elogio, e peça algo específico.",
+  busca:"indicar amigo recomendacao boca a boca",
+  textos:[
+  ["Depois do elogio",`Que alegria ler isso, [cliente]! Vou contar para a equipe.
+
+Aproveitando: você conhece alguém que também esteja precisando de [produto]? Se lembrar de uma pessoa, pode passar meu contato para ela.
+
+Vou atender com o mesmo cuidado que tive com você.`],
+  ["Mensagem para encaminhar",`[cliente], para facilitar, deixei uma mensagem pronta. Se lembrar de alguém, é só encaminhar:
+
+"Conheci o atendimento da [empresa] e gostei bastante. Se precisar de [produto], fala com [seu nome] e diz que veio por indicação minha."
+
+Agradeço de coração. Indicação de cliente vale muito para a gente.`]]},
+
+{ id:"w-atraso", grupo:"Imprevistos", titulo:"Aviso de atraso",
+  quando:"Avise antes de o cliente perguntar. Dê um novo horário que você consegue cumprir.",
+  busca:"atrasado demora entrega prazo",
+  textos:[
+  ["Vou atrasar",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Estou te avisando com antecedência: vamos atrasar cerca de [tempo de atraso] hoje.
+
+O motivo foi [motivo]. Sei que você se organizou para isso, e peço desculpas.
+
+O novo horário é [horário]. Funciona para você ou prefere que eu veja outro dia?`],
+  ["Entrega atrasada",`Oi, [cliente]. Aqui é [seu nome], da [empresa]. Preciso te dar uma notícia chata, e prefiro que você saiba por mim: o seu pedido não vai chegar na data combinada.
+
+O que houve: [motivo].
+Nova previsão: [data].
+
+Peço desculpas pelo transtorno. Se essa data atrapalhar seus planos, me fala agora e a gente encontra outra saída. Eu te atualizo de novo assim que o pedido sair.`]]},
+
+{ id:"w-reagendar", grupo:"Imprevistos", titulo:"Reagendamento",
+  quando:"Já ofereça opções. Não deixe o cliente com o trabalho de achar outra data.",
+  busca:"remarcar mudar data horario agenda faltou",
+  textos:[
+  ["Nós precisamos",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Preciso te pedir uma gentileza: tivemos um imprevisto e não vamos conseguir te atender em [data], como combinado.
+
+Separei dois horários com prioridade para você:
+
+1) [horário 1]
+2) [horário 2]
+
+Algum deles funciona? Desculpa pela mudança, e obrigado pela compreensão.`],
+  ["Cliente pediu",`Claro, [cliente], imprevisto acontece com todo mundo. Obrigado por avisar!
+
+Tenho estes horários:
+
+1) [horário 1]
+2) [horário 2]
+
+Qual fica melhor? Assim que você escolher, eu já troco aqui e te confirmo.`],
+  ["Cliente faltou",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Sentimos sua falta hoje. Está tudo bem por aí?
+
+Se foi um imprevisto, sem problema, a gente remarca. Prefere ainda esta semana ou na próxima?`]]},
+
+{ id:"w-cancelar", grupo:"Imprevistos", titulo:"Cancelamento com elegância",
+  quando:"Facilite a saída. Quem sai com respeito costuma voltar.",
+  busca:"cancelar desistir desistencia devolucao estorno encerrar",
+  textos:[
+  ["Cliente cancelou",`Tudo certo, [cliente]. Já fiz o cancelamento aqui e você não precisa fazer mais nada.
+
+[sobre valores ou devolução]
+
+Se puder me contar em uma frase o que pesou na decisão, vai me ajudar a melhorar. Se preferir não falar, também está tudo bem.
+
+Obrigado pela confiança até aqui. Quando precisar, é só chamar.`],
+  ["Tentar entender antes",`Entendi, [cliente], e vou respeitar sua decisão.
+
+Antes de eu finalizar, me diz só uma coisa: foi algo que deu errado do nosso lado? Se foi, eu gostaria de ter a chance de corrigir.
+
+Se não foi, me responde "pode cancelar" e eu resolvo agora mesmo.`],
+  ["Nós cancelamos",`[cliente], aqui é [seu nome], da [empresa]. Infelizmente não vamos conseguir realizar [produto] como combinamos, porque [motivo].
+
+A responsabilidade é nossa. Você pode escolher:
+
+1) Receber de volta tudo o que já pagou, até [data]
+2) Remarcar com prioridade
+
+Peço desculpas de verdade. Qual das duas é melhor para você?`]]},
+
+{ id:"w-irritado", grupo:"Imprevistos", titulo:"Cliente irritado",
+  quando:"Primeiro acolha, depois resolva. Não se justifique e não responda no mesmo tom.",
+  busca:"bravo nervoso reclamacao raiva xingou grosseiro",
+  textos:[
+  ["Acolher",`[cliente], li tudo o que você escreveu e entendo a sua irritação. No seu lugar, eu também estaria incomodado com isso.
+
+Aqui é [seu nome], da [empresa], e a partir de agora eu cuido do seu caso pessoalmente.
+
+Vou verificar o que aconteceu e te respondo até [horário], mesmo que ainda não tenha a solução completa.`],
+  ["Erro nosso",`[cliente], você tem razão. Nós erramos, e eu peço desculpas.
+
+Não vou te dar justificativa, vou te dizer o que será feito: [solução], até [data].
+
+Eu mesmo acompanho e te aviso quando estiver pronto. Isso resolve para você ou falta alguma coisa?`],
+  ["Ofensas",`[cliente], quero resolver isso com você, e o seu problema é importante para mim.
+
+Para eu conseguir ajudar, preciso que a gente converse com respeito dos dois lados. Se preferir, posso te ligar agora ou retomamos mais tarde, com mais calma.
+
+Como fica melhor para você?`]]}
+]},
+
+/* --------------------------- PADRÃO DA EQUIPE --------------------------- */
+{ aba:"equipe", nome:"Padrão da equipe", curto:"Equipe",
+  intro:"O jeito da casa de atender, para todo mundo fazer igual em qualquer turno.",
+  itens:[
+
+{ tipo:"titulo", titulo:"Os primeiros 30 segundos", texto:"É nesse tempo que o cliente decide se está em boas mãos." },
+
+{ tipo:"passos", titulo:"Roteiro presencial", itens:[
+  ["0 a 5 s","<b>Olhe e cumprimente.</b> Pare o que está fazendo, sorria e fale primeiro. Se estiver com outro cliente, acene e diga \"já te atendo\"."],
+  ["5 a 15 s","<b>Apresente-se e pergunte o nome.</b> Diga o seu nome antes de pedir o do cliente. Fica natural."],
+  ["15 a 30 s","<b>Faça uma pergunta aberta e escute.</b> Deixe a pessoa terminar de falar. Só depois mostre alguma coisa."]] },
+
+{ tipo:"passos", titulo:"Roteiro no WhatsApp", itens:[
+  ["0 a 5 s","<b>Leia a mensagem inteira.</b> Inclusive o que veio antes. Perguntar o que o cliente já disse passa descuido."],
+  ["5 a 15 s","<b>Chame pelo nome e se apresente.</b> \"Oi, Marina! Aqui é o Paulo, da loja.\" Uma pessoa falando com outra."],
+  ["15 a 30 s","<b>Responda e devolva uma pergunta.</b> Uma só, fácil de responder. Mensagem sem pergunta esfria a conversa."]] },
+
+{ id:"e-30presencial", titulo:"Recepção presencial",
+  quando:"Para falar, não para decorar. Adapte ao seu jeito.",
+  busca:"balcao loja recepcao chegada boas vindas",
+  textos:[
+  ["Primeira visita",`Oi, que bom ter você aqui na [empresa]! Eu sou [seu nome]. E você, como se chama?
+
+Prazer, [cliente]! É a primeira vez que você vem aqui?
+
+Me conta o que te trouxe hoje, que eu te mostro o melhor caminho.`],
+  ["Já é cliente",`[cliente], que bom te ver de novo! Como foi com [produto] da última vez?
+
+E hoje, em que eu posso te ajudar?`],
+  ["Loja cheia",`Oi! Eu sou [seu nome] e já te vi aqui, viu? Tem [número de pessoas] na sua frente, deve levar uns [tempo de espera].
+
+Fica à vontade para olhar. Assim que eu terminar, venho direto falar com você.`]]},
+
+{ id:"e-30whats", titulo:"Recepção no WhatsApp",
+  quando:"Abertura padrão para toda a equipe usar.",
+  busca:"inicio oi primeira mensagem",
+  textos:[
+  ["Cliente novo",`Oi! Aqui é [seu nome], da [empresa]. Obrigado por chamar a gente!
+
+Como posso te chamar? E me conta o que você está procurando, que eu já começo a te ajudar.`],
+  ["Já é cliente",`Oi, [cliente]! [seu nome], da [empresa]. Que bom falar com você de novo 😊
+
+Vi aqui que da última vez foi [produto]. Quer repetir ou hoje é outra coisa?`]]},
+
+{ tipo:"titulo", titulo:"Checklists do dia", texto:"As marcações ficam salvas neste aparelho e recomeçam sozinhas no dia seguinte." },
+
+{ tipo:"lista", id:"c-abertura", periodo:"dia", titulo:"Abertura", itens:[
+  "Ambiente limpo, iluminado e com cheiro agradável",
+  "Celular da empresa carregado e com internet",
+  "Mensagens que chegaram fora do horário respondidas",
+  "Agenda do dia conferida e clientes confirmados",
+  "Retornos prometidos para hoje separados",
+  "Preços e disponibilidade atualizados",
+  "Equipe alinhada em 5 minutos: foco do dia e quem cobre o WhatsApp",
+  "Crachá, uniforme e postura prontos antes do primeiro cliente"]},
+
+{ tipo:"lista", id:"c-fechamento", periodo:"dia", titulo:"Fechamento", itens:[
+  "Nenhuma conversa do WhatsApp sem resposta",
+  "Mensagem de agradecimento enviada para quem comprou hoje",
+  "Quem pediu preço e não fechou anotado na tabela de acompanhamento",
+  "Clientes de amanhã avisados e confirmados",
+  "Problemas do dia registrados com responsável e prazo",
+  "Mensagem de fora do horário ativada",
+  "Ambiente organizado para a abertura de amanhã",
+  "Um acerto do dia compartilhado com a equipe"]},
+
+{ tipo:"titulo", titulo:"Frases proibidas e frases que encantam", texto:"A informação é a mesma. O que muda é como o cliente se sente." },
+
+{ tipo:"pares", titulo:"Troque uma pela outra", itens:[
+  ["\"Não tem.\"","\"Esse acabou, mas tenho duas opções parecidas. Posso te mostrar?\""],
+  ["\"Não é comigo.\"","\"Quem resolve isso é a Carla. Eu mesmo levo o seu caso para ela.\""],
+  ["\"Não sei.\"","\"Boa pergunta. Vou confirmar e te respondo em 10 minutos.\""],
+  ["\"Você tem que esperar.\"","\"Leva uns 15 minutos. Prefere aguardar aqui ou que eu te avise?\""],
+  ["\"É a política da empresa.\"","\"Isso eu não consigo fazer, mas deixa eu te mostrar o que consigo.\""],
+  ["\"Calma, senhor.\"","\"Entendo a sua chateação. Vamos resolver.\""],
+  ["\"Você não entendeu.\"","\"Acho que não expliquei bem. Deixa eu dizer de outro jeito.\""],
+  ["\"Só isso?\"","\"Posso te ajudar com mais alguma coisa?\""],
+  ["\"Qualquer coisa, me chama.\"","\"Te escrevo na quinta para saber como ficou. Combinado?\""],
+  ["\"Amiga, meu bem, querido\"","O nome do cliente, do jeito que ele se apresentou."]] },
+
+{ tipo:"titulo", titulo:"Chamar pelo nome, conduzir e encerrar" },
+
+{ tipo:"dicas", titulo:"Chamar pelo nome", itens:[
+  "<b>Use na chegada, no meio e na despedida.</b> Três vezes bastam. Mais que isso soa forçado.",
+  "<b>Repita logo que ouvir.</b> \"Prazer, Marina!\" ajuda você a lembrar.",
+  "<b>Esqueceu? Pergunte.</b> É melhor do que errar ou fugir do nome.",
+  "<b>Respeite como a pessoa se apresenta.</b> Se ela disse Bia, é Bia. Na dúvida sobre senhor ou senhora, pergunte."]},
+
+{ id:"e-nome", titulo:"Perguntar o nome sem constranger",
+  quando:"No começo da conversa ou quando você esqueceu.",
+  busca:"nome esqueci chamar",
+  textos:[
+  ["Ainda não sei",`Antes de continuar, deixa eu te chamar do jeito certo. Eu sou [seu nome]. E você, como prefere que eu te chame?`],
+  ["Esqueci",`Me desculpa, conversei com bastante gente hoje e o seu nome me escapou. Pode me dizer de novo? Quero anotar para não errar mais.`]]},
+
+{ tipo:"dicas", titulo:"Conduzir", itens:[
+  "<b>Pergunte antes de oferecer.</b> Uma pergunta por vez, e espere a resposta.",
+  "<b>Confirme o que entendeu.</b> \"Então você precisa de X até sexta, certo?\"",
+  "<b>Indique no máximo duas opções.</b> Com muitas, o cliente trava e vai embora.",
+  "<b>Diga qual você escolheria e por quê.</b> Cliente gosta de opinião honesta."]},
+
+{ id:"e-conduzir", titulo:"Conduzir a conversa",
+  quando:"Quando o cliente está perdido ou só olhando.",
+  busca:"so olhando indeciso recomendar sugerir",
+  textos:[
+  ["Só olhando",`Fica à vontade, [cliente]! Só para eu te ajudar a achar mais rápido: você está procurando algo para um dia especial ou para o dia a dia?
+
+Se precisar de mim, estou logo ali.`],
+  ["Recomendar",`[cliente], deixa eu ver se entendi: você precisa de [necessidade] e o mais importante para você é [prioridade]. É isso?
+
+Então eu iria de [produto], porque [motivo da indicação]. Quer ver como funciona?`]]},
+
+{ tipo:"dicas", titulo:"Encerrar", itens:[
+  "<b>Repita o combinado.</b> O quê, quando e quem faz.",
+  "<b>Agradeça pelo nome.</b> Mesmo quem não comprou.",
+  "<b>Deixe o próximo contato marcado.</b> Data certa, no lugar de \"qualquer coisa\"."]},
+
+{ id:"e-encerrar", titulo:"Encerrar bem o atendimento",
+  quando:"A última impressão é a que o cliente leva para casa.",
+  busca:"despedida tchau final obrigado",
+  textos:[
+  ["Comprou",`[cliente], tudo certo então: [resumo do combinado].
+
+Foi um prazer te atender! Vou te mandar uma mensagem [data] para saber se deu tudo certo. Até logo!`],
+  ["Não comprou",`[cliente], obrigado por ter vindo e pelo seu tempo.
+
+Se quiser, te mando por mensagem o que conversamos hoje, para você ver com calma. Volte quando quiser, vai ser bom te receber de novo.`]]}
+]},
+
+/* ----------------------------- RECUPERAÇÃO ----------------------------- */
+{ aba:"recuperacao", nome:"Recuperação", curto:"Recuperar",
+  intro:"Para retomar conversas paradas e clientes que sumiram, sem insistência.",
+  itens:[
+
+{ tipo:"titulo", titulo:"3 mensagens para quem parou de responder", texto:"Mande a primeira 2 dias depois do silêncio, a segunda 3 dias depois e a terceira após mais 5 dias. Se o cliente responder, pare a sequência e volte a conversar." },
+
+{ id:"r-1", titulo:"Mensagem 1: retomar",
+  quando:"2 dias depois do silêncio.",
+  busca:"sequencia parou de responder sumiu vacuo primeira",
+  textos:[
+  ["De onde paramos",`Oi, [cliente]! Aqui é [seu nome], da [empresa].
+
+A gente estava conversando sobre [assunto] e a conversa parou no meio. Imagino que o dia tenha corrido por aí.
+
+Quer continuar de onde paramos?`],
+  ["Assumir a parte",`Oi, [cliente]! É [seu nome], da [empresa].
+
+Reli a nossa conversa e fiquei na dúvida se te expliquei bem sobre [assunto]. Ficou alguma coisa confusa?
+
+Me fala que eu esclareço em uma mensagem só.`]]},
+
+{ id:"r-2", titulo:"Mensagem 2: ajudar",
+  quando:"3 dias depois da primeira.",
+  busca:"sequencia parou de responder sumiu vacuo segunda",
+  textos:[
+  ["Informação útil",`Oi, [cliente]! Não precisa responder agora, só quis te deixar uma informação que pode ajudar na sua decisão:
+
+[informação útil]
+
+Se quiser conversar sobre isso, estou por aqui. [seu nome], da [empresa].`],
+  ["Outro caminho",`Oi, [cliente]! Aqui é [seu nome], da [empresa].
+
+Pensei em outro jeito de resolver o que você me pediu: [alternativa].
+
+Fica mais simples do que a primeira ideia. Quer que eu te explique como funciona? Se preferir, mando em áudio curtinho.`]]},
+
+{ id:"r-3", titulo:"Mensagem 3: encerrar com carinho",
+  quando:"5 dias depois da segunda. Depois dela, não insista mais.",
+  busca:"sequencia parou de responder sumiu vacuo terceira ultima",
+  textos:[
+  ["Despedida leve",`Oi, [cliente]! Esta é a minha última mensagem sobre [assunto], prometo 😊
+
+Vou encerrar por aqui para respeitar o seu tempo. Se mais para a frente fizer sentido, me chama neste mesmo número e eu te atendo com prazer.
+
+Um abraço, [seu nome], da [empresa].`],
+  ["Pergunta final",`[cliente], vou encerrar o seu atendimento por aqui, mas antes queria aprender com você: o que fez você não seguir?
+
+Pode ser uma palavra só: preço, prazo, atendimento ou momento.
+
+Obrigado pela conversa, e a porta da [empresa] fica aberta.`]]},
+
+{ tipo:"titulo", titulo:"Clientes antigos" },
+
+{ id:"r-90", titulo:"Não compra há 90 dias",
+  quando:"Mostre que você lembra da pessoa. Envie um por um, nunca em lista.",
+  busca:"inativo sumido antigo reativar voltar saudade tres meses",
+  textos:[
+  ["Lembrei de você",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Faz um tempinho que a gente não se fala e lembrei de você.
+
+Da última vez foi [produto]. Como está sendo? Continua te atendendo bem?
+
+Se precisar de algum ajuste ou de uma dica, me conta.`],
+  ["Tem novidade",`Oi, [cliente]! [seu nome], da [empresa], por aqui. Tudo bem com você?
+
+Chegou uma novidade que tem a ver com o que você costuma procurar: [novidade].
+
+Quer que eu te mande uma foto e o valor? Se agora não for a hora, sem problema.`],
+  ["Fizemos algo errado?",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Percebi que faz uns três meses que você não aparece e quis te perguntar com sinceridade: ficou faltando alguma coisa da nossa parte?
+
+Se sim, eu gostaria muito de saber. Se foi só a correria, fica aqui o meu alô e a vontade de te receber de novo.`]]},
+
+{ tipo:"tabela", titulo:"Tabela de acompanhamento",
+  texto:"Anote quem ficou de responder. Tudo é salvo só neste aparelho.",
+  etapas:["Primeiro contato","Preço enviado","Mensagem 1 enviada","Mensagem 2 enviada","Mensagem 3 enviada","Voltou a conversar","Fechou","Encerrado"] }
+]},
+
+/* ---------------------------- GUIA DO GESTOR ---------------------------- */
+{ aba:"gestor", nome:"Guia do gestor", curto:"Gestor",
+  intro:"Para o padrão sair do celular e virar rotina da equipe.",
+  itens:[
+
+{ tipo:"lista", id:"c-7dias", periodo:"fixo", titulo:"Implante o padrão em 7 dias", texto:"Marque cada dia quando concluir.", itens:[
+  "<b>Dia 1. Veja como está hoje.</b> Leia 10 conversas recentes do WhatsApp e observe 3 atendimentos presenciais. Anote o que se repete, sem corrigir ninguém ainda.",
+  "<b>Dia 2. Reúna a equipe por 20 minutos.</b> Conte o motivo da mudança com exemplos reais, sem expor nomes. Pergunte o que mais atrapalha o atendimento deles.",
+  "<b>Dia 3. Comece pelos 30 segundos.</b> Treine em duplas: um é cliente, o outro atende. Cinco rodadas curtas e depois troca.",
+  "<b>Dia 4. Ponha os scripts em uso.</b> Escolha com a equipe os 5 mais necessários, favorite no celular de atendimento e combine quem responde em cada horário.",
+  "<b>Dia 5. Ligue os checklists.</b> Defina quem marca a abertura e quem marca o fechamento. Um nome por turno.",
+  "<b>Dia 6. Acompanhe de perto.</b> Fique junto em alguns atendimentos. Elogie na hora e corrija depois, em particular.",
+  "<b>Dia 7. Ajuste e combine a rotina.</b> Pergunte o que funcionou e o que ficou artificial. Mude as palavras, mantenha a ideia, e marque a conversa semanal de 10 minutos."]},
+
+{ tipo:"titulo", titulo:"Cobrar a equipe sem fiscalização chata", texto:"Gente cobrada só no erro aprende a esconder o erro. Troque a vigilância por combinados claros." },
+
+{ tipo:"dicas", titulo:"O que fazer", classe:"inteiro", itens:[
+  "<b>Combine antes de cobrar.</b> Só vale cobrar o que foi explicado, treinado e aceito por todos.",
+  "<b>Olhe poucas conversas, sempre.</b> Três por pessoa por semana mostram o padrão. Avise que você faz isso e por quê.",
+  "<b>Elogie em público, corrija em particular.</b> E seja específico: \"gostei de como você avisou do atraso antes de o cliente perguntar\".",
+  "<b>Pergunte antes de concluir.</b> \"O que aconteceu aqui?\" revela falta de treino, de tempo ou de ferramenta.",
+  "<b>Feche com um combinado só.</b> Uma mudança por semana, com data para ver de novo.",
+  "<b>Faça você também.</b> Se o gestor não cumprimenta o cliente, o cartaz na parede não resolve."]},
+
+{ id:"g-elogio", titulo:"Elogiar um bom atendimento",
+  quando:"No mesmo dia, citando exatamente o que a pessoa fez.",
+  busca:"feedback positivo reconhecimento colaborador equipe",
+  textos:[
+  ["No grupo",`Pessoal, quero dividir um acerto de hoje. [colaborador] atendeu um cliente e fez uma coisa muito bem: [o que fez].
+
+O resultado foi [resultado]. É esse o jeito [empresa] de atender. Parabéns, [colaborador]!`],
+  ["Particular",`[colaborador], vi o seu atendimento de hoje e gostei muito de como você [o que fez].
+
+Esse cuidado faz o cliente voltar. Obrigado por isso, de verdade.`]]},
+
+{ id:"g-corrigir", titulo:"Corrigir sem desanimar",
+  quando:"Em particular, com a conversa ou o fato na mão.",
+  busca:"feedback negativo bronca cobrar erro colaborador equipe",
+  textos:[
+  ["Primeira vez",`[colaborador], tem 5 minutos? Queria ver uma situação com você.
+
+Em [data], aconteceu o seguinte: [fato]. Me conta como foi do seu lado?
+
+O que a gente combinou como padrão é [padrão combinado]. O que te ajudaria a fazer assim da próxima vez?`],
+  ["Está se repetindo",`[colaborador], já falamos sobre [assunto] e aconteceu de novo em [data]. Quero entender o que está impedindo.
+
+É falta de tempo, dúvida em como fazer ou você não concorda com o combinado? Pode falar com franqueza.
+
+Vamos definir agora o que muda e, na [próxima conversa], a gente vê juntos como ficou.`]]},
+
+{ id:"g-reuniao", titulo:"Reunião semanal de 10 minutos",
+  quando:"Mesmo dia e hora toda semana, de preferência em pé.",
+  busca:"reuniao equipe alinhamento pauta",
+  textos:[
+  ["Convite",`Pessoal, nossa conversa da semana é [data], às [horário]. São 10 minutos.
+
+Tragam duas coisas:
+1) Um atendimento que deu certo
+2) Uma situação em que vocês não souberam o que responder
+
+A gente resolve a segunda junto.`],
+  ["Roteiro",`Reunião da semana
+
+1) Um acerto (2 min): quem atendeu conta como foi.
+2) Os números (2 min): o que melhorou e o que piorou.
+3) Uma situação difícil (4 min): treinamos a resposta em voz alta.
+4) O combinado (2 min): uma mudança só, até a próxima semana.`]]},
+
+{ tipo:"numeros", titulo:"Os 5 números para olhar toda semana",
+  texto:"Compare a sua empresa com ela mesma, semana contra semana. É isso que mostra se o padrão pegou.", itens:[
+  ["Tempo da primeira resposta","Escolha 10 conversas novas e veja quantos minutos cada cliente esperou.","Se passou de 5 minutos, defina quem cuida do WhatsApp em cada horário."],
+  ["Vendas sobre orçamentos","Divida as vendas fechadas pelos preços enviados. Exemplo: 12 vendas em 40 preços dá 30%.","Se caiu, releia como o preço está sendo enviado e se alguém está fazendo o retorno."],
+  ["Retornos feitos","De todos que pediram preço e sumiram, quantos receberam a mensagem de 1, 3 e 7 dias?","Se faltou, use a tabela de acompanhamento e reserve 20 minutos fixos por dia."],
+  ["Clientes que voltaram ou indicaram","Pergunte a todo cliente \"como você chegou até nós?\" e anote.","Se está baixo, confira se as mensagens de pós-venda estão mesmo sendo enviadas."],
+  ["Reclamações e tempo até resolver","Conte quantas chegaram, por qual motivo e em quantos dias foram resolvidas.","Se o motivo se repete, o problema está no processo, não na pessoa que atendeu."]]}
+]},
+
+/* ------------------ ADICIONAL: KIT GOOGLE E RECLAMAÇÃO ------------------ */
+{ aba:"google", nome:"Kit Google e Reclamação", curto:"Google", selo:"Conteúdo adicional",
+  intro:"Peça avaliações do jeito certo, responda em público com classe e transforme reclamação em confiança.",
+  itens:[
+
+{ tipo:"dicas", titulo:"Antes de pedir avaliações", classe:"inteiro", itens:[
+  "<b>Peça a todos os clientes</b>, não só a quem elogiou. O Google não permite filtrar quem avalia.",
+  "<b>Não ofereça desconto nem brinde em troca.</b> Também é contra as regras e pode derrubar suas avaliações.",
+  "<b>Tenha o link à mão.</b> No Perfil da Empresa no Google, procure a opção de pedir avaliações e copie o link."]},
+
+{ id:"k-whats", titulo:"Pedir avaliação por WhatsApp",
+  quando:"No mesmo dia ou no dia seguinte, enquanto a experiência está fresca.",
+  busca:"google estrelas avaliar link",
+  textos:[
+  ["Simples",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Obrigado por ter escolhido a gente!
+
+Você pode contar no Google como foi a sua experiência? Leva um minutinho e ajuda outras pessoas a decidirem:
+
+[link da avaliação]
+
+Pode escrever com sinceridade. A gente lê tudo.`],
+  ["Com uma direção",`Oi, [cliente]! [seu nome], da [empresa]. Posso te pedir uma ajuda?
+
+Muita gente conhece a empresa pelas avaliações do Google. Se puder, conta por lá o que você procurava e como foi o atendimento:
+
+[link da avaliação]
+
+Duas linhas já ajudam bastante. Obrigado!`],
+  ["Lembrete único",`Oi, [cliente]! Passando só para lembrar do link da avaliação, caso ainda queira contar como foi:
+
+[link da avaliação]
+
+Se não der, sem problema nenhum. Não vou insistir 😊 Um abraço, [seu nome], da [empresa].`]]},
+
+{ id:"k-presencial", titulo:"Pedir avaliação presencial",
+  quando:"Na despedida. Deixe um QR code do link no balcão.",
+  busca:"google estrelas balcao qr code",
+  textos:[
+  ["Na despedida",`[cliente], obrigado pela visita! Posso te pedir um favor rápido?
+
+Se você puder contar no Google como foi o atendimento de hoje, ajuda muito a [empresa]. É só apontar a câmera para este código aqui.
+
+Pode ser agora ou em casa, como preferir.`],
+  ["Depois de um elogio",`Fico muito feliz em ouvir isso, [cliente]! Vou contar para a equipe.
+
+Você toparia escrever isso que acabou de me dizer lá no Google? Do seu jeito mesmo. Se quiser, já te mando o link pelo WhatsApp.`]]},
+
+{ id:"k-5", titulo:"Responder avaliação 5 estrelas",
+  quando:"Em até 2 dias. Cite algo que a pessoa escreveu, para não parecer resposta copiada.",
+  busca:"google elogio positiva agradecer",
+  textos:[
+  ["Com comentário",`[cliente], que alegria ler a sua avaliação! Ficamos felizes que você tenha gostado de [ponto elogiado].
+
+Já mostrei a mensagem para a equipe, que trabalha com muito cuidado nisso. Obrigado por dedicar um tempo para contar.
+
+Até a próxima! [seu nome], da [empresa]`],
+  ["Só estrelas",`Obrigado pelas 5 estrelas, [cliente]! É muito bom saber que a sua experiência foi boa.
+
+Quando voltar, conta para a gente o que mais gostou. Um abraço de toda a equipe da [empresa].`],
+  ["Citou alguém",`[cliente], obrigado pelo carinho! [colaborador] ficou muito feliz em ver o próprio nome na sua avaliação, e com razão.
+
+Vai ser um prazer receber você de novo. [seu nome], da [empresa]`]]},
+
+{ id:"k-ruim", titulo:"Responder avaliação ruim",
+  quando:"Quem lê é o próximo cliente. Reconheça, não discuta e leve para o privado. Nunca exponha dados da pessoa.",
+  busca:"google negativa 1 estrela critica privado",
+  textos:[
+  ["Reclamação justa",`[cliente], obrigado por contar o que aconteceu. Não é essa a experiência que queremos oferecer, e peço desculpas.
+
+Quero entender o caso e resolver com você. Pode me chamar no [telefone] e falar direto comigo?
+
+[seu nome], [cargo] da [empresa]`],
+  ["Não achei o cliente",`Olá, [cliente]. Levamos a sua avaliação a sério e procuramos o seu atendimento, mas não conseguimos localizar com as informações daqui.
+
+Pode nos chamar no [telefone] e contar a data aproximada? Quero verificar pessoalmente o que houve.
+
+[seu nome], da [empresa]`],
+  ["Versão diferente",`[cliente], lamento que você tenha saído com essa impressão. Temos um registro um pouco diferente dessa situação, mas prefiro ouvir você com calma a discutir por aqui.
+
+Me chama no [telefone]? Assim revemos juntos o que aconteceu.
+
+[seu nome], da [empresa]`]]},
+
+{ id:"k-reclama", titulo:"Script completo de reclamação", classe:"inteiro",
+  quando:"Siga as 5 etapas na ordem. Não pule para a solução antes de o cliente se sentir ouvido.",
+  busca:"reclamar problema defeito etapas passo a passo resolver",
+  textos:[
+  ["1. Acolher",`[cliente], aqui é [seu nome], da [empresa]. Obrigado por me contar, e sinto muito por você ter passado por isso.
+
+Eu vou cuidar do seu caso do começo ao fim. Você não vai precisar repetir a história para mais ninguém.`],
+  ["2. Entender",`Para eu resolver do jeito certo, me ajuda com três informações?
+
+1) O que aconteceu, com as suas palavras
+2) Quando foi
+3) Se tiver, uma foto ou o comprovante
+
+E me diz também: o que seria uma boa solução para você?`],
+  ["3. Confirmar",`Deixa eu conferir se entendi, [cliente]: [resumo do problema]. E isso te causou [impacto].
+
+Está certo assim? Quero ter certeza antes de te propor uma solução.
+
+Vou verificar aqui e te respondo até [horário].`],
+  ["4. Resolver",`[cliente], verifiquei o que aconteceu: [causa em uma frase].
+
+O que vamos fazer: [solução].
+Até quando: [data].
+O que você precisa fazer: [parte do cliente].
+
+Essa solução atende você? Se não atender, me fala, e a gente procura outra.`],
+  ["5. Acompanhar",`Oi, [cliente]! É [seu nome], da [empresa]. Passei para conferir: ficou tudo resolvido mesmo?
+
+A sua reclamação nos fez mudar uma coisa por aqui: [o que mudou].
+
+Obrigado por ter dado a chance de corrigir.`]]},
+
+{ id:"k-reclama-presencial", titulo:"Reclamação no balcão",
+  quando:"Leve para um lugar tranquilo, escute até o fim e anote na frente do cliente.",
+  busca:"reclamar presencial pessoalmente loja",
+  textos:[
+  ["Receber",`Oi, eu sou [seu nome]. Vamos sentar aqui um minutinho, que eu quero te ouvir com calma.
+
+Me conta desde o começo o que aconteceu. Vou anotando para não perder nada.`],
+  ["Resolver na hora",`Entendi, [cliente], e você tem razão em reclamar. Desculpa por isso.
+
+O que eu posso fazer agora é [solução]. Resolve para você?
+
+Ótimo. Amanhã eu te mando uma mensagem para confirmar que ficou tudo bem.`],
+  ["Precisa de prazo",`[cliente], não quero te prometer algo sem ter certeza. Preciso verificar isso com [responsável].
+
+Anotei tudo e te dou uma resposta até [data], mesmo que seja para dizer em que pé está. Este é o meu contato direto, se quiser falar antes.`]]},
+
+{ id:"k-insatisfeito", titulo:"Recuperar cliente insatisfeito",
+  quando:"Depois que o problema foi resolvido, ou quando a pessoa sumiu sem reclamar.",
+  busca:"insatisfeito reconquistar chance voltar",
+  textos:[
+  ["Depois de resolver",`Oi, [cliente]! Aqui é [seu nome], da [empresa]. Já resolvemos aquele problema, mas sei que confiança a gente reconstrói aos poucos.
+
+Gostaria de te receber de novo e cuidar pessoalmente do seu próximo atendimento.
+
+Quando fizer sentido para você, me chama direto aqui. Sem pressa.`],
+  ["Saiu sem reclamar",`Oi, [cliente]! [seu nome], da [empresa]. Tive a impressão de que a sua última experiência com a gente não foi das melhores. Foi isso mesmo?
+
+Se foi, queria muito ouvir o que aconteceu. Não é para te vender nada, é para consertar o que for preciso.`],
+  ["Com uma reparação",`[cliente], aqui é [seu nome], da [empresa]. Conversei com a equipe sobre o que aconteceu e concordamos que te devemos mais do que um pedido de desculpas.
+
+Quero te oferecer [reparação], sem custo e sem compromisso de comprar nada.
+
+Você aceita? Se preferir deixar como está, eu entendo e respeito.`]]},
+
+{ tipo:"lista", id:"c-reputacao", periodo:"mes", titulo:"Checklist mensal de reputação", texto:"Recomeça sozinho todo mês.", itens:[
+  "Todas as avaliações novas do Google respondidas",
+  "Nota e quantidade de avaliações anotadas e comparadas com o mês passado",
+  "Pedido de avaliação enviado aos clientes atendidos no mês",
+  "Horário, telefone, endereço e feriados conferidos no Perfil da Empresa",
+  "Pelo menos 3 fotos novas e reais publicadas no perfil",
+  "Reclamações do mês separadas por motivo",
+  "O motivo que mais se repetiu tem uma ação, um responsável e uma data",
+  "Clientes que reclamaram receberam uma mensagem de acompanhamento",
+  "Melhor elogio do mês compartilhado com a equipe"]}
+]}
+];
+
+/* Exemplos que aparecem dentro dos campos extras dos cartões */
+const EXEMPLOS = {
+  "produto":"limpeza de pele", "valor":"R$ 180", "horário":"14h30", "data":"quinta-feira, dia 12",
+  "formas de pagamento":"Pix ou cartão em 3x", "o que está incluso":"material e retorno em 15 dias",
+  "motivo":"um problema no fornecedor", "próximo passo":"fazer o Pix e me mandar o comprovante",
+  "horário 1":"terça, às 10h", "horário 2":"quarta, às 16h", "parcelas":"3x de R$ 60",
+  "link da avaliação":"cole o link aqui", "telefone":"(11) 90000-0000", "cargo":"gerente",
+  "colaborador":"Carla", "tempo de atraso":"20 minutos", "assunto":"o orçamento da festa",
+  "sobre valores ou devolução":"O valor volta para o seu cartão em até 2 faturas.",
+  "número de pessoas":"duas pessoas", "tempo de espera":"10 minutos", "próxima conversa":"sexta-feira"
+};
+/* ======================= FIM DOS TEXTOS ======================= */
+</script>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const el = (tag, attrs, ...filhos) => {
+  const e = document.createElement(tag);
+  for (const k in attrs || {}) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === "html") e.innerHTML = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  e.append(...filhos.filter(f => f != null && f !== false));
+  return e;
+};
+const svg = d => { const s = el("span", { html: `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` }); return s.firstChild; };
+const IC = {
+  estrela:'<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1 6.6 20l1.1-6.1L3.2 9.6l6.1-.8z"/>',
+  copiar:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  ok:'<path d="M5 13l4.5 4.5L19.5 7"/>',
+  whatsapp:'<path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M8.5 10.5h7M8.5 13.8h4.5"/>',
+  equipe:'<circle cx="9" cy="8.5" r="3.3"/><path d="M3 19.5c.5-3.6 2.8-5.4 6-5.4s5.500 1.800 6 5.400"/><path d="M15.500 5.500a3.200 3.200 0 0 1 0 6M17.500 14.500c2 .6 3.200 2.300 3.500 5"/>',
+  recuperacao:'<path d="M4.500 12a7.500 7.500 0 1 0 2.600-5.700L4 9"/><path d="M4 4.500V9h4.500"/><path d="M12 8v4.300l2.800 1.700"/>',
+  gestor:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+  google:'<path d="M4 5h16v11H11l-4.500 4v-4H4z"/><path d="M12 7.600l.9 1.900 2.100.2-1.600 1.400.5 2-1.900-1-1.900 1 .5-2L9 9.700l2.100-.2z" stroke-width="1.400"/>'
+};
+
+/* ---------- memória no navegador ---------- */
+const CHAVE = "kit-atendimento-que-fecha";
+const padrao = { campos:{}, fav:[], opcao:{}, checks:{}, linhas:[], aba:"whatsapp" };
+let st = { ...padrao };
+try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && typeof g === "object") st = { ...padrao, ...g }; } catch (e) {}
+let avisouMemoria = false;
+const salvar = () => {
+  try { localStorage.setItem(CHAVE, JSON.stringify(st)); }
+  catch (e) { if (!avisouMemoria) { avisouMemoria = true; toast("Este navegador não está salvando os dados. Saia da aba anônima."); } }
+};
+const extras = {};               // valor, data, produto...: valem só até fechar a página
+const FIXOS = ["seu nome", "empresa", "cliente"];
+const RE = /\[([^\[\]]+)\]/g;
+/* troca "Obrigado" e "eu mesmo" pela forma feminina quando a pessoa escolhe "Obrigada" */
+const textoDe = t => st.fala === "a" ? t.replace(/\b(obrigad)o\b/gi, "$1a").replace(/\b(eu mesm)o\b/gi, "$1a") : t;
+const valorDe = n => ((FIXOS.includes(n) ? st.campos[n] : extras[n]) || "").trim();
+
+/* ---------- índice ---------- */
+const semAcento = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const scripts = [];
+KIT.forEach(c => c.itens.forEach(i => { if (i.textos) {
+  i.cat = c; scripts.push(i);
+  i.base = semAcento([i.titulo, i.grupo || "", i.busca || "", c.nome].join(" "));
+  i.corpos = i.textos.map(t => semAcento(t[0] + " " + t[1]));
+}}));
+st.fav = st.fav.filter(id => scripts.some(s => s.id === id));
+
+/* ---------- aviso flutuante ---------- */
+let tToast;
+function toast(msg, acao, fn) {
+  const t = $("#toast"); clearTimeout(tToast);
+  t.replaceChildren(el("span", {}, msg));
+  if (acao) t.append(el("button", { type:"button", onclick:() => { t.classList.remove("vis"); fn(); } }, acao));
+  t.classList.add("vis");
+  tToast = setTimeout(() => { t.classList.remove("vis"); setTimeout(() => { if (!t.classList.contains("vis")) t.replaceChildren(); }, 250); }, acao ? 6000 : 2600);
+}
+
+/* ---------- copiar ---------- */
+async function copiar(txt) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
+  }
+  const foco = document.activeElement;
+  const a = el("textarea", { readonly:true, style:"position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px" });
+  a.value = txt; document.body.append(a); a.focus({ preventScroll:true }); a.select(); a.setSelectionRange(0, txt.length);
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+  a.remove(); if (foco && foco.focus) foco.focus({ preventScroll:true });
+  return ok;
+}
+
+/* ---------- cartão de script ---------- */
+let vivos = [];   // cartões na tela, atualizados quando um campo muda
+function irParaCampo(n) {
+  const c = document.querySelector(`[data-campo="${n}"]`);
+  c.scrollIntoView({ block:"center" }); c.focus({ preventScroll:true });
+}
+function cartao(s, mostraOnde, opcaoForcada) {
+  let op = opcaoForcada != null ? opcaoForcada : (st.opcao[s.id] || 0);
+  if (!s.textos[op]) op = 0;
+  const msg = el("div", { class:"msg" });
+  const areaExtras = el("div", { class:"extras" });
+  const aviso = el("p", { class:"aviso", hidden:true });
+  const rotulo = el("span", {}, "Copiar");
+  const btn = el("button", { type:"button", class:"copiar", "aria-label":"Copiar: " + s.titulo }, svg(IC.copiar), rotulo);
+  let tBtn;
+  const zerar = () => { clearTimeout(tBtn); btn.classList.remove("feito"); btn.firstChild.replaceWith(svg(IC.copiar)); rotulo.textContent = "Copiar"; };
+
+  const pintar = () => {
+    msg.replaceChildren();
+    const t = textoDe(s.textos[op][1]); let fim = 0;
+    for (const m of t.matchAll(RE)) {
+      msg.append(t.slice(fim, m.index)); fim = m.index + m[0].length;
+      const n = m[1], v = valorDe(n);
+      const a = { class:"v " + (v ? "ok" : "falta") };
+      if (FIXOS.includes(n)) {
+        Object.assign(a, { role:"button", tabindex:"0", "aria-label":(v || n) + ", tocar para editar", onclick:() => irParaCampo(n),
+          onkeydown:e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); irParaCampo(n); } } });
+      }
+      msg.append(el("span", a, v || m[0]));
+    }
+    msg.append(t.slice(fim));
+    aviso.hidden = true;
+  };
+  const montarExtras = () => {
+    const nomes = [...new Set([...s.textos[op][1].matchAll(RE)].map(m => m[1]))].filter(n => !FIXOS.includes(n));
+    areaExtras.replaceChildren(...nomes.map(n => {
+      const i = el("input", { "data-extra":n, autocomplete:"off", placeholder:EXEMPLOS[n] ? "Ex.: " + EXEMPLOS[n] : "" });
+      i.value = extras[n] || "";
+      i.addEventListener("input", () => {
+        extras[n] = i.value;
+        document.querySelectorAll("[data-extra]").forEach(o => { if (o !== i && o.dataset.extra === n) o.value = i.value; });
+        vivos.forEach(f => f());
+      });
+      return el("label", {}, n[0].toUpperCase() + n.slice(1), i);
+    }));
+    areaExtras.hidden = !nomes.length;
+  };
+
+  btn.addEventListener("click", async () => {
+    const faltam = new Set();
+    const txt = textoDe(s.textos[op][1]).replace(RE, (m, n) => { const v = valorDe(n); if (!v) faltam.add(n); return v || m; });
+    if (await copiar(txt)) {
+      zerar(); btn.classList.add("feito"); btn.firstChild.replaceWith(svg(IC.ok)); rotulo.textContent = "Copiado!";
+      tBtn = setTimeout(zerar, 2400);
+      const f = [...faltam];
+      aviso.hidden = !f.length;
+      aviso.textContent = f.length ? "Antes de enviar, complete: " + f.join(", ") + "." : "";
+      toast(f.length ? "Copiado. Faltou preencher: " + f.join(", ") : "Copiado! Agora é só colar na conversa.");
+    } else {
+      const r = document.createRange(); r.selectNodeContents(msg);
+      const g = getSelection(); g.removeAllRanges(); g.addRange(r);
+      toast("O texto foi selecionado. Toque nele e escolha Copiar.");
+    }
+  });
+
+  const vars = el("div", { class:"vars", role:"group", "aria-label":"Opções de texto" });
+  s.textos.forEach((t, i) => vars.append(el("button", { type:"button", "aria-pressed":String(i === op), onclick:() => {
+    op = i; st.opcao[s.id] = i; salvar();
+    [...vars.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    zerar(); pintar(); montarExtras();
+  } }, t[0])));
+
+  const eFav = () => st.fav.includes(s.id);
+  const fav = el("button", { type:"button", class:"fav" }, svg(IC.estrela));
+  const pintarFav = () => { fav.setAttribute("aria-pressed", String(eFav())); fav.setAttribute("aria-label", "Favoritar: " + s.titulo); };
+  const alternar = () => {
+    const i = st.fav.indexOf(s.id); i < 0 ? st.fav.push(s.id) : st.fav.splice(i, 1);
+    salvar(); pintarFav(); contarFav();
+    if (modo === "fav") desenhar();
+  };
+  fav.addEventListener("click", () => { alternar(); eFav() ? toast("Salvo nos favoritos") : toast("Saiu dos favoritos", "Desfazer", alternar); });
+  pintarFav();
+
+  pintar(); montarExtras(); vivos.push(pintar);
+  return el("article", { class:"cartao " + (s.classe || "") + (s.cat.aba === "google" ? " do-google" : "") },
+    el("div", { class:"cab" }, el("div", {}, mostraOnde && el("p", { class:"onde" }, s.cat.nome), el("h3", {}, s.titulo)), fav),
+    s.quando && el("p", { class:"quando" }, s.quando),
+    s.textos.length > 1 && vars, msg, areaExtras,
+    el("div", { class:"pe" }, btn, aviso));
+}
+const contarFav = () => { $("#n-fav").textContent = st.fav.length; };
+
+/* ---------- outros blocos ---------- */
+const doisDig = n => String(n).padStart(2, "0");
+const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${doisDig(d.getMonth() + 1)}-${doisDig(d.getDate())}`; };
+const periodo = p => p === "dia" ? hojeISO() : p === "mes" ? hojeISO().slice(0, 7) : "fixo";
+const nomePeriodo = p => p === "dia" ? new Date().toLocaleDateString("pt-BR", { weekday:"long", day:"numeric", month:"long" })
+  : p === "mes" ? new Date().toLocaleDateString("pt-BR", { month:"long", year:"numeric" }) : "";
+
+const BLOCOS = {
+  titulo:i => el("div", { class:"sub inteiro" }, el("h3", {}, i.titulo), i.texto && el("p", {}, i.texto)),
+  passos:i => el("section", { class:"bloco" }, el("h3", {}, i.titulo),
+    el("ol", { class:"passos" }, ...i.itens.map(p => el("li", {}, el("span", { class:"t" }, p[0]), el("div", { html:p[1] }))))),
+  dicas:i => el("section", { class:"bloco " + (i.classe || "") }, el("h3", {}, i.titulo),
+    el("ul", { class:"dicas" }, ...i.itens.map(d => el("li", { html:d })))),
+  pares:i => el("section", { class:"bloco inteiro" }, el("h3", {}, i.titulo),
+    el("div", { class:"pares" }, el("div", { class:"par titulos" }, el("div", { class:"nao" }, "✕ Proibida"), el("div", { class:"sim" }, "✓ Encanta")),
+      ...i.itens.map(p => el("div", { class:"par" }, el("div", { class:"nao" }, p[0]), el("div", { class:"sim" }, p[1]))))),
+  numeros:i => el("section", { class:"bloco inteiro" }, el("h3", {}, i.titulo), el("p", {}, i.texto),
+    el("ol", { class:"numeros" }, ...i.itens.map((n, k) => el("li", {}, el("span", { class:"n", "aria-hidden":"true" }, k + 1),
+      el("div", {}, el("h4", {}, n[0]), el("p", {}, n[1]), el("p", {}, el("strong", {}, "O que fazer: "), n[2])))))),
+  lista:i => {
+    const p = periodo(i.periodo);
+    let c = st.checks[i.id];
+    if (!c || c.p !== p) c = { p, on:[] };
+    const conta = el("span", { class:"conta" }), barra = el("div", { class:"barra", "aria-hidden":"true" }, el("i"));
+    const caixas = i.itens.map((t, k) => { const x = el("input", { type:"checkbox" }); x.checked = c.on.includes(k);
+      x.addEventListener("change", () => { c.on = caixas.flatMap((b, j) => b.checked ? [j] : []); st.checks[i.id] = c; salvar(); pinta();
+        if (x.checked && c.on.length === caixas.length) toast(i.titulo + ": tudo feito!"); });
+      return x; });
+    const pinta = () => { const n = c.on.length, t = caixas.length; conta.textContent = `${n} de ${t}`;
+      barra.firstChild.style.transform = `scaleX(${n / t})`; barra.classList.toggle("cheia", n === t); };
+    pinta();
+    const quando = nomePeriodo(i.periodo);
+    return el("section", { class:"bloco" + (i.periodo === "dia" ? "" : " inteiro") + (i.id === "c-reputacao" ? " do-google" : "") },
+      el("div", { class:"lista-cab" }, el("h3", {}, i.titulo), conta),
+      (i.texto || quando) && el("p", { class:"quando" }, [quando && quando[0].toUpperCase() + quando.slice(1) + ".", i.texto].filter(Boolean).join(" ")),
+      barra,
+      el("ul", { class:"lista" }, ...i.itens.map((t, k) => el("li", {}, el("label", {}, caixas[k], el("span", { html:t }))))),
+      el("button", { type:"button", class:"leve", onclick:() => {
+        if (!c.on.length) return;
+        const antes = c.on; const por = v => { c.on = v; caixas.forEach((b, j) => b.checked = v.includes(j)); st.checks[i.id] = c; salvar(); pinta(); };
+        por([]); toast("Lista desmarcada", "Desfazer", () => por(antes));
+      } }, "Desmarcar tudo"));
+  },
+  tabela:i => {
+    const corpo = el("div", { class:"linhas" }), cab = el("div", { class:"tab-cab", "aria-hidden":"true" }, ...["Nome","Data","Etapa","Próxima mensagem"].map(t => el("span", {}, t)));
+    const pinta = () => {
+      cab.style.display = st.linhas.length ? "" : "none";
+      if (!st.linhas.length) { corpo.replaceChildren(el("p", { class:"vazio" }, el("b", {}, "Ninguém na lista ainda. "), "Comece por quem pediu preço esta semana e não respondeu.")); return; }
+      corpo.replaceChildren(...st.linhas.map(l => {
+        const liga = (c, k) => { c.value = l[k] || ""; c.addEventListener("input", () => { l[k] = c.value; salvar(); }); return c; };
+        const campo = (t, c) => el("label", {}, el("span", {}, t), c);
+        const sel = el("select", {}, ...i.etapas.map(e => el("option", {}, e)));
+        if (!i.etapas.includes(l.etapa)) l.etapa = i.etapas[0];
+        return el("div", { class:"linha", role:"group", "aria-label":"Cliente em acompanhamento" },
+          campo("Nome", liga(el("input", { autocomplete:"off", autocapitalize:"words" }), "nome")),
+          campo("Data", liga(el("input", { type:"date" }), "data")),
+          campo("Etapa", liga(sel, "etapa")),
+          campo("Próxima mensagem", liga(el("textarea", { rows:"2" }), "prox")),
+          el("button", { type:"button", class:"leve apagar", "aria-label":"Apagar " + (l.nome || "linha"), onclick:() => {
+            const p = st.linhas.indexOf(l); st.linhas.splice(p, 1); salvar(); pinta();
+            toast("Linha apagada", "Desfazer", () => { st.linhas.splice(p, 0, l); salvar(); pinta(); });
+          } }, "Apagar"));
+      }));
+    };
+    pinta();
+    return el("section", { class:"bloco inteiro" }, el("h3", {}, i.titulo), el("p", {}, i.texto), cab, corpo,
+      el("div", { class:"acoes" }, el("button", { type:"button", class:"copiar", onclick:() => {
+        st.linhas.push({ nome:"", data:hojeISO(), etapa:i.etapas[0], prox:"" }); salvar(); pinta();
+        corpo.lastElementChild.querySelector("input").focus();
+      } }, "Adicionar cliente")));
+  }
+};
+
+/* ---------- telas ---------- */
+let modo = "aba", filtro = "", diaDaTela = hojeISO();
+const main = $("#main"), busca = $("#busca");
+const abre = (t, p) => el("header", { class:"abre" }, el("h2", {}, t), p && el("p", {}, p));
+
+function desenhar() {
+  vivos = []; diaDaTela = hojeISO();
+  const termo = semAcento(busca.value.trim());
+  const cat = KIT.find(c => c.aba === st.aba) || KIT[0];
+  $("#limpar").hidden = !busca.value;
+  $("#ver-fav").setAttribute("aria-pressed", String(modo === "fav" && !termo));
+  document.body.classList.toggle("e-google", !termo && modo === "aba" && cat.aba === "google");
+  document.querySelectorAll("#nav button").forEach(b => b.setAttribute("aria-current", String(!termo && modo === "aba" && b.dataset.aba === cat.aba)));
+
+  if (termo) {
+    const ps = termo.split(/\s+/);
+    const achados = scripts.map(s => {
+      if (!ps.every(p => s.base.includes(p) || s.corpos.some(c => c.includes(p)))) return null;
+      const noTitulo = ps.every(p => s.base.includes(p));
+      const k = noTitulo ? -1 : s.corpos.findIndex(c => ps.every(p => c.includes(p) || s.base.includes(p)));
+      return { s, k: k < 0 ? null : k, peso: noTitulo ? 0 : 1 };
+    }).filter(Boolean).sort((a, b) => a.peso - b.peso);
+    const n = achados.length;
+    main.replaceChildren(abre(n ? (n === 1 ? "1 script encontrado" : n + " scripts encontrados") : "Nada com essa palavra"),
+      n ? el("div", { class:"grade" }, ...achados.map(a => cartao(a.s, true, a.k)))
+        : el("p", { class:"vazio" }, "Tente uma palavra mais curta, como ", el("b", {}, "preço"), ", ", el("b", {}, "atraso"), " ou ", el("b", {}, "avaliação"), "."));
+    return;
+  }
+  if (modo === "fav") {
+    const l = scripts.filter(s => st.fav.includes(s.id));
+    main.replaceChildren(abre("Favoritos", l.length ? "Os scripts que você mais usa, em um lugar só." : ""),
+      l.length ? el("div", { class:"grade" }, ...l.map(s => cartao(s, true)))
+        : el("p", { class:"vazio" }, el("b", {}, "Você ainda não tem favoritos. "), "Toque na estrela de um script para guardar aqui."));
+    return;
+  }
+  const cab = cat.selo ? el("header", { class:"abre painel-google" }, el("span", { class:"selo" }, cat.selo), el("h2", {}, cat.nome), el("p", {}, cat.intro)) : abre(cat.nome, cat.intro);
+  const partes = [cab];
+  if (cat.filtros) {
+    if (!cat.filtros.includes(filtro)) filtro = "";
+    partes.push(el("div", { class:"filtros", role:"group", "aria-label":"Filtrar por momento" }, ...["", ...cat.filtros].map(f =>
+      el("button", { type:"button", "aria-pressed":String(f === filtro), onclick:() => { filtro = f; desenhar(); [...document.querySelectorAll(".filtros button")].find(b => b.getAttribute("aria-pressed") === "true").focus({ preventScroll:true }); } }, f || "Todos"))));
+  }
+  partes.push(el("div", { class:"grade" }, ...cat.itens.filter(i => !cat.filtros || !filtro || i.grupo === filtro)
+    .map(i => { if (i.textos) return cartao(i); const b = BLOCOS[i.tipo](i); if (cat.aba === "google") b.classList.add("do-google"); return b; })));
+  main.replaceChildren(...partes);
+}
+const subir = () => { const y = main.getBoundingClientRect().top + scrollY - $(".busca").offsetHeight - 24; if (scrollY > y) scrollTo(0, Math.max(0, y)); };
+const mostrar = () => { const y = main.getBoundingClientRect().top + scrollY - $(".busca").offsetHeight - 24; scrollTo(0, Math.max(0, y)); };
+
+KIT.forEach(c => $("#nav").append(el("button", { type:"button", "data-aba":c.aba, onclick:() => {
+  modo = "aba"; st.aba = c.aba; filtro = ""; busca.value = ""; salvar(); desenhar(); mostrar(); main.focus({ preventScroll:true });
+} }, svg(IC[c.aba]), el("span", { class:"curto" }, c.curto), el("span", { class:"longo" }, c.nome))));
+
+$("#ver-fav").addEventListener("click", () => { modo = modo === "fav" && !busca.value ? "aba" : "fav"; busca.value = ""; desenhar(); mostrar(); });
+let tBusca;
+busca.addEventListener("input", () => { clearTimeout(tBusca); tBusca = setTimeout(() => { desenhar(); busca.value.trim() ? mostrar() : subir(); }, 120); });
+busca.addEventListener("keydown", e => { if (e.key === "Enter") busca.blur(); });
+$("#limpar").addEventListener("click", () => { busca.value = ""; desenhar(); subir(); busca.focus({ preventScroll:true }); });
+
+document.querySelectorAll("[data-campo]").forEach(i => {
+  i.value = st.campos[i.dataset.campo] || "";
+  i.addEventListener("input", () => { st.campos[i.dataset.campo] = i.value; salvar(); vivos.forEach(f => f()); });
+  i.addEventListener("keydown", e => { if (e.key === "Enter") i.blur(); });
+});
+const pintarFala = () => document.querySelectorAll("[data-fala]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.fala === (st.fala || "o"))));
+document.querySelectorAll("[data-fala]").forEach(b => b.addEventListener("click", () => { st.fala = b.dataset.fala; salvar(); pintarFala(); vivos.forEach(f => f()); }));
+pintarFala();
+$("#novo-cliente").setAttribute("aria-label", "Limpar dados deste cliente");
+$("#novo-cliente").addEventListener("click", () => {
+  st.campos.cliente = ""; $("#f-cliente").value = ""; for (const k in extras) delete extras[k];
+  document.querySelectorAll("[data-extra]").forEach(o => o.value = "");
+  salvar(); vivos.forEach(f => f()); $("#f-cliente").focus();
+});
+/* virou o dia com a página aberta: checklists recomeçam */
+document.addEventListener("visibilitychange", () => { if (!document.hidden && diaDaTela !== hojeISO()) desenhar(); });
+
+contarFav(); desenhar();
+})();
+</script>
+<!-- Fonte dos títulos (Bricolage Grotesque, licença livre OFL). Não precisa mexer. -->
+<style>@font-face{font-family:"Kit Titulo";font-weight:100 900;src:url(data:font/woff2;base64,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) format("woff2")}</style>
+</body>
+</html>
