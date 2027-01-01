@@ -880,7 +880,7 @@ function telaInicio() {
     el("section", { class:"hero" }, el("div", { class:"agua", "aria-hidden":"true" }, "FECHA"), el("span", { html:BALOES }).firstChild,
       el("div", { class:"hero-pe" }, el("h2", {}, "O que o cliente disse?"), el("button", { type:"button", class:"preto", onclick:buscar }, "Achar resposta"))),
     ini && liberado(ini.cat) && !st.semInicio && feitos < ini.itens.length && el("section", { class:"inicio", "aria-label":"Primeiros passos" }, el("ul", { class:"falas" }, linhaIni)),
-    el("div", { class:"nums" }, numero("conversas", "Situações", scripts.filter(s => liberado(s.cat)).length, "buscar"), numero("copiar", "Usadas", todas.length, "usados"), numero("estrela", "Favoritas", favVisiveis().length, "favoritos")),
+    el("div", { class:"nums" }, numero("conversas", "Respostas", scripts.filter(s => liberado(s.cat)).reduce((n, s) => n + s.textos.length + (s.curta ? 1 : 0), 0), "buscar"), numero("copiar", "Usadas", todas.length, "usados"), numero("estrela", "Favoritas", favVisiveis().length, "favoritos")),
     lista.length && el("section", { class:"grupo" }, el("div", { class:"sec-cab" }, el("h2", {}, usados ? "Mais usadas" : "Comece por estas"), verMais("Ver todas", usados ? "usados" : "buscar")), el("ul", { class:"falas" }, ...lista.map(s => fala(s)))),
     el("section", { class:"grupo" }, el("div", { class:"sec-cab" }, el("h2", {}, "Categorias")),
       el("div", { class:"cats" }, ...CATS.map(([a, n, ic]) => {
