@@ -999,6 +999,22 @@ const capaDe = p => p.capa ? el("div", { class:"capa foto", "aria-hidden":"true"
   : el("div", { class:"capa " + p.capa_cor, "aria-hidden":"true" }, el("span", {}, p.capa_titulo), icone(IC[p.capa_icone] ? p.capa_icone : "livro"));
 const precoDe = p => el("strong", {}, el("small", {}, "R$"), " " + reais(p.preco));
 
+/* revisão: mostra a compra inteira sem cobrar; o servidor só aceita de um acesso de teste */
+const passeTeste = () => passes.find(p => p.teste);
+async function simular(dados, b) {
+  b.disabled = true;
+  try { const { status, d } = await chamar("simular", { token:passeTeste().token, ...dados }); if (status !== 200) throw 0; guardarPasse({ ...d, token:passeTeste().token }); return true; }
+  catch (e) { toast("Não consegui simular agora. Tente de novo."); b.disabled = false; }
+}
+const faixaTeste = () => !!passeTeste() && el("section", { class:"espera" }, el("b", {}, "Modo de revisão"), "Só você vê a loja assim. Nada é cobrado.", MEUS.some(m => m.em) && el("div", {}, el("button", { type:"button", onclick:async e => { if (await simular({ limpar:true }, e.currentTarget)) { ir("loja"); desenhar(); toast("Compras de teste apagadas."); } } }, "Apagar compras de teste")));
+function telaSimula(p) {
+  return [corpo(el("div", { class:"res-topo" }, botaoVolta("p/" + p.id), el("p", {}, "Simulação"), el("span", { style:"width:48px" })),
+    el("section", { class:"espera", style:"margin-top:14px" }, el("b", {}, "Aqui entra a página da Kiwify"), "O cliente preenche os dados e paga lá. Depois volta para cá sozinho."),
+    el("section", { class:"pd", style:"margin-top:12px" }, capaDe(p), el("div", {}, el("h2", {}, p.nome), el("div", { class:"pg" }, precoDe(p)))),
+    el("button", { type:"button", class:"bm larga", style:"width:100%;margin-top:14px", onclick:async e => { if (await simular({ produto:p.id }, e.currentTarget)) { ir("meus"); desenhar(); toast("Pagamento confirmado! " + p.nome + " já é seu."); } } }, "Simular pagamento aprovado"),
+    el("button", { type:"button", class:"bm c larga", style:"width:100%;margin-top:10px", onclick:() => { ir("p/" + p.id); toast("Sem pagamento, o produto continua bloqueado."); } }, "Voltar sem pagar"))];
+}
+
 /* a compra leva um código até a Kiwify; o segredo fica aqui e só abre o produto depois do pagamento confirmado */
 const pendentes = () => (st.compras || []).filter(c => Date.now() - c.em < 7 * 864e5);
 async function comprar(p, b) {
@@ -1031,14 +1047,14 @@ const abasLoja = r => el("div", { class:"abas2", role:"group", "aria-label":"Loj
 const espera = () => { const l = pendentes().filter(c => !meu(c.produto) && produto(c.produto)); return l.length > 0 && el("section", { class:"espera" }, el("b", {}, l.length === 1 ? "Você começou a comprar: " + produto(l[0].produto).nome : "Você tem compras começadas"), "Se já pagou, o produto aparece aqui sozinho assim que a confirmação chegar.",
   el("div", {}, el("button", { type:"button", onclick:() => verCompras(true) }, "Já paguei, conferir"), el("button", { type:"button", onclick:() => { st.compras = []; salvar(); desenhar(); } }, "Não comprei"))); };
 const botaoCompra = (p, classe) => {
-  const b = meu(p.id) ? el("button", { type:"button", class:classe, onclick:() => ir("meus") }, "Já é seu. Abrir") : p.link_compra ? el("button", { type:"button", class:classe }, "Quero adquirir") : el("button", { type:"button", class:classe, disabled:true }, "Em breve");
-  if (!meu(p.id) && p.link_compra) b.addEventListener("click", () => comprar(p, b));
+  const b = meu(p.id) ? el("button", { type:"button", class:classe, onclick:() => ir("meus") }, "Já é seu. Abrir") : passeTeste() ? el("button", { type:"button", class:classe, onclick:() => ir("simula/" + p.id) }, "Quero adquirir") : p.link_compra ? el("button", { type:"button", class:classe }, "Quero adquirir") : el("button", { type:"button", class:classe, disabled:true }, "Em breve");
+  if (!meu(p.id) && p.link_compra && !passeTeste()) b.addEventListener("click", () => comprar(p, b));
   return b;
 };
 function telaLoja() {
   const l = LOJA.filter(p => p.status !== "rascunho" && !meu(p.id));
   return [corpo(el("section", { class:"lj" }, el("h1", { html:"Amplie seu <em>atendimento</em>" }), el("p", {}, "Conheça ferramentas práticas que ajudam você e sua equipe a atender melhor, recuperar oportunidades e construir relacionamentos mais fortes com seus clientes.")),
-    abasLoja("loja"), espera(),
+    abasLoja("loja"), faixaTeste(), espera(),
     l.length ? el("div", { class:"vitrine" }, ...l.map(p => el("section", { class:"pd" }, capaDe(p), el("div", {}, el("h2", {}, el("button", { type:"button", onclick:() => ir("p/" + p.id) }, p.nome)), el("p", {}, p.curta),
       el("div", { class:"pg" }, precoDe(p), el("button", { type:"button", "aria-label":"Ver detalhes: " + p.nome, onclick:() => ir("p/" + p.id) }, "Ver detalhes"))), botaoCompra(p, "bm larga"))))
       : el("p", { class:"vazio" }, "Você já tem tudo o que está na loja. Novidades aparecem aqui."))];
@@ -1057,7 +1073,7 @@ async function abrirPdf(p, b, baixar) {
   b.disabled = true; b.lastChild.textContent = "Abrindo...";
   try {
     const d = await (await fetch(API_GUIA, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ token:passe.token, produto:p.id }) })).json();
-    if (d.t) location.href = API_GUIA + "?t=" + d.t + (baixar ? "&baixar=1" : ""); else toast("Não consegui abrir o arquivo. Atualize a página e tente de novo.");
+    if (d.t) location.href = API_GUIA + "?t=" + d.t + (baixar ? "&baixar=1" : ""); else toast(d.erro === "arquivo" ? "O PDF deste produto ainda não foi enviado pelo painel." : "Não consegui abrir o arquivo. Atualize a página e tente de novo.");
   } catch (e) { toast("Sem conexão. Tente de novo em instantes."); }
   b.disabled = false; b.lastChild.textContent = nome;
 }
@@ -1067,7 +1083,7 @@ function telaMeus() {
     try { const { status, d } = await chamar("reenviar", { email:m }); toast(status === 200 ? "Se houver compra com esse e-mail, o seu link chega em instantes." : FALHAS[d.erro] || SEM_REDE); } catch (x) { toast(SEM_REDE); } };
   const colar = e => { e.preventDefault(); const m = LINK.exec(link.value); m ? abrirLink(m) : toast("Este não parece ser o link da compra. Copie o link inteiro."); };
   const itens = MEUS.map(m => [m, produto(m.id)]).filter(x => x[1]);
-  return [corpo(el("section", { class:"lj" }, el("h1", { html:"Meus <em>produtos</em>" }), el("p", {}, "Tudo o que você comprou fica aqui.")), abasLoja("meus"), espera(),
+  return [corpo(el("section", { class:"lj" }, el("h1", { html:"Meus <em>produtos</em>" }), el("p", {}, "Tudo o que você comprou fica aqui.")), abasLoja("meus"), faixaTeste(), espera(),
     el("div", { class:"vitrine" }, ...itens.map(([m, p]) => {
       const a = el("button", { type:"button", class:"bm", onclick:() => p.id === "kit" ? ir("") : p.id === "google" ? ir("google") : abrirPdf(p, a) }, el("span", {}, "Abrir"));
       const b = p.pdf && p.id !== "google" && el("button", { type:"button", class:"bm c", "aria-label":"Baixar o PDF: " + p.nome, onclick:() => abrirPdf(p, b, true) }, icone("baixar"), el("span", {}, "PDF"));
@@ -1089,19 +1105,20 @@ function desenhar() {
   if (!acesso) return;
   aberta = null; diaDaTela = hojeISO();
   /* quem só comprou itens da loja começa em Meus produtos */
-  const r = rota() === "" && MEUS.length && !CATS.some(c => abertaPara(c[0])) ? "meus" : rota(), cat = a => KIT.find(c => c.aba === a), prod = (r.match(/^p\/(.+)$/) || [])[1], [, id, op] = r.match(/^s\/([^/]+)(?:\/(\d+))?$/) || [];
+  const r = rota() === "" && MEUS.length && !CATS.some(c => abertaPara(c[0])) ? "meus" : rota(), cat = a => KIT.find(c => c.aba === a), prod = (r.match(/^p\/(.+)$/) || [])[1], sim = (r.match(/^simula\/(.+)$/) || [])[1], [, id, op] = r.match(/^s\/([^/]+)(?:\/(\d+))?$/) || [];
   const s = id && scripts.find(x => x.id === id && liberado(x.cat));
-  $("#topo").replaceChildren(); document.body.classList.toggle("lendo", !!s || !!prod || (r === "google" && !abertaPara("google")));
+  $("#topo").replaceChildren(); document.body.classList.toggle("lendo", !!s || !!prod || !!sim || (r === "google" && !abertaPara("google")));
   main.replaceChildren(...(s ? [corpo(resposta(s, op == null ? null : +op))]
     : r === "whatsapp" ? telaArea(r, "WhatsApp", "O que o cliente disse ou fez? Toque para abrir ou copie direto.", true)
     : r === "recuperacao" ? telaArea(r, "Recuperação", "Para chamar de volta quem sumiu, sem parecer cobrança.", true)
     : r === "equipe" ? telaArea(r, "Equipe", "Atendimento na loja, checklists, treinos e guia do gestor.")
+    : sim && passeTeste() && produto(sim) ? telaSimula(produto(sim))
     : (prod || (r === "google" && !abertaPara("google"))) && produto(prod || "google") && prod !== "kit" ? telaProduto(produto(prod || "google"))
     : r === "loja" ? telaLoja()
     : r === "meus" ? telaMeus()
     : r === "google" ? telaArea(r, "Google 5 Estrelas + Reclamação sem Crise", (cat("google") || {}).intro || "", true)
     : r === "buscar" ? telaBuscar() : r === "usados" ? telaUsados() : r === "favoritos" ? telaFavoritos() : r === "dados" ? telaDados() : telaInicio()));
-  const aba = s ? areaDe(s) : r === "meus" || r === "google" || prod ? "loja" : r;
+  const aba = s ? areaDe(s) : r === "meus" || r === "google" || prod || sim ? "loja" : r;
   document.querySelectorAll("#nav button").forEach(b => b.setAttribute("aria-current", String(b.dataset.r === (["equipe", "loja", "favoritos", "buscar"].includes(aba) ? aba : ""))));
 }
 const montarMenu = () => { AREAS = organizar(); $("#nav").replaceChildren(el("div", {}, ...[["", "inicio", "Início"], ["equipe", "equipe", "Equipe"], ["buscar", "lupa", "Buscar"], ["loja", "sacola", "Loja"], ["favoritos", "estrela", "Favoritos"]]
@@ -1132,7 +1149,7 @@ function somar() {
   const ps = JSON.parse(JSON.stringify(passes)), base = ps[ps.length - 1];
   return { ...base, email:(ps.find(p => !deLink(p.email)) || {}).email || "",
     kit:base.kit.map(c => ps.map(p => p.kit.find(x => x.aba === c.aba)).find(x => x && x.liberado) || c),
-    loja:[...new Map(ps.flatMap(p => p.loja || []).map(x => [x.id, x])).values()], meus:[...new Map(ps.flatMap(p => p.meus || []).map(m => [m.id, m])).values()],
+    loja:[...new Map([...ps].sort((a, b) => !!a.teste - !!b.teste).flatMap(p => p.loja || []).map(x => [x.id, x])).values()], meus:[...new Map(ps.flatMap(p => p.meus || []).map(m => [m.id, m])).values()],
     links:{ kit:ps.map(p => (p.links || {}).kit).find(Boolean) || "", google:ps.map(p => (p.links || {}).google).find(Boolean) || "" } };
 }
 function guardarPasse(d) {

@@ -133,11 +133,31 @@ const faltas = p => [!p.link_compra && "link de compra", !p.kiwify_id && "ID da 
 const SIT = { no_ar:["No ar", ""], em_breve:["Em breve", " n"], rascunho:["Rascunho", " n"] };
 const capaDe = p => { if (p.capa) return el("div", { class:"capa" }, el("img", { src:`${ARQ}?capa=${p.id}&v=${new Date(p.capa).getTime()}`, alt:"" })); const d = el("div", { class:"capa " + p.capa_cor }, el("span", {}, p.capa_titulo)); d.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 24 24" aria-hidden="true">${(ICONES[p.capa_icone] || ICONES.livro)[1]}</svg>`); return d; };
 async function lerLoja() { const d = await api("loja"); prods = d.produtos; vendasKit = d.vendas_kit; }
+/* envia vários PDFs de uma vez; o nome do arquivo diz de qual produto ele é */
+const soLetras = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+function varios() {
+  const f = el("input", { type:"file", accept:"application/pdf,.pdf", multiple:true }), b = el("button", { type:"button", class:"p" }, "Enviar todos"), er = el("p", { class:"er", role:"alert", hidden:true });
+  b.onclick = faz(() => b, async () => {
+    er.hidden = true; const fora = []; let ok = 0;
+    if (!f.files.length) { er.textContent = "Escolha os PDFs primeiro."; er.hidden = false; return; }
+    for (const arq of f.files) {
+      const p = prods.find(x => x.id !== "google" && soLetras(arq.name).startsWith(soLetras(x.nome)));
+      if (!p) { fora.push(arq.name + ": não achei o produto com esse nome"); continue; }
+      b.textContent = "Enviando " + (ok + fora.length + 1) + " de " + f.files.length + "...";
+      try { const r = await fetch(`${ARQ}?produto=${p.id}`, { method:"PUT", headers:{ "Content-Type":"application/pdf", Authorization:"Bearer " + ses.a }, body:arq }), j = await r.json(); r.ok ? ok++ : fora.push(arq.name + ": " + (j.erro === "login" ? "a sessão expirou, entre de novo" : j.erro === "interno" ? "não foi enviado, tente de novo" : j.erro)); }
+      catch (e) { fora.push(arq.name + ": não foi enviado, confira a internet"); }
+    }
+    b.textContent = "Enviar todos";
+    if (ok) { await loja(); toast(ok === 1 ? "1 PDF enviado" : ok + " PDFs enviados"); }
+    if (fora.length) { const e = document.querySelector("#varios .er") || er; e.textContent = fora.join(". ") + "."; e.hidden = false; }
+  });
+  return el("section", { class:"c", id:"varios" }, el("h3", {}, "Enviar os PDFs de uma vez"), el("label", {}, "Escolha os arquivos", el("small", {}, "Não mude o nome deles. É por ele que cada PDF vai para o produto certo."), f), er, b);
+}
 async function loja() {
   if (!prods.length) m.replaceChildren(el("p", {}, "Carregando a loja..."));
   try { await lerLoja(); } catch (e) { if (e.message) m.replaceChildren(el("p", { class:"er" }, e.message)); return; }
   if (aba !== "loja") return;
-  m.replaceChildren(el("div", { class:"lin" }, el("h2", {}, "Loja"), el("button", { type:"button", onclick:() => produto() }, "Cadastrar produto")), el("p", { class:"aj", style:"margin-top:6px" }, `Atendimento que Fecha: ${vendasKit} ${vendasKit === 1 ? "venda" : "vendas"} pela Kiwify.`),
+  m.replaceChildren(el("div", { class:"lin" }, el("h2", {}, "Loja"), el("button", { type:"button", onclick:() => produto() }, "Cadastrar produto")), el("p", { class:"aj", style:"margin-top:6px" }, `Atendimento que Fecha: ${vendasKit} ${vendasKit === 1 ? "venda" : "vendas"} pela Kiwify.`), varios(),
     ...prods.map(p => { const f = faltas(p); return el("section", { class:"c" }, el("div", { class:"pq" }, capaDe(p), el("div", {}, el("h3", {}, p.nome), el("p", {}, `${dinheiro(p.preco)} · ${p.vendas} ${p.vendas === 1 ? "venda" : "vendas"}${p.estornos ? ` · ${p.estornos} com estorno` : ""}`),
       el("div", { class:"tags" }, el("span", { class:"tag" + SIT[p.status][1] }, SIT[p.status][0])), p.status !== "no_ar" && f.length > 0 && el("p", { class:"aj" }, "Falta: " + f.join(", ") + "."))), el("div", { class:"ac" }, el("button", { type:"button", onclick:() => produto(p) }, "Editar"))); }));
 }

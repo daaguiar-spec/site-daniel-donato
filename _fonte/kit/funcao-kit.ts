@@ -1,5 +1,5 @@
 // Atendimento que Fecha: recebe as vendas da Kiwify, confere o acesso e entrega os textos.
-// Rotas: /kiwify (webhook) · /entrar · /conteudo · /sair · /reenviar · /intencao e /compra (loja) · /painel (só administrador)
+// Rotas: /kiwify (webhook) · /entrar · /conteudo · /sair · /reenviar · /intencao e /compra (loja) · /simular (acesso de revisão) · /painel (só administrador)
 import postgres from "npm:postgres@3.4.5";
 
 const env = (k: string) => Deno.env.get(k) || "";
@@ -128,14 +128,15 @@ async function pacote(c: R, versao?: string) {
       (select a.atualizado_em from kit_arquivos a where a.id = 'c:' || p.id) capa, exists (select 1 from kit_arquivos a where a.id = 'p:' || p.id) pdf
     from kit_produtos p order by p.ordem, p.nome`]);
   const meus = [...new Set([c.kit && "kit", c.google && "google", ...Object.keys(c.compras)].filter(Boolean))].map(id => ({ id, em: c.compras[id as string] || null }));
-  const loja = todos.filter(p => p.status !== "rascunho" || meus.some(m => m.id === p.id)).map(p => ({ ...p, id: p.id as string, link_compra: p.status === "no_ar" ? p.link_compra : "", atualizado_em: undefined, capa: p.capa ? p.capa.getTime() : 0 }));
+  const teste = !!c.teste;
+  const loja = todos.filter(p => teste || p.status !== "rascunho" || meus.some(m => m.id === p.id)).map(p => ({ ...p, id: p.id as string, status: teste ? "no_ar" : p.status, link_compra: !teste && p.status === "no_ar" ? p.link_compra : "", atualizado_em: undefined, capa: p.capa ? p.capa.getTime() : 0 }));
   const links = { kit: cfg.link_kit || "", google: loja.find(p => p.id === "google")?.link_compra || "" };
-  const v = (await sha(JSON.stringify([r.atualizado_em, c.kit, c.google, links.kit, loja, meus]))).slice(0, 24);
+  const v = (await sha(JSON.stringify([r.atualizado_em, c.kit, c.google, links.kit, loja, meus, teste]))).slice(0, 24);
   if (versao === v) return { ok: true, igual: true, email: c.email };
   const kit = r.dados.kit.map((k: R) => (k.aba === "google" ? c.google : c.kit) ? { ...k, liberado: true }
     : { aba: k.aba, nome: k.nome, curto: k.curto, selo: k.selo, intro: k.intro, liberado: false,
         itens: k.itens.filter((i: R) => i.textos).map((i: R) => ({ id: i.id, titulo: i.titulo, busca: i.busca, textos: [] })) });
-  return { ok: true, email: c.email, versao: v, links, kit, loja, meus, exemplos: r.dados.exemplos };
+  return { ok: true, email: c.email, versao: v, links, kit, loja, meus, teste, exemplos: r.dados.exemplos };
 }
 async function daSessao(token: unknown) {
   if (!/^[0-9a-f]{64}$/.test(String(token))) return undefined;
@@ -184,6 +185,19 @@ async function compra(b: R): Promise<[number, R]> {
   const [u] = await sql`update kit_intencoes set usado_em = now() where id = ${id} and usado_em is null returning id`;
   if (!u) return [404, { erro: "nao_existe" }];
   return [200, { ...await abrirSessao(c!), pago: true, produto: i.produto }];
+}
+/* revisão: compra de mentira, aceita só de um acesso marcado como teste no banco */
+async function simular(b: R): Promise<[number, R]> {
+  const c = await daSessao(b.token);
+  if (!c || !c.teste || !ativo(c)) return [403, { erro: "inativo" }];
+  if (b.limpar) await sql`delete from kit_pedidos where comprador_id = ${c.id} and order_id like 'teste-%'`;
+  else {
+    const [p] = await sql`select id from kit_produtos where id = ${txt(b.produto, 40)}`;
+    if (!p) return [404, { erro: "produto" }];
+    await sql`insert into kit_pedidos (order_id, comprador_id, item, status) values (${"teste-" + c.id}, ${c.id}, ${p.id}, 'pago') on conflict (order_id, item) do nothing`;
+  }
+  const [n] = await sql`${COMPRADOR} where w.id = ${c.id}`;
+  return [200, await pacote(n)];
 }
 async function reenviar(b: R, ip: string): Promise<[number, R]> {
   const email = normEmail(b.email), kE = "r:" + email, kI = "ri:" + ip;
@@ -237,8 +251,8 @@ async function painel(req: Request, b: R): Promise<[number, R]> {
     }
     case "loja": return [200, { produtos: await sql`
       select p.*, (select a.atualizado_em from kit_arquivos a where a.id = 'c:' || p.id) capa, (select a.atualizado_em from kit_arquivos a where a.id = 'p:' || p.id) pdf,
-        (select count(*)::int from kit_pedidos x where x.item = p.id and x.status = 'pago') vendas, (select count(*)::int from kit_pedidos x where x.item = p.id and x.status <> 'pago') estornos
-      from kit_produtos p order by p.ordem, p.nome`, vendas_kit: (await sql`select count(*)::int n from kit_pedidos where item = 'kit' and status = 'pago'`)[0].n }];
+        (select count(*)::int from kit_pedidos x where x.item = p.id and x.status = 'pago' and x.order_id not like 'teste-%') vendas, (select count(*)::int from kit_pedidos x where x.item = p.id and x.status <> 'pago') estornos
+      from kit_produtos p order by p.ordem, p.nome`, vendas_kit: (await sql`select count(*)::int n from kit_pedidos where item = 'kit' and status = 'pago' and order_id not like 'teste-%'`)[0].n }];
     case "produto_salvar": {
       const pid = String(b.produto || ""), nome = txt(b.nome, 120), link = txt(b.link_compra, 500) || null, kid = txt(b.kiwify_id, 100) || null, status = String(b.status);
       const preco = Math.round(Number(String(b.preco ?? "").replace(/[^0-9,.]/g, "").replace(/\.(?=\d{3})/g, "").replace(",", ".")) * 100);
@@ -329,6 +343,7 @@ Deno.serve(async (req: Request) => {
     if (rota === "reenviar") return resp(...await reenviar(b, ip));
     if (rota === "intencao") return resp(...await intencao(b, ip));
     if (rota === "compra") return resp(...await compra(b));
+    if (rota === "simular") return resp(...await simular(b));
     if (rota === "painel") return resp(...await painel(req, b));
     if (rota === "sair") { if (b.token) await sql`delete from kit_sessoes where token_hash = ${await sha(String(b.token))}`; return resp(200, { ok: true }); }
     if (rota === "conteudo") { const c = await daSessao(b.token); return ativo(c) ? resp(200, await pacote(c!, String(b.versao || ""))) : resp(401, { erro: "inativo" }); }
