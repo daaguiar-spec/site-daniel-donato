@@ -109,10 +109,11 @@ h1.ola{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:750;letter-spacing:-.025em
 @media(max-width:374px){.nome{font-size:1.4rem}.nums svg{display:none}.nums button{padding-left:14px;justify-content:flex-start}.preto{padding:0 13px}}
 
 /* guia em PDF */
-.pdf{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;margin-top:22px;padding:16px;background:var(--papel);border-radius:24px;box-shadow:var(--sombra)}
-.pdf-capa{width:82px;height:116px;padding:12px 9px;border-radius:5px 9px 9px 5px;background:linear-gradient(90deg,rgba(14,15,17,.16),transparent 7%) ,linear-gradient(var(--amarelo) 84%,var(--tinta) 84%);box-shadow:0 8px 16px rgba(28,32,48,.2);font-weight:700;font-size:.9rem;line-height:1.08;letter-spacing:-.03em;color:var(--tinta)}
-.pdf h2{font-size:1.02rem;font-weight:700;line-height:1.25}
-.pdf p{margin:4px 0 12px;font-size:.88rem;line-height:1.4;color:var(--suave)}
+.pdf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:13px;margin-top:11px;padding:11px 12px;background:var(--papel);border-radius:20px}
+.pdf-capa{width:42px;height:58px;padding:7px 5px;border-radius:3px 6px 6px 3px;background:linear-gradient(90deg,rgba(14,15,17,.16),transparent 8%),linear-gradient(var(--amarelo) 84%,var(--tinta) 84%);box-shadow:0 5px 10px rgba(28,32,48,.2);font-weight:700;font-size:.56rem;line-height:1.1;letter-spacing:-.02em;color:var(--tinta)}
+.pdf h2{font-size:.97rem;font-weight:600;line-height:1.28;letter-spacing:-.015em}
+.pdf p{margin-top:3px;font-size:.85rem;line-height:1.35;color:var(--suave)}
+.pdf .preto{min-height:48px;padding:0 15px;font-size:.92rem}
 
 /* linhas: ícone, situação e Copiar */
 .falas{margin-top:10px;display:grid;gap:9px}
@@ -900,6 +901,8 @@ function telaInicio() {
     el("section", { class:"hero" }, el("div", { class:"agua", "aria-hidden":"true" }, "FECHA"), el("span", { html:BALOES }).firstChild,
       el("div", { class:"hero-pe" }, el("h2", {}, "O que o cliente disse?"), el("button", { type:"button", class:"preto", onclick:buscar }, "Achar resposta"))),
     ini && liberado(ini.cat) && !st.semInicio && feitos < ini.itens.length && el("section", { class:"inicio", "aria-label":"Primeiros passos" }, el("ul", { class:"falas" }, linhaIni)),
+    st.guia && abertaPara("whatsapp") && el("section", { class:"pdf" }, el("div", { class:"pdf-capa", "aria-hidden":"true" }, "Guia de Bolso"), el("div", {}, el("h2", {}, "Guia de Bolso"), el("p", {}, "PDF com 20 páginas")),
+      el("button", { type:"button", class:"preto", "aria-label":"Abrir o Guia de Bolso em PDF", onclick:e => abrirGuia(e.currentTarget) }, "Abrir")),
     el("div", { class:"nums" }, numero("conversas", "Respostas", scripts.filter(s => liberado(s.cat)).reduce((n, s) => n + s.textos.length + (s.curta ? 1 : 0), 0), "buscar"), numero("copiar", "Usadas", todas.length, "usados"), numero("estrela", "Favoritas", favVisiveis().length, "favoritos")),
     lista.length && el("section", { class:"grupo" }, el("div", { class:"sec-cab" }, el("h2", {}, usados ? "Mais usadas" : "Comece por estas"), verMais("Ver todas", usados ? "usados" : "buscar")), el("ul", { class:"falas" }, ...lista.map(s => fala(s)))),
     el("section", { class:"grupo" }, el("div", { class:"sec-cab" }, el("h2", {}, "Categorias")),
@@ -907,9 +910,7 @@ function telaInicio() {
         const ok = abertaPara(a), l = scriptsDa(a), u = l.filter(s => st.usos[s.id]).length;
         return el("button", { type:"button", class:"cat" + (a === escura ? " escuro" : ""), onclick:() => ir(a) }, el("span", { class:"bola" }, icone(ok ? ic : "tranca")), el("b", {}, n),
           el("span", { class:"cat-pe" }, !ok ? (a === "google" ? "Adicional" : "Bloqueado") : u ? u + (u === 1 ? " usado" : " usados") : l.length + " scripts", el("span", { class:"seta" }, icone("seta"))));
-      }))),
-    st.guia && abertaPara("whatsapp") && el("section", { class:"pdf" }, el("div", { class:"pdf-capa", "aria-hidden":"true" }, "Guia de Bolso"), el("div", {}, el("h2", {}, "Guia de Bolso em PDF"),
-      el("p", {}, "20 páginas para ler, imprimir e treinar a equipe."), el("button", { type:"button", class:"preto", onclick:e => abrirGuia(e.currentTarget) }, "Abrir PDF"))))];
+      }))))];
 }
 const maisUsados = () => scripts.filter(s => st.usos[s.id] && liberado(s.cat)).sort((a, b) => st.usos[b.id] - st.usos[a.id]);
 function telaArea(a, titulo, intro, volta) {
