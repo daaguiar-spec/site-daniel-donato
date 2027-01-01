@@ -11,16 +11,21 @@ label{display:block;font-weight:650;color:var(--tinta);margin-top:16px}label>inp
 .ck{display:flex;gap:12px;align-items:center;min-height:46px;margin-top:4px;font-weight:400}.ck input{width:24px;height:24px;flex:none;accent-color:var(--ve)}
 button,.bt{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:6px 16px;border:1.5px solid var(--ca);border-radius:10px;background:#fff;font-weight:650;cursor:pointer;text-decoration:none;color:var(--tinta);line-height:1.2}
 button:disabled{opacity:.6}.p{background:var(--am);border-color:var(--am);width:100%;min-height:54px;margin-top:18px;font-weight:750}.x{color:var(--vm);border-color:var(--vm)}
-nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--li)}nav .l{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:8px;padding-bottom:8px}nav button{border-color:transparent;padding:6px 4px}nav button[aria-current=true]{background:var(--tinta);color:#fff}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--li)}nav .l{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:8px;padding-bottom:8px}nav button{border-color:transparent;padding:6px 4px}nav button[aria-current=true]{background:var(--tinta);color:#fff}
 main.l{padding-top:22px;padding-bottom:70px}.c{background:#fff;border:1px solid var(--li);border-radius:14px;padding:16px;margin-top:14px}.c p{margin-top:5px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tag{border-radius:7px;padding:2px 9px;font-size:.95rem;font-weight:650;background:#E4F4EA;color:#0F5C33}.tag.r{background:#FCEBE8;color:var(--vm)}.tag.n{background:#ECEEF0;color:var(--tx)}
 .ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ac>*{flex:1 1 auto}.cod{font-weight:750;color:var(--tinta);letter-spacing:.02em}.av{background:#FFF0B8;color:var(--tinta);border-radius:12px;padding:14px;margin-top:14px}.av b{display:block}
 .cx{background:#F5F6F7;border-radius:8px;padding:10px 12px;overflow-wrap:anywhere;margin-top:6px;color:var(--tinta)}.er{color:var(--vm);font-weight:600;margin-top:14px}
 #t{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:12px;max-width:calc(100vw - 32px);width:max-content;font-weight:600;z-index:9}
 :focus-visible{outline:3px solid #1D5FD1;outline-offset:2px}
+.capa{position:relative;width:86px;height:118px;padding:11px 9px;border-radius:5px 10px 10px 5px;display:flex;flex-direction:column;justify-content:space-between;font-weight:700;font-size:.68rem;line-height:1.16;letter-spacing:-.035em;overflow-wrap:normal;box-shadow:0 8px 16px rgba(28,32,48,.2)}.capa:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;border-radius:5px 0 0 5px;background:rgba(14,15,17,.14)}.capa svg{align-self:flex-end;stroke-width:1.9}
+.capa.am{background:#FFCB14;color:#0E0F11}.capa.pr{background:#0E0F11;color:#fff}.capa.pr svg{color:#FFCB14}.capa.br{background:#fff;color:#0E0F11;border:1.5px solid #E4E5EB;border-bottom:16px solid #FFCB14}
+.capa{flex:none;width:62px;height:86px;padding:8px 6px 8px 9px;font-size:.5rem}.capa.br{border-bottom-width:10px}.capa svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.capa:before{width:4px}.capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.pq{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}.pq h3{line-height:1.25}.pq p{margin-top:3px}
+@media(max-width:430px){nav .l{gap:2px;padding-left:8px;padding-right:8px}nav button{font-size:.9rem;padding:6px 1px}}
 </style></head><body>
 <header class="topo"><div class="l"><h1>Atendimento que Fecha</h1><button type="button" id="sair" hidden>Sair</button></div></header>
-<nav id="nav" hidden><div class="l"><button data-a="compradores">Compradores</button><button data-a="config">Ligações</button><button data-a="textos">Conteúdo</button></div></nav>
+<nav id="nav" hidden><div class="l"><button data-a="loja">Loja</button><button data-a="compradores">Vendas</button><button data-a="config">Ligações</button><button data-a="textos">Conteúdo</button></div></nav>
 <main class="l" id="m"></main><div id="t" role="status" hidden></div>
 <script>
 (() => {
@@ -54,38 +59,39 @@ function login(msg) {
   f.onsubmit = async v => { v.preventDefault(); b.disabled = true; er.hidden = true; try { await auth("password", { email:e.value.trim().toLowerCase(), password:s.value }); await carregar(); } catch (x) { if (x.message) { er.textContent = x.message === "login" ? "E-mail ou senha incorretos." : "Não foi possível entrar agora. Tente de novo."; er.hidden = false; } } finally { b.disabled = false; } };
   m.replaceChildren(f);
 }
-async function carregar() { dados = await api("resumo"); $("#nav").hidden = $("#sair").hidden = false; tela(); }
+async function carregar() { dados = await api("resumo"); if (!prods.length) try { await lerLoja(); } catch (e) { if (!ses) return; } $("#nav").hidden = $("#sair").hidden = false; tela(); }
 function tela() {
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-current", String(b.dataset.a === aba)));
-  ({ compradores, config, textos })[aba]();
+  ({ loja, compradores, config, textos })[aba]();
 }
-const mensagem = c => `Olá${c.nome ? ", " + c.nome.split(" ")[0] : ""}! Seu acesso ao Atendimento que Fecha está pronto.\n\nLink: ${PAGINA}\nE-mail: ${c.email}\nCódigo: ${c.codigo}\n\nVocê digita uma vez e o aparelho guarda o acesso.`;
+const mensagem = c => `Olá${c.nome ? ", " + c.nome.split(" ")[0] : ""}! Seu acesso ao Atendimento que Fecha está pronto.\n\nAbra por este link, que é só seu:\n${meuLink(c)}\n\nGuarde esta mensagem para entrar em outros aparelhos. Não repasse o link.`;
 
 /* links únicos: um para cada produto */
+const meuLink = c => `${PAGINA}#k=${c.id.replace(/-/g, "")}.${c.codigo.replace(/[^A-Za-z0-9]/g, "")}`;
 const ehLink = c => /@link\.kit$/.test(c.email), linkDe = c => `${PAGINA}#k=${c.email.split("@")[0]}.${c.codigo.replace(/[^A-Za-z0-9]/g, "")}`;
 
 /* ---------- compradores ---------- */
 function compradores() {
-  const c = dados.config, falta = [!c.kiwify_token && "token da Kiwify", !c.produto_kit && "ID do Atendimento que Fecha", !c.produto_google && "ID do adicional", (!c.resend_chave || !c.email_remetente) && "envio de e-mail", !c.link_google && "link de compra do adicional"].filter(Boolean);
+  const c = dados.config, falta = [!c.kiwify_token && "token da Kiwify", !c.produto_kit && "ID do Atendimento que Fecha", (!c.resend_chave || !c.email_remetente) && "envio de e-mail"].filter(Boolean);
   const lista = el("div"), b = el("input", { type:"search", placeholder:"Buscar por nome ou e-mail", "aria-label":"Buscar comprador", value:filtro, oninput:() => { filtro = b.value; pinta(); } });
   const pinta = () => { const f = filtro.trim().toLowerCase(), l = [...dados.compradores].sort((a, b) => ehLink(b) - ehLink(a)).filter(x => !f || (x.email + " " + (x.nome || "")).toLowerCase().includes(f)); lista.replaceChildren(...(l.length ? l.slice(0, 100).map(cartao) : [el("p", { class:"c" }, f ? "Ninguém encontrado." : "Nenhum comprador ainda. As vendas da Kiwify aparecem aqui sozinhas.")]), ...(l.length > 100 ? [el("p", { class:"c" }, "Mostrando os 100 mais recentes. Use a busca para achar os outros.")] : [])); };
   pinta();
   m.replaceChildren(el("div", { class:"lin" }, el("h2", {}, `Compradores (${dados.compradores.filter(x => !ehLink(x)).length})`), el("button", { type:"button", onclick:() => editar() }, "Adicionar")),
-    falta.length ? el("div", { class:"av" }, el("b", {}, "Para automatizar as vendas"), "Opcional com o link único. Falta: " + falta.join(", ") + ".") : "", el("div", { style:"margin-top:14px" }, b), lista);
+    falta.length ? el("div", { class:"av" }, el("b", {}, "Para automatizar as vendas"), "Falta: " + falta.join(", ") + ".") : "", el("div", { style:"margin-top:14px" }, b), lista);
 }
 function cartao(c) {
-  const on = !c.bloqueado && (c.kit || c.google), fone = (c.telefone || "").replace(/\D/g, "");
+  const outros = Object.keys(c.compras || {}).filter(x => x !== "kit" && x !== "google"), on = !c.bloqueado && (c.kit || c.google || outros.length > 0), fone = (c.telefone || "").replace(/\D/g, "");
   const est = /reembolsado|chargeback/.test(c.pedidos || "");
   if (ehLink(c)) return el("article", { class:"c" }, el("h3", {}, c.nome || "Link de acesso"), el("p", { class:"cx" }, linkDe(c)),
     el("div", { class:"tags" }, on ? el("span", { class:"tag" }, "Link ativo") : el("span", { class:"tag r" }, "Link bloqueado")), el("p", { class:"aj" }, `${c.aparelhos} acesso(s) abertos por este link.`),
     el("div", { class:"ac" }, bot("Copiar link", () => copiar(linkDe(c))), bot("Trocar link", async () => { if (!confirm("Trocar o link? O atual para de funcionar para todos, e você precisa enviar o novo a quem já comprou.")) return; await api("novo_codigo", { id:c.id }); toast("Link trocado. Atualize na Kiwify."); await carregar(); }, "x")));
   return el("article", { class:"c" }, el("h3", {}, c.nome || c.email), c.nome && el("p", { style:"overflow-wrap:anywhere" }, c.email), el("p", {}, "Código: ", el("span", { class:"cod" }, c.codigo)),
-    el("div", { class:"tags" }, c.bloqueado && el("span", { class:"tag r" }, "Bloqueado"), !c.bloqueado && !on && el("span", { class:"tag r" }, "Sem acesso"), c.kit && el("span", { class:"tag" }, "Atendimento que Fecha"), c.google && el("span", { class:"tag" }, "Google 5 Estrelas"), est && el("span", { class:"tag r" }, "Teve reembolso"), (c.manual_kit || c.manual_google) && el("span", { class:"tag n" }, "Liberado por você")),
+    el("div", { class:"tags" }, c.bloqueado && el("span", { class:"tag r" }, "Bloqueado"), !c.bloqueado && !on && el("span", { class:"tag r" }, "Sem acesso"), c.kit && el("span", { class:"tag" }, "Atendimento que Fecha"), c.google && el("span", { class:"tag" }, "Google 5 Estrelas"), ...outros.map(x => el("span", { class:"tag" }, nomeProd(x))), est && el("span", { class:"tag r" }, "Teve reembolso"), (c.manual_kit || c.manual_google) && el("span", { class:"tag n" }, "Liberado por você")),
     el("p", { class:"aj" }, `Desde ${data(c.criado_em)}. ` + (c.ultimo_acesso ? `Último login ${data(c.ultimo_acesso)}, ${c.aparelhos} aparelho(s).` : "Ainda não entrou.")),
     c.email_erro ? el("p", { class:"er" }, "E-mail não enviado: " + c.email_erro) : c.email_enviado_em && el("p", { class:"aj" }, "E-mail enviado em " + data(c.email_enviado_em)),
     el("div", { class:"ac" }, on && bot("Enviar e-mail", async () => { try { await api("enviar", { id:c.id }); toast("E-mail enviado"); } finally { if (ses) await carregar(); } }),
       on && fone.length >= 10 && el("a", { class:"bt", target:"_blank", rel:"noopener", href:`https://wa.me/${fone.length <= 11 ? "55" + fone : fone}?text=${encodeURIComponent(mensagem(c))}` }, "WhatsApp"),
-      on && bot("Copiar mensagem", () => copiar(mensagem(c))), el("button", { type:"button", onclick:() => editar(c) }, "Editar")));
+      on && bot("Copiar mensagem", () => copiar(mensagem(c))), on && bot("Copiar link", () => copiar(meuLink(c))), el("button", { type:"button", onclick:() => editar(c) }, "Editar")));
 }
 function editar(c) {
   const n = !c; c = c || { manual_kit:true };
@@ -110,12 +116,56 @@ function config() {
   const desc = [...new Map(dados.eventos.filter(e => e.resultado === "produto não reconhecido" && e.produto_id).map(e => [e.produto_id, e])).values()];
   m.replaceChildren(el("h2", {}, "Ligações"),
     el("section", { class:"c" }, el("h3", {}, "1. Kiwify"), el("p", {}, "Na Kiwify, abra Apps, depois Webhooks, e crie um com este endereço. Marque compra aprovada, reembolsada e chargeback."), el("p", { class:"cx" }, url), el("div", { class:"ac" }, bot("Copiar endereço", () => copiar(url))),
-      seg("kiwify_token", "Token do webhook", "Aparece na tela do webhook, na Kiwify."), tx("produto_kit", "ID do produto: Atendimento que Fecha"), tx("produto_google", "ID do produto: Google 5 Estrelas + Reclamação sem Crise"),
-      ...desc.map(e => el("div", { class:"av" }, el("b", {}, "Venda de produto não reconhecido"), `${e.produto_nome || "Sem nome"} (${e.produto_id})`, el("div", { class:"ac" }, el("button", { type:"button", onclick:() => cp.produto_kit.value = e.produto_id }, "É o Atendimento que Fecha"), el("button", { type:"button", onclick:() => cp.produto_google.value = e.produto_id }, "É o adicional"))))),
-    el("section", { class:"c" }, el("h3", {}, "2. Links de compra"), tx("link_google", "Checkout do Google 5 Estrelas + Reclamação sem Crise", "Usado no botão Comprar o adicional.", "url"), tx("link_kit", "Checkout do Atendimento que Fecha", "Aparece para quem comprou só o adicional.", "url")),
-    el("section", { class:"c" }, el("h3", {}, "3. E-mail com o código"), seg("resend_chave", "Chave do Resend", "Crie em resend.com, em API Keys."), tx("email_remetente", "Remetente", "Exemplo: Daniel Donato <kit@danieldonato.com.br>")), b1,
+      seg("kiwify_token", "Token do webhook", "Aparece na tela do webhook, na Kiwify."), tx("produto_kit", "ID do produto: Atendimento que Fecha"), el("p", { class:"aj", style:"margin-top:12px" }, "O ID e o link dos outros produtos ficam na aba Loja."),
+      ...desc.map(e => el("div", { class:"av" }, el("b", {}, "Venda de produto não reconhecido"), `${e.produto_nome || "Sem nome"} (${e.produto_id})`, el("div", { class:"ac" }, el("button", { type:"button", onclick:() => cp.produto_kit.value = e.produto_id }, "É o Atendimento que Fecha"), bot("Copiar ID para a Loja", () => copiar(e.produto_id)))))),
+    el("section", { class:"c" }, el("h3", {}, "2. Link de compra"), tx("link_kit", "Checkout do Atendimento que Fecha", "Aparece para quem comprou só produtos da loja.", "url")),
+    el("section", { class:"c" }, el("h3", {}, "3. E-mail com o link de acesso"), seg("resend_chave", "Chave do Resend", "Crie em resend.com, em API Keys."), tx("email_remetente", "Remetente", "Exemplo: Daniel Donato <kit@danieldonato.com.br>")), b1,
     el("section", { class:"c" }, el("h3", {}, "Testar o envio"), el("p", {}, "Salve antes de testar."), el("label", {}, "Seu e-mail", te), el("div", { class:"ac" }, bot("Enviar teste", async () => { await api("teste_email", { email:te.value }); toast("Enviado. Confira sua caixa de entrada."); }))),
     el("section", { class:"c" }, el("h3", {}, "Últimos avisos da Kiwify"), ...(dados.eventos.length ? dados.eventos.map(e => el("p", {}, `${data(e.em)}: ${e.resultado}`, el("span", { class:"aj" }, [e.tipo, e.produto_nome].filter(Boolean).join(" · ")))) : [el("p", {}, "Nenhum aviso recebido ainda.")])));
+}
+
+/* ---------- loja ---------- */
+const ICONES = { estrela:["Estrela", '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.800L12 16.800 6.800 19.600l1-5.800L3.500 9.700l5.900-.8z"/>'], recuperacao:["Voltar", '<path d="M5 12a7 7 0 1 1 2 5"/><path d="M5 7v5h5"/>'], livro:["Livro", '<path d="M5 4.500h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8.500h6"/>'], aspas:["Aspas", '<path d="M10 7H5v6h5zM10 13c0 3-2 4-4 4M19 7h-5v6h5zM19 13c0 3-2 4-4 4"/>'], coracao:["Coração", '<path d="M12 20S4 15 4 9.500A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.500C20 15 12 20 12 20z"/>'], equipe:["Pessoas", '<circle cx="9" cy="8.500" r="3.200"/><path d="M3 19c.4-3.500 2.600-5.300 6-5.300s5.600 1.800 6 5.300M15.500 5.600a3.200 3.200 0 0 1 0 5.800M17.500 14c2 .6 3.200 2.300 3.500 5"/>'], conversa:["Conversa", '<path d="M4 5h16v11h-9l-4 4v-4H4zM8 9h8M8 12h5"/>'] };
+const ARQ = SB + "/functions/v1/kit-guia", dinheiro = c => "R$ " + (c % 100 ? (c / 100).toFixed(2).replace(".", ",") : c / 100);
+let prods = [], vendasKit = 0;
+const nomeProd = id => (prods.find(p => p.id === id) || {}).nome || id;
+const faltas = p => [!p.link_compra && "link de compra", !p.kiwify_id && "ID da Kiwify", !p.preco && "preço", p.id !== "google" && !p.pdf && "PDF"].filter(Boolean);
+const SIT = { no_ar:["No ar", ""], em_breve:["Em breve", " n"], rascunho:["Rascunho", " n"] };
+const capaDe = p => { if (p.capa) return el("div", { class:"capa" }, el("img", { src:`${ARQ}?capa=${p.id}&v=${new Date(p.capa).getTime()}`, alt:"" })); const d = el("div", { class:"capa " + p.capa_cor }, el("span", {}, p.capa_titulo)); d.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 24 24" aria-hidden="true">${(ICONES[p.capa_icone] || ICONES.livro)[1]}</svg>`); return d; };
+async function lerLoja() { const d = await api("loja"); prods = d.produtos; vendasKit = d.vendas_kit; }
+async function loja() {
+  if (!prods.length) m.replaceChildren(el("p", {}, "Carregando a loja..."));
+  try { await lerLoja(); } catch (e) { if (e.message) m.replaceChildren(el("p", { class:"er" }, e.message)); return; }
+  if (aba !== "loja") return;
+  m.replaceChildren(el("div", { class:"lin" }, el("h2", {}, "Loja"), el("button", { type:"button", onclick:() => produto() }, "Cadastrar produto")), el("p", { class:"aj", style:"margin-top:6px" }, `Atendimento que Fecha: ${vendasKit} ${vendasKit === 1 ? "venda" : "vendas"} pela Kiwify.`),
+    ...prods.map(p => { const f = faltas(p); return el("section", { class:"c" }, el("div", { class:"pq" }, capaDe(p), el("div", {}, el("h3", {}, p.nome), el("p", {}, `${dinheiro(p.preco)} · ${p.vendas} ${p.vendas === 1 ? "venda" : "vendas"}${p.estornos ? ` · ${p.estornos} com estorno` : ""}`),
+      el("div", { class:"tags" }, el("span", { class:"tag" + SIT[p.status][1] }, SIT[p.status][0])), p.status !== "no_ar" && f.length > 0 && el("p", { class:"aj" }, "Falta: " + f.join(", ") + "."))), el("div", { class:"ac" }, el("button", { type:"button", onclick:() => produto(p) }, "Editar"))); }));
+}
+function produto(p) {
+  const novo = !p; p = p || { nome:"", curta:"", descricao:"", itens:[], para_quem:"", como_usar:"", preco:0, capa_titulo:"", capa_cor:"am", capa_icone:"livro", status:"rascunho", ordem:(prods.length + 1) * 10 };
+  const tx = (k, r, aj, a) => el("label", {}, r, aj && el("small", {}, aj), cp[k] = el("input", { type:"text", value:p[k] || "", autocomplete:"off", ...a })), ar = (k, r, n, aj, v) => el("label", {}, r, aj && el("small", {}, aj), cp[k] = el("textarea", { rows:n, value:v == null ? p[k] || "" : v }));
+  const se = (k, r, ops) => { cp[k] = el("select", {}, ...ops.map(([v, t]) => el("option", { value:v }, t))); cp[k].value = p[k]; return el("label", {}, r, cp[k]); }, cp = {};
+  const pdf = el("input", { type:"file", accept:"application/pdf,.pdf" }), img = el("input", { type:"file", accept:"image/png,image/jpeg,image/webp" }), b = el("button", { type:"button", class:"p" }, "Salvar"), er = el("p", { class:"er", role:"alert", hidden:true });
+  const id = () => novo ? cp.nome.value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "") : p.id;
+  const envia = async (arq, q) => { let r, j; try { r = await fetch(`${ARQ}?${q}=${id()}`, { method:"PUT", headers:{ "Content-Type":arq.type || "application/octet-stream", Authorization:"Bearer " + ses.a }, body:arq }); j = await r.json(); } catch (e) { throw new Error("O arquivo não foi enviado. Confira a internet e tente de novo."); } if (!r.ok) throw new Error(j.erro === "login" ? "A sessão expirou. Entre de novo." : j.erro === "interno" ? "O arquivo não foi enviado. Tente de novo." : j.erro); };
+  let criado = false;
+  b.onclick = faz(() => b, async () => {
+    er.hidden = true;
+    const d = { produto:id(), novo:novo && !criado, ...Object.fromEntries(Object.entries(cp).map(([k, x]) => [k, x.value])), itens:cp.itens.value.split("\n") };
+    try {
+      /* guarda primeiro como estava, envia os arquivos e só então muda a situação */
+      if (pdf.files[0] || img.files[0]) { await api("produto_salvar", { ...d, status:novo ? "rascunho" : p.status }); criado = true; if (pdf.files[0]) { await envia(pdf.files[0], "produto"); pdf.value = ""; } if (img.files[0]) { await envia(img.files[0], "enviar_capa"); img.value = ""; } d.novo = false; }
+      await api("produto_salvar", d);
+    } catch (e) { if (e.message) { er.textContent = e.message; er.hidden = false; er.scrollIntoView({ block:"center" }); } return; }
+    toast("Salvo"); aba = "loja"; await loja(); scrollTo(0, 0);
+  });
+  m.replaceChildren(el("button", { type:"button", onclick:() => { tela(); scrollTo(0, 0); } }, "Voltar"), el("section", { class:"c" }, el("h2", {}, novo ? "Cadastrar produto" : "Editar produto"),
+    tx("nome", "Nome"), ar("curta", "Frase curta", 2, "Aparece no cartão da loja."), ar("descricao", "Apresentação", 3, "Aparece na página do produto."), ar("itens", "O que está incluído", 6, "Uma linha para cada item.", p.itens.join("\n")), ar("para_quem", "Para quem é", 2), ar("como_usar", "Como usar", 2)),
+    el("section", { class:"c" }, el("h3", {}, "Venda"), tx("preco", "Preço mostrado", "Use o mesmo valor da Kiwify.", { value:p.preco ? dinheiro(p.preco) : "", inputmode:"decimal" }), tx("link_compra", "Link de compra", "O link que a Kiwify gera. Começa com https://", { inputmode:"url", autocapitalize:"none", spellcheck:"false" }), tx("kiwify_id", "ID do produto na Kiwify", "É por ele que o pagamento libera o produto certo.", { autocapitalize:"none", spellcheck:"false" })),
+    el("section", { class:"c" }, el("h3", {}, "Arquivos e capa"), p.id === "google" ? el("p", {}, "Este produto abre dentro da página e não precisa de PDF.") : el("label", {}, "PDF", el("small", {}, p.pdf ? "No ar desde " + data(p.pdf) + ". Enviar outro substitui este." : "Nenhum arquivo enviado."), pdf),
+      tx("capa_titulo", "Título da capa", "Curto, até 40 letras."), se("capa_cor", "Cor da capa", [["am", "Amarela"], ["pr", "Preta"], ["br", "Branca"]]), se("capa_icone", "Desenho da capa", Object.entries(ICONES).map(([k, v]) => [k, v[0]])), el("label", {}, "Imagem de capa", el("small", {}, p.capa ? "Há uma imagem no ar. Enviar outra substitui." : "Opcional. Sem imagem, a loja usa a capa montada com título, cor e desenho."), img)),
+    el("section", { class:"c" }, el("h3", {}, "Situação"), se("status", "Mostrar na loja", [["rascunho", "Rascunho: ninguém vê"], ["em_breve", "Em breve: aparece, mas não vende"], ["no_ar", "No ar: pode comprar"]]), tx("ordem", "Posição na loja", "Números menores aparecem primeiro.", { inputmode:"numeric" }), er, b));
+  scrollTo(0, 0);
 }
 
 /* ---------- textos ---------- */

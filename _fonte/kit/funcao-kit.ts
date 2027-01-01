@@ -1,7 +1,6 @@
 // Atendimento que Fecha: recebe as vendas da Kiwify, confere o acesso e entrega os textos.
-// Rotas: /kiwify (webhook) · /entrar · /conteudo · /sair · /reenviar · /painel (só administrador)
+// Rotas: /kiwify (webhook) · /entrar · /conteudo · /sair · /reenviar · /intencao e /compra (loja) · /painel (só administrador)
 import postgres from "npm:postgres@3.4.5";
-import semente from "./conteudo.ts";
 
 const env = (k: string) => Deno.env.get(k) || "";
 const sql = postgres(env("SUPABASE_DB_URL"), { max: 2, prepare: false, idle_timeout: 20, connect_timeout: 10, onnotice: () => {} });
@@ -25,11 +24,11 @@ function novoCodigo() {
   return `KIT-${c.slice(0, 4)}-${c.slice(4)}`;
 }
 const config = async (): Promise<R> => Object.fromEntries((await sql`select chave, valor from kit_config`).map(r => [r.chave, r.valor]));
+const PAGOS = sql`coalesce((select jsonb_object_agg(z.item, z.em) from (select p.item, min(p.criado_em) em from kit_pedidos p where p.comprador_id = c.id and p.status = 'pago' group by p.item) z), '{}')`;
 const COMPRADOR = sql`
-  select c.*, (c.manual_kit or exists (select 1 from kit_pedidos p where p.comprador_id = c.id and p.item = 'kit' and p.status = 'pago')) as kit,
-         (c.manual_google or exists (select 1 from kit_pedidos p where p.comprador_id = c.id and p.item = 'google' and p.status = 'pago')) as google
-  from kit_compradores c`;
-const ativo = (c: R | undefined) => !!c && !c.bloqueado && (c.kit || c.google);
+  select w.*, (w.manual_kit or w.compras ? 'kit') as kit, (w.manual_google or w.compras ? 'google') as google
+  from (select c.*, ${PAGOS} as compras from kit_compradores c) w`;
+const ativo = (c: R | undefined) => !!c && !c.bloqueado && (c.kit || c.google || Object.keys(c.compras).length > 0);
 
 /* ---------- limite de tentativas ---------- */
 async function passou(chave: string, max: number, minutos: number) {
@@ -54,9 +53,11 @@ async function mandar(cfg: R, para: string, assunto: string, texto: string, html
 }
 async function mandarAcesso(cfg: R, c: R) {
   const nome = txt(c.nome, 60).split(" ")[0], ola = nome ? `Olá, ${nome}!` : "Olá!";
-  const oque = c.kit && c.google ? "ao Atendimento que Fecha, com o Google 5 Estrelas + Reclamação sem Crise," : c.kit ? "ao Atendimento que Fecha" : "ao Google 5 Estrelas + Reclamação sem Crise";
-  const texto = `${ola}\n\nSeu acesso ${oque} está liberado.\n\nLink: ${PAGINA}\nE-mail: ${c.email}\nCódigo: ${c.codigo}\n\nVocê digita uma vez e o aparelho guarda o acesso. Guarde este e-mail para entrar em outros aparelhos.\n\nDaniel Donato`;
-  const html = `<div style="font:17px/1.5 Arial,sans-serif;color:#1C1E22;max-width:520px;margin:0 auto;padding:20px"><p>${esc(ola)}</p><p>Seu acesso ${esc(oque)} está liberado.</p><p style="background:#FFF0B8;border-radius:10px;padding:16px">E-mail: <b>${esc(c.email)}</b><br>Código: <b style="font-size:21px">${esc(c.codigo)}</b></p><p><a href="${PAGINA}" style="display:inline-block;background:#FFC917;color:#1C1E22;font-weight:bold;text-decoration:none;padding:15px 26px;border-radius:10px">Abrir o kit</a></p><p>Você digita uma vez e o aparelho guarda o acesso. Guarde este e-mail para entrar em outros aparelhos.</p><p>Daniel Donato</p></div>`;
+  const nomes = Object.fromEntries((await sql`select id, nome from kit_produtos`).map(p => [p.id, p.nome]));
+  const tem = [...new Set([c.kit && "kit", c.google && "google", ...Object.keys(c.compras)].filter(Boolean))] as string[];
+  const oque = tem.map(i => i === "kit" ? "Atendimento que Fecha" : nomes[i] || i), link = `${PAGINA}#k=${c.id.replace(/-/g, "")}.${normCod(c.codigo)}`;
+  const texto = `${ola}\n\nSeu acesso está liberado:\n${oque.map(x => "- " + x).join("\n")}\n\nAbra por este link, que é só seu:\n${link}\n\nGuarde este e-mail para entrar em outros aparelhos. Não repasse o link.\n\nDaniel Donato`;
+  const html = `<div style="font:17px/1.5 Arial,sans-serif;color:#1C1E22;max-width:520px;margin:0 auto;padding:20px"><p>${esc(ola)}</p><p>Seu acesso está liberado:</p><ul>${oque.map(x => `<li><b>${esc(x)}</b></li>`).join("")}</ul><p><a href="${link}" style="display:inline-block;background:#FFC917;color:#1C1E22;font-weight:bold;text-decoration:none;padding:15px 26px;border-radius:10px">Abrir meus produtos</a></p><p>Este link é só seu. Guarde este e-mail para entrar em outros aparelhos.</p><p>Daniel Donato</p></div>`;
   const r = await mandar(cfg, c.email, "Seu acesso ao Atendimento que Fecha", texto, html);
   if (r.ok) await sql`update kit_compradores set email_enviado_em = now(), email_erro = null where id = ${c.id}`;
   else await sql`update kit_compradores set email_erro = ${r.erro!} where id = ${c.id}`;
@@ -82,14 +83,15 @@ async function kiwify(req: Request, url: URL): Promise<[number, R]> {
   const pago = tipo === "order_approved" && b.order_status === "paid";
   const estorno = tipo === "order_refunded" ? "reembolsado" : tipo === "chargeback" ? "chargeback" : "";
   if (!pedido || (!pago && !estorno)) return fim("ignorado");
-  const item = prod && prod === cfg.produto_kit ? "kit" : prod && prod === cfg.produto_google ? "google" : "";
+  const [daLoja] = prod ? await sql`select id from kit_produtos where kiwify_id = ${prod}` : [];
+  const item: string = prod && prod === cfg.produto_kit ? "kit" : daLoja?.id || "";
 
   if (estorno) {
-    const u = await sql`update kit_pedidos set status = ${estorno}, atualizado_em = now() where order_id = ${pedido} returning order_id`;
+    const u = await sql`update kit_pedidos set status = ${estorno}, atualizado_em = now() where order_id = ${pedido} and (item = ${item} or ${item} = '') returning order_id`;
     if (u.length) return fim("acesso cancelado");
     if (!item) return fim("produto não reconhecido");
     /* o estorno chegou antes da compra: fica anotado para a compra atrasada não liberar acesso */
-    await sql`insert into kit_pedidos (order_id, item, status) values (${pedido}, ${item}, ${estorno}) on conflict (order_id) do update set status = excluded.status, atualizado_em = now()`;
+    await sql`insert into kit_pedidos (order_id, item, status) values (${pedido}, ${item}, ${estorno}) on conflict (order_id, item) do update set status = excluded.status, atualizado_em = now()`;
     return fim("acesso cancelado");
   }
   if (!item) return fim("produto não reconhecido");
@@ -99,52 +101,89 @@ async function kiwify(req: Request, url: URL): Promise<[number, R]> {
   await sql.begin(async (t: any) => {
     const [c] = await t`insert into kit_compradores (email, nome, telefone, codigo) values (${email}, ${nome || null}, ${fone || null}, ${novoCodigo()})
       on conflict (email) do update set nome = coalesce(kit_compradores.nome, excluded.nome), telefone = coalesce(excluded.telefone, kit_compradores.telefone) returning id`;
-    await t`insert into kit_pedidos (order_id, comprador_id, item, status) values (${pedido}, ${c.id}, ${item}, 'pago') on conflict (order_id) do nothing`;
+    await t`insert into kit_pedidos (order_id, comprador_id, item, status) values (${pedido}, ${c.id}, ${item}, 'pago') on conflict (order_id, item) do nothing`;
+    /* compra feita pela loja: liga o pagamento ao aparelho de onde saiu */
+    const ref = Object.values(b.TrackingParameters || {}).map(String).find(v => /^af[0-9a-f]{24}$/.test(v));
+    if (ref) await t`update kit_intencoes set comprador_id = ${c.id} where id = ${ref} and comprador_id is null and exists (select 1 from kit_pedidos where order_id = ${pedido} and item = ${item} and status = 'pago')`;
   });
   /* reserva o aviso antes de enviar: reenvio da Kiwify não gera e-mail repetido */
-  const [vez] = await sql`update kit_pedidos set aviso_em = now() where order_id = ${pedido} and status = 'pago' and aviso_em is null returning comprador_id`;
+  const [vez] = await sql`update kit_pedidos set aviso_em = now() where order_id = ${pedido} and item = ${item} and status = 'pago' and aviso_em is null returning comprador_id`;
   if (!vez?.comprador_id) return fim("já processado");
-  const [c] = await sql`${COMPRADOR} where c.id = ${vez.comprador_id}`;
+  const [c] = await sql`${COMPRADOR} where w.id = ${vez.comprador_id}`;
   const r = await mandarAcesso(cfg, c);
   if (r.ok) return fim("acesso liberado e e-mail enviado");
-  if (r.repetir) { await sql`update kit_pedidos set aviso_em = null where order_id = ${pedido}`; return fim("acesso liberado, e-mail será tentado de novo", 503); }
+  if (r.repetir) { await sql`update kit_pedidos set aviso_em = null where order_id = ${pedido} and item = ${item}`; return fim("acesso liberado, e-mail será tentado de novo", 503); }
   return fim("acesso liberado, sem e-mail");
 }
 
 /* ---------- comprador ---------- */
 async function conteudo() {
-  const ler = () => sql`select dados, atualizado_em from kit_conteudo where id = 'kit'`;
-  let [r] = await ler();
-  if (!r) { await sql`insert into kit_conteudo (id, dados) values ('kit', ${sql.json(semente as any)}) on conflict do nothing`; [r] = await ler(); }
+  const [r] = await sql`select dados, atualizado_em from kit_conteudo where id = 'kit'`;
+  if (!r) throw new Error("sem conteúdo");
   return r;
 }
 async function pacote(c: R, versao?: string) {
-  const [cfg, r] = await Promise.all([config(), conteudo()]);
-  const links = { kit: cfg.link_kit || "", google: cfg.link_google || "" };
-  const v = [r.atualizado_em.toISOString(), c.kit, c.google, links.kit, links.google].join("|");
+  const [cfg, r, todos] = await Promise.all([config(), conteudo(), sql`
+    select p.id, p.nome, p.curta, p.descricao, p.itens, p.para_quem, p.como_usar, p.preco, p.link_compra, p.capa_titulo, p.capa_cor, p.capa_icone, p.status, p.atualizado_em,
+      (select a.atualizado_em from kit_arquivos a where a.id = 'c:' || p.id) capa, exists (select 1 from kit_arquivos a where a.id = 'p:' || p.id) pdf
+    from kit_produtos p order by p.ordem, p.nome`]);
+  const meus = [...new Set([c.kit && "kit", c.google && "google", ...Object.keys(c.compras)].filter(Boolean))].map(id => ({ id, em: c.compras[id as string] || null }));
+  const loja = todos.filter(p => p.status !== "rascunho" || meus.some(m => m.id === p.id)).map(p => ({ ...p, id: p.id as string, link_compra: p.status === "no_ar" ? p.link_compra : "", atualizado_em: undefined, capa: p.capa ? p.capa.getTime() : 0 }));
+  const links = { kit: cfg.link_kit || "", google: loja.find(p => p.id === "google")?.link_compra || "" };
+  const v = (await sha(JSON.stringify([r.atualizado_em, c.kit, c.google, links.kit, loja, meus]))).slice(0, 24);
   if (versao === v) return { ok: true, igual: true, email: c.email };
   const kit = r.dados.kit.map((k: R) => (k.aba === "google" ? c.google : c.kit) ? { ...k, liberado: true }
     : { aba: k.aba, nome: k.nome, curto: k.curto, selo: k.selo, intro: k.intro, liberado: false,
         itens: k.itens.filter((i: R) => i.textos).map((i: R) => ({ id: i.id, titulo: i.titulo, busca: i.busca, textos: [] })) });
-  return { ok: true, email: c.email, versao: v, links, kit, exemplos: r.dados.exemplos };
+  return { ok: true, email: c.email, versao: v, links, kit, loja, meus, exemplos: r.dados.exemplos };
 }
 async function daSessao(token: unknown) {
   if (!/^[0-9a-f]{64}$/.test(String(token))) return undefined;
   const [s] = await sql`update kit_sessoes set visto_em = now() where token_hash = ${await sha(String(token))} returning comprador_id`;
   if (!s) return undefined;
-  const [c] = await sql`${COMPRADOR} where c.id = ${s.comprador_id}`;
+  const [c] = await sql`${COMPRADOR} where w.id = ${s.comprador_id}`;
   return c;
 }
 async function entrar(b: R, ip: string): Promise<[number, R]> {
   const email = normEmail(b.email), kE = "e:" + email, kI = "i:" + ip;
   if (await passou(kE, 10, 15) || await passou(kI, 30, 15)) return [429, { erro: "muitas" }];
-  const [c] = await sql`${COMPRADOR} where c.email = ${email}`;
+  const [, ident] = email.match(/^([0-9a-f]{32})@link\.kit$/) || [];
+  const [c] = ident ? await sql`${COMPRADOR} where w.id = ${ident}::uuid` : await sql`${COMPRADOR} where w.email = ${email}`;
   if (!c || !normCod(b.codigo) || normCod(c.codigo) !== normCod(b.codigo)) { await marcar(kE, kI); return [401, { erro: "nao_confere" }]; }
   if (!ativo(c)) return [403, { erro: "inativo" }];
-  const token = hex(crypto.getRandomValues(new Uint8Array(32)).buffer as ArrayBuffer);
+  return [200, await abrirSessao(c)];
+}
+const aleatorio = (n: number) => hex(crypto.getRandomValues(new Uint8Array(n)).buffer as ArrayBuffer);
+async function abrirSessao(c: R) {
+  const token = aleatorio(32);
   await sql`insert into kit_sessoes (token_hash, comprador_id) values (${await sha(token)}, ${c.id})`;
   await sql`update kit_compradores set ultimo_acesso = now() where id = ${c.id}`;
-  return [200, { ...await pacote(c), token }];
+  return { ...await pacote(c), token };
+}
+/* loja: a compra nasce com um código público (vai no link da Kiwify) e um segredo (fica só no aparelho) */
+async function intencao(b: R, ip: string): Promise<[number, R]> {
+  const kI = "ic:" + ip;
+  if (await passou(kI, 40, 60)) return [429, { erro: "muitas" }];
+  const [p] = await sql`select id from kit_produtos where id = ${txt(b.produto, 40)} and status = 'no_ar'`;
+  if (!p) return [404, { erro: "produto" }];
+  await marcar(kI);
+  const id = "af" + aleatorio(12), segredo = aleatorio(32);
+  await sql`insert into kit_intencoes (id, segredo_hash, produto) values (${id}, ${await sha(segredo)}, ${p.id})`;
+  await sql`delete from kit_intencoes where criado_em < now() - interval '30 days'`;
+  return [200, { ok: true, id, segredo }];
+}
+/* só responde com o acesso depois que o aviso de pagamento da Kiwify chegou */
+async function compra(b: R): Promise<[number, R]> {
+  const id = String(b.id || ""), segredo = String(b.segredo || "");
+  if (!/^af[0-9a-f]{24}$/.test(id) || !/^[0-9a-f]{64}$/.test(segredo)) return [400, { erro: "dados" }];
+  const [i] = await sql`select comprador_id, produto, usado_em from kit_intencoes where id = ${id} and segredo_hash = ${await sha(segredo)}`;
+  if (!i || i.usado_em) return [404, { erro: "nao_existe" }];
+  if (!i.comprador_id) return [200, { ok: true, pago: false }];
+  const [c] = await sql`${COMPRADOR} where w.id = ${i.comprador_id}`;
+  if (!ativo(c)) return [403, { erro: "inativo" }];
+  const [u] = await sql`update kit_intencoes set usado_em = now() where id = ${id} and usado_em is null returning id`;
+  if (!u) return [404, { erro: "nao_existe" }];
+  return [200, { ...await abrirSessao(c!), pago: true, produto: i.produto }];
 }
 async function reenviar(b: R, ip: string): Promise<[number, R]> {
   const email = normEmail(b.email), kE = "r:" + email, kI = "ri:" + ip;
@@ -153,7 +192,7 @@ async function reenviar(b: R, ip: string): Promise<[number, R]> {
   if (!cfg.resend_chave || !cfg.email_remetente) return [503, { erro: "sem_envio" }];
   if (await passou(kE, 3, 60) || await passou(kI, 10, 60)) return [429, { erro: "muitas" }];
   await marcar(kE, kI);
-  const [c] = await sql`${COMPRADOR} where c.email = ${email}`;
+  const [c] = await sql`${COMPRADOR} where w.email = ${email}`;
   if (ativo(c)) await mandarAcesso(cfg, c);
   return [200, { ok: true }];
 }
@@ -168,21 +207,21 @@ async function ehAdmin(req: Request) {
   if (!u.email || !u.email_confirmed_at) return false;
   return (await sql`select 1 from proposta_admins where lower(email) = lower(${u.email})`).length > 0;
 }
-const CAMPOS = ["kiwify_token", "produto_kit", "produto_google", "resend_chave", "email_remetente", "link_kit", "link_google"];
+const CAMPOS = ["kiwify_token", "produto_kit", "resend_chave", "email_remetente", "link_kit"];
 const SEGREDOS = ["kiwify_token", "resend_chave"];
 const nao = (m: string): [number, R] => [400, { erro: m }];
 
 async function painel(req: Request, b: R): Promise<[number, R]> {
   if (!await ehAdmin(req)) return [401, { erro: "login" }];
   const id = /^[0-9a-f-]{36}$/.test(String(b.id)) ? String(b.id) : null;
-  const um = async () => id ? (await sql`${COMPRADOR} where c.id = ${id}`)[0] : undefined;
+  const um = async () => id ? (await sql`${COMPRADOR} where w.id = ${id}`)[0] : undefined;
   switch (b.acao) {
     case "resumo": {
       const cfg = await config();
       return [200, { config: Object.fromEntries(CAMPOS.map(k => [k, SEGREDOS.includes(k) ? !!cfg[k] : cfg[k] || ""])),
-        compradores: await sql`select x.id, x.email, x.nome, x.telefone, x.codigo, x.manual_kit, x.manual_google, x.kit, x.google, x.bloqueado, x.email_enviado_em, x.email_erro, x.ultimo_acesso, x.criado_em,
+        compradores: await sql`select x.id, x.email, x.nome, x.telefone, x.codigo, x.manual_kit, x.manual_google, x.kit, x.google, x.compras, x.bloqueado, x.email_enviado_em, x.email_erro, x.ultimo_acesso, x.criado_em,
           (select count(*)::int from kit_sessoes s where s.comprador_id = x.id) aparelhos,
-          (select string_agg(p.item || ':' || p.status, ',') from kit_pedidos p where p.comprador_id = x.id) pedidos
+          (select string_agg(p.item || ':' || p.status, ',' order by p.criado_em) from kit_pedidos p where p.comprador_id = x.id) pedidos
           from (${COMPRADOR}) x order by x.criado_em desc limit 3000`,
         eventos: await sql`select em, tipo, produto_id, produto_nome, resultado from kit_eventos order by id desc limit 15` }];
     }
@@ -194,6 +233,31 @@ async function painel(req: Request, b: R): Promise<[number, R]> {
         if (v) await sql`insert into kit_config (chave, valor) values (${k}, ${v}) on conflict (chave) do update set valor = excluded.valor, atualizado_em = now()`;
         else await sql`delete from kit_config where chave = ${k}`;
       }
+      return [200, { ok: true }];
+    }
+    case "loja": return [200, { produtos: await sql`
+      select p.*, (select a.atualizado_em from kit_arquivos a where a.id = 'c:' || p.id) capa, (select a.atualizado_em from kit_arquivos a where a.id = 'p:' || p.id) pdf,
+        (select count(*)::int from kit_pedidos x where x.item = p.id and x.status = 'pago') vendas, (select count(*)::int from kit_pedidos x where x.item = p.id and x.status <> 'pago') estornos
+      from kit_produtos p order by p.ordem, p.nome`, vendas_kit: (await sql`select count(*)::int n from kit_pedidos where item = 'kit' and status = 'pago'`)[0].n }];
+    case "produto_salvar": {
+      const pid = String(b.produto || ""), nome = txt(b.nome, 120), link = txt(b.link_compra, 500) || null, kid = txt(b.kiwify_id, 100) || null, status = String(b.status);
+      const preco = Math.round(Number(String(b.preco ?? "").replace(/[^0-9,.]/g, "").replace(/\.(?=\d{3})/g, "").replace(",", ".")) * 100);
+      if (!/^[a-z0-9-]{2,40}$/.test(pid) || pid === "kit") return nao("O nome curto do produto não é válido.");
+      if (!nome) return nao("Escreva o nome do produto.");
+      if (!Number.isFinite(preco) || preco < 0) return nao("Escreva o preço só com números. Exemplo: 47");
+      if (link && !/^https:\/\/[^\s"<>]+$/.test(link)) return nao("O link de compra precisa começar com https://");
+      if (!["rascunho", "em_breve", "no_ar"].includes(status)) return nao("Escolha a situação do produto.");
+      if (b.novo && (await sql`select 1 from kit_produtos where id = ${pid}`).length) return nao("Já existe um produto com esse nome.");
+      if (kid && (kid === (await config()).produto_kit || (await sql`select 1 from kit_produtos where kiwify_id = ${kid} and id <> ${pid}`).length)) return nao("Esse ID da Kiwify já está em outro produto.");
+      if (status === "no_ar") {
+        const falta = [!link && "o link de compra", !kid && "o ID do produto na Kiwify", !preco && "o preço", pid !== "google" && !(await sql`select 1 from kit_arquivos where id = ${"p:" + pid}`).length && "o PDF"].filter(Boolean);
+        if (falta.length) return nao("Para colocar no ar, falta: " + falta.join(", ") + ".");
+      }
+      const itens = (Array.isArray(b.itens) ? b.itens : []).map((x: unknown) => txt(x, 200)).filter(Boolean).slice(0, 15), d = {
+        id: pid, nome, curta: txt(b.curta, 200), descricao: txt(b.descricao, 600), itens: sql.json(itens), para_quem: txt(b.para_quem, 400), como_usar: txt(b.como_usar, 400), preco, link_compra: link, kiwify_id: kid,
+        capa_titulo: txt(b.capa_titulo, 40) || nome.slice(0, 40), capa_cor: ["am", "pr", "br"].includes(b.capa_cor) ? b.capa_cor : "am", capa_icone: txt(b.capa_icone, 20).replace(/[^a-z]/g, "") || "livro", status, ordem: Math.min(999, Math.max(0, parseInt(b.ordem) || 100)), atualizado_em: new Date() };
+      const { id: _, ...muda } = d;
+      await sql`insert into kit_produtos ${sql(d)} on conflict (id) do update set ${sql(muda)}`;
       return [200, { ok: true }];
     }
     case "teste_email": {
@@ -263,6 +327,8 @@ Deno.serve(async (req: Request) => {
     const b: R = await req.json().catch(() => ({})) || {}, ip = (req.headers.get("x-forwarded-for") || "?").split(",")[0].trim().slice(0, 60);
     if (rota === "entrar") return resp(...await entrar(b, ip));
     if (rota === "reenviar") return resp(...await reenviar(b, ip));
+    if (rota === "intencao") return resp(...await intencao(b, ip));
+    if (rota === "compra") return resp(...await compra(b));
     if (rota === "painel") return resp(...await painel(req, b));
     if (rota === "sair") { if (b.token) await sql`delete from kit_sessoes where token_hash = ${await sha(String(b.token))}`; return resp(200, { ok: true }); }
     if (rota === "conteudo") { const c = await daSessao(b.token); return ativo(c) ? resp(200, await pacote(c!, String(b.versao || ""))) : resp(401, { erro: "inativo" }); }
