@@ -41,3 +41,6 @@ do $$ declare t text; begin
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
 end $$;
+create table if not exists public.kit_arquivos (id text primary key, dados bytea not null, atualizado_em timestamptz not null default now());
+alter table public.kit_arquivos enable row level security;
+revoke all on public.kit_arquivos from anon, authenticated;

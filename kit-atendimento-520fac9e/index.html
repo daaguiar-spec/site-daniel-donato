@@ -108,6 +108,12 @@ h1.ola{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:750;letter-spacing:-.025em
 @media(max-width:384px){.cat{grid-template-columns:minmax(0,1fr);gap:9px}.cat-pe{margin-top:-5px}}
 @media(max-width:374px){.nome{font-size:1.4rem}.nums svg{display:none}.nums button{padding-left:14px;justify-content:flex-start}.preto{padding:0 13px}}
 
+/* guia em PDF */
+.pdf{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;margin-top:22px;padding:16px;background:var(--papel);border-radius:24px;box-shadow:var(--sombra)}
+.pdf-capa{width:82px;height:116px;padding:12px 9px;border-radius:5px 9px 9px 5px;background:linear-gradient(90deg,rgba(14,15,17,.16),transparent 7%) ,linear-gradient(var(--amarelo) 84%,var(--tinta) 84%);box-shadow:0 8px 16px rgba(28,32,48,.2);font-weight:700;font-size:.9rem;line-height:1.08;letter-spacing:-.03em;color:var(--tinta)}
+.pdf h2{font-size:1.02rem;font-weight:700;line-height:1.25}
+.pdf p{margin:4px 0 12px;font-size:.88rem;line-height:1.4;color:var(--suave)}
+
 /* linhas: ícone, situação e Copiar */
 .falas{margin-top:10px;display:grid;gap:9px}
 .sec-cab+.falas{margin-top:2px}
@@ -473,6 +479,23 @@ const liberado = c => !!c.liberado;
 async function chamar(rota, dados) {
   const r = await fetch(API + rota, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(dados) });
   return { status:r.status, d:await r.json().catch(() => ({})) };
+}
+/* o guia em PDF só sai do servidor para quem comprou o principal; o endereço vale 2 minutos */
+const API_GUIA = "https://ouxzzduwjxmtixfftpsy.supabase.co/functions/v1/kit-guia";
+async function abrirGuia(b) {
+  const p = passes.find(p => p.kit.some(c => c.aba === "whatsapp" && c.liberado)), nome = b.textContent;
+  if (!p || b.disabled) return;
+  b.disabled = true; b.textContent = "Abrindo...";
+  try {
+    const r = await fetch(API_GUIA, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ token:p.token }) }), d = await r.json();
+    if (d.t) location.href = API_GUIA + "?t=" + d.t; else toast("Não consegui liberar o guia. Abra de novo o link da sua compra.");
+  } catch (e) { toast("Sem conexão. Tente de novo em instantes."); }
+  b.disabled = false; b.textContent = nome;
+}
+/* o cartão do guia só aparece quando o arquivo já foi enviado pelo painel */
+async function verGuia() {
+  if (!acesso) return;
+  try { const d = await (await fetch(API_GUIA)).json(); if (!!d.existe === !!st.guia) return; st.guia = !!d.existe; salvar(); if (acesso && st.licenca && rota() === "") { const y = scrollY; desenhar(); scrollTo(0, y); } } catch (e) {}
 }
 const guardarAcesso = () => { try { passes.length ? localStorage.setItem(CHAVE_ACESSO, JSON.stringify(passes)) : localStorage.removeItem(CHAVE_ACESSO); } catch (e) {} };
 
@@ -884,7 +907,9 @@ function telaInicio() {
         const ok = abertaPara(a), l = scriptsDa(a), u = l.filter(s => st.usos[s.id]).length;
         return el("button", { type:"button", class:"cat" + (a === escura ? " escuro" : ""), onclick:() => ir(a) }, el("span", { class:"bola" }, icone(ok ? ic : "tranca")), el("b", {}, n),
           el("span", { class:"cat-pe" }, !ok ? (a === "google" ? "Adicional" : "Bloqueado") : u ? u + (u === 1 ? " usado" : " usados") : l.length + " scripts", el("span", { class:"seta" }, icone("seta"))));
-      }))))];
+      }))),
+    st.guia && abertaPara("whatsapp") && el("section", { class:"pdf" }, el("div", { class:"pdf-capa", "aria-hidden":"true" }, "Guia de Bolso"), el("div", {}, el("h2", {}, "Guia de Bolso em PDF"),
+      el("p", {}, "20 páginas para ler, imprimir e treinar a equipe."), el("button", { type:"button", class:"preto", onclick:e => abrirGuia(e.currentTarget) }, "Abrir PDF"))))];
 }
 const maisUsados = () => scripts.filter(s => st.usos[s.id] && liberado(s.cat)).sort((a, b) => st.usos[b.id] - st.usos[a.id]);
 function telaArea(a, titulo, intro, volta) {
@@ -989,7 +1014,7 @@ function somar() {
 }
 function guardarPasse(d) {
   passes = [...passes.filter(p => p.email !== d.email), d]; guardarAcesso();
-  acesso = somar(); abrir(acesso);
+  acesso = somar(); abrir(acesso); verGuia();
 }
 function abrir(p) {              // usa o conteúdo recebido do servidor
   KIT = p.kit; LINKS = p.links || {};
@@ -1101,7 +1126,7 @@ async function conferir() {
   mostrarTela();
 }
 try { const g = JSON.parse(localStorage.getItem(CHAVE_ACESSO)); passes = (Array.isArray(g) ? g : [g]).filter(p => p && p.token && Array.isArray(p.kit)); acesso = somar(); if (acesso) abrir(acesso); } catch (x) { passes = []; acesso = null; }
-conferir();
+conferir(); verGuia();
 document.addEventListener("visibilitychange", () => { if (!document.hidden) conferir(); });
 mostrarTela();
 lerEndereco();

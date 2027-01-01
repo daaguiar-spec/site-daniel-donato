@@ -20,7 +20,7 @@ main.l{padding-top:22px;padding-bottom:70px}.c{background:#fff;border:1px solid 
 :focus-visible{outline:3px solid #1D5FD1;outline-offset:2px}
 </style></head><body>
 <header class="topo"><div class="l"><h1>Atendimento que Fecha</h1><button type="button" id="sair" hidden>Sair</button></div></header>
-<nav id="nav" hidden><div class="l"><button data-a="compradores">Compradores</button><button data-a="config">Ligações</button><button data-a="textos">Textos</button></div></nav>
+<nav id="nav" hidden><div class="l"><button data-a="compradores">Compradores</button><button data-a="config">Ligações</button><button data-a="textos">Conteúdo</button></div></nav>
 <main class="l" id="m"></main><div id="t" role="status" hidden></div>
 <script>
 (() => {
@@ -120,6 +120,19 @@ function config() {
 
 /* ---------- textos ---------- */
 let kitTextos = null;
+function guia() {
+  const url = SB + "/functions/v1/kit-guia", info = el("p", {}, "Conferindo..."), f = el("input", { type:"file", accept:"application/pdf,.pdf" }), b = el("button", { type:"button", class:"p" }, "Enviar PDF");
+  const ver = async () => { try { const d = await (await fetch(url)).json(); info.textContent = d.existe ? `No ar desde ${data(d.em)} (${Math.round(d.bytes / 1024)} KB). Enviar outro arquivo substitui este.` : "Nenhum arquivo enviado. O cartão do guia só aparece na página depois do envio."; } catch (e) { info.textContent = "Não consegui conferir agora."; } };
+  b.onclick = faz(() => b, async () => {
+    const a = f.files[0]; if (!a) throw new Error("Escolha o arquivo PDF primeiro.");
+    await api("resumo");                       // renova a sessão, se preciso
+    let r, j; try { r = await fetch(url, { method:"PUT", headers:{ "Content-Type":"application/pdf", Authorization:"Bearer " + ses.a }, body:a }); j = await r.json(); } catch (e) { throw new Error("Sem conexão. Tente de novo."); }
+    if (!r.ok) throw new Error(j.erro === "interno" ? "Algo falhou no servidor. Tente de novo." : j.erro === "login" ? "A sessão expirou. Entre de novo." : j.erro);
+    f.value = ""; await ver(); toast("Guia no ar. Já aparece para quem comprou.");
+  });
+  ver();
+  return el("section", { class:"c" }, el("h3", {}, "Guia de Bolso em PDF"), info, el("label", {}, "Arquivo", f), b);
+}
 async function textos() {
   if (!kitTextos) { m.replaceChildren(el("p", {}, "Carregando textos...")); try { kitTextos = (await api("textos")).kit; } catch (e) { if (e.message) m.replaceChildren(el("p", { class:"er" }, e.message)); return; } if (aba !== "textos") return; }
   const area = el("div"), s = el("select", {}, el("option", { value:"" }, "Escolha um script"), ...kitTextos.map(k => el("optgroup", { label:k.nome }, ...k.itens.map(i => el("option", { value:i.id }, i.titulo)))));
@@ -129,7 +142,7 @@ async function textos() {
     b.onclick = faz(() => b, async () => { const n = { titulo:t.value, quando:q.value, textos:v.map(x => [x[0].value, x[1].value]) }; await api("texto_salvar", { texto:i.id, ...n }); Object.assign(i, n); s.selectedOptions[0].textContent = n.titulo; toast("Salvo. Já vale para todos os compradores."); });
     area.replaceChildren(el("section", { class:"c" }, el("label", {}, "Título", t), el("label", {}, "Dica de uso", q), ...v.flatMap((x, n) => [el("label", {}, `Nome da opção ${n + 1}`, x[0]), el("label", {}, `Texto da opção ${n + 1}`, x[1])]), b));
   };
-  m.replaceChildren(el("h2", {}, "Textos dos scripts"), el("p", {}, "Use [cliente], [empresa] e [seu nome]. Qualquer outra palavra entre colchetes vira um campo para preencher."), el("label", {}, "Script", s), area);
+  m.replaceChildren(el("h2", {}, "Conteúdo"), guia(), el("h3", { style:"margin-top:26px" }, "Textos dos scripts"), el("p", {}, "A linha que começa com >> é a parte que o comprador escreve. O resto sai pronto para copiar."), el("label", {}, "Script", s), area);
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => { aba = b.dataset.a; tela(); scrollTo(0, 0); });
 $("#sair").onclick = () => { const a = ses && ses.a; login(); if (a) fetch(SB + "/auth/v1/logout?scope=local", { method:"POST", headers:{ apikey:K, Authorization:"Bearer " + a } }).catch(() => {}); };
