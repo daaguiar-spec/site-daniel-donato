@@ -115,6 +115,37 @@ h1.ola{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:750;letter-spacing:-.025em
 .pdf p{margin-top:3px;font-size:.85rem;line-height:1.35;color:var(--suave)}
 .pdf .preto{min-height:48px;padding:0 15px;font-size:.92rem}
 
+/* oferta do adicional: aparece na aba Google para quem ainda não tem */
+.of-topo{position:relative;overflow:hidden;padding:22px 18px 20px;border-radius:26px;background:linear-gradient(160deg,#0E0F11 55%,#3A3008);color:#fff}
+.of-topo .tag{display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:600;color:var(--amarelo)}
+.of-topo .tag svg{width:17px;height:17px;fill:var(--amarelo)}
+.of-topo h1{margin-top:10px;font-size:clamp(1.5rem,7.2vw,2.1rem);color:#fff}
+.of-topo h1 em{font-style:normal;color:var(--amarelo)}
+.of-topo>p{margin-top:10px;font-size:1rem;line-height:1.45;color:#E3E4E8}
+.of-arte,.of-arte *{stroke-width:0}
+.of-arte path[stroke]{stroke-width:8}
+.of-topo .copiar{margin-top:16px}
+.of-topo .of-nota{color:#C9CBD2}
+.of-arte{display:block;width:min(100%,330px);margin:16px auto 0}
+.of{margin-top:11px;padding:18px;background:var(--papel);border-radius:24px;box-shadow:var(--sombra)}
+.of h2{font-size:1.08rem;font-weight:700;letter-spacing:-.01em}
+.of ul{margin-top:6px}
+.of li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--linha);font-size:.95rem;line-height:1.35;font-weight:500;color:var(--tinta)}
+.of li:first-child{border-top:0}
+.of li .quadro{background:var(--amarelo-claro)}
+.of-balao{max-width:90%;margin-top:12px;padding:13px 15px;border-radius:18px 18px 18px 5px;background:var(--cinza);font-size:.97rem;line-height:1.45;color:var(--tinta)}
+.of-balao.eu{margin-left:auto;border-radius:18px 18px 5px 18px;background:var(--amarelo-claro)}
+.of-balao b{display:block;margin-bottom:2px;font-size:.8rem;font-weight:600;color:var(--suave)}
+.of-preco{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.of-preco p{font-size:.95rem;line-height:1.35}
+.of-preco strong{flex:none;font-size:2.1rem;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--tinta);white-space:nowrap}
+.of-preco small{font-size:1rem;font-weight:600;letter-spacing:0}
+.of .copiar{margin-top:16px;text-align:center;line-height:1.2}
+.of-nota{margin-top:10px;font-size:.86rem;line-height:1.4;text-align:center;color:var(--suave)}
+.of-ja{display:block;min-height:48px;margin:8px auto 0;padding:0 8px;background:none;border:0;font-weight:600;font-size:.95rem;color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
+.of-colar{display:grid;gap:10px;margin-top:6px}
+.of-colar label{font-weight:600;font-size:.95rem;color:var(--tinta)}
+
 /* linhas: ícone, situação e Copiar */
 .falas{margin-top:10px;display:grid;gap:9px}
 .sec-cab+.falas{margin-top:2px}
@@ -959,10 +990,27 @@ function telaDados() {
     el("section", { class:"bloco" }, el("h3", {}, "Seu acesso"), el("p", { id:"quem", title:acesso.email }, acesso.email || "Liberado pelo link da compra."), st.licenca && el("p", {}, "Licença de uso: " + textoLicenca()), el("div", { class:"acoes acoes-r" }, el("button", { type:"button", onclick:() => { $("#l-nome").value = st.licenca.nome; $("#l-empresa").value = st.licenca.empresa; st.licenca = null; mostrarTela(); scrollTo(0, 0); } }, "Corrigir o nome da licença")), el("div", { class:"acoes" }, el("button", { type:"button", class:"leve", id:"sair", onclick:sair }, "Sair deste aparelho")))))];
 }
 
+const ARTE_OFERTA = `<svg class="of-arte" viewBox="0 0 330 138" aria-hidden="true" stroke="none"><defs><linearGradient id="oa" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#D9DCE6"/></linearGradient><linearGradient id="ob" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#FFC400"/></linearGradient></defs>
+<g transform="rotate(-3 125 52)"><path d="M28 12h190a22 22 0 0 1 22 22v34a22 22 0 0 1-22 22H76l-24 20c-3 2-6 1-6-3V90H28A22 22 0 0 1 6 68V34a22 22 0 0 1 22-22z" fill="url(#oa)"/>${[0, 1, 2, 3, 4].map(i => `<path transform="translate(${40 + i * 38} 51) scale(1.45)" d="M0-10l3 6.400 7 .9-5.100 4.900 1.300 7L0 5.800-6.200 9.200l1.300-7L-10-2.700l7-.9z" fill="url(#ob)"/>`).join("")}</g>
+<g transform="translate(0 10) rotate(5 268 84)"><path d="M232 48h66a20 20 0 0 1 20 20v28a20 20 0 0 1-20 20h-66a20 20 0 0 1-20-20V68a20 20 0 0 1 20-20z" fill="url(#ob)"/><path d="M247 82l12 12 23-25" fill="none" stroke="#0E0F11" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+const PRECO_GOOGLE = "27";
+function telaOferta() {
+  const item = (ic, t) => el("li", {}, el("span", { class:"quadro" }, icone(ic)), t);
+  const comprar = t => LINKS.google ? el("a", { class:"copiar", href:LINKS.google }, t) : el("button", { type:"button", class:"copiar", onclick:() => toast("O link de compra estará disponível em breve.") }, t);
+  const campo = el("input", { type:"text", autocomplete:"off", autocapitalize:"none", spellcheck:"false" });
+  const colar = el("form", { class:"of-colar", hidden:true, onsubmit:e => { e.preventDefault(); const m = LINK.exec(campo.value); m ? abrirLink(m) : toast("Este não parece ser o link da compra. Copie o link inteiro."); } }, el("label", {}, "Cole aqui o link que veio na compra", campo), el("button", { type:"submit", class:"leve" }, "Abrir meu conteúdo"));
+  return [corpo(
+    el("section", { class:"of-topo" }, el("span", { class:"tag" }, icone("estrela"), "Conteúdo adicional"), el("h1", { html:"Google 5 Estrelas + Reclamação <em>sem Crise</em>" }), el("p", {}, "Peça avaliações do jeito certo e saiba o que dizer quando alguém reclama."), el("span", { html:ARTE_OFERTA }).firstChild, comprar("Quero por R$ " + PRECO_GOOGLE), el("p", { class:"of-nota" }, "Pagamento único")),
+    el("section", { class:"of" }, el("h2", {}, "O que você vai encontrar"), el("ul", {}, item("conversa", "Mensagens para pedir avaliação, no WhatsApp e no balcão"), item("estrela", "Respostas para quem deu 5 estrelas"), item("alerta", "Respostas para avaliações ruins, sem discutir em público"), item("equipe", "Uma reclamação em 5 etapas, do primeiro contato ao acompanhamento"), item("marcar", "Checklist do mês para cuidar da reputação"))),
+    el("section", { class:"of" }, el("h2", {}, "Veja um exemplo"), el("p", { class:"of-balao" }, el("b", {}, "O cliente reclama"), "“Não gostei do atendimento.”"), el("p", { class:"of-balao eu" }, el("b", {}, "Você responde"), "Sinto muito por isso. Me conta o que aconteceu, com as suas palavras? Eu vou cuidar do seu caso até o fim.")),
+    el("section", { class:"of" }, el("div", { class:"of-preco" }, el("p", {}, "7 situações, com 22 respostas completas e 7 curtas"), el("strong", {}, el("small", {}, "R$ "), PRECO_GOOGLE)), comprar("Quero este conteúdo"), el("p", { class:"of-nota" }, "Pagamento único. O conteúdo aparece nesta mesma aba."),
+      el("button", { type:"button", class:"of-ja", "aria-expanded":"false", onclick:e => { colar.hidden = !colar.hidden; e.currentTarget.setAttribute("aria-expanded", String(!colar.hidden)); if (!colar.hidden) campo.focus(); } }, "Já comprei este conteúdo"), colar))];
+}
 const st_google = () => KIT.some(c => c.aba === "google" && liberado(c));
 function convite(texto, cat) {
   const link = cat && cat.aba !== "google" ? LINKS.kit : LINKS.google, nome = cat && cat.aba !== "google" ? "Comprar o Atendimento que Fecha" : "Comprar o adicional";
-  const b = link
+  const b = nome === "Comprar o adicional" && rota() !== "google" ? el("button", { type:"button", class:"copiar", onclick:() => ir("google") }, "Ver o adicional")
+    : link
     ? el("a", { class:"copiar", href:link, target:"_blank", rel:"noopener" }, nome)
     : el("button", { type:"button", class:"copiar", onclick:() => toast("O link de compra estará disponível em breve.") }, nome);
   const c = svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'); c.setAttribute("class", "cadeado");
@@ -978,6 +1026,7 @@ function desenhar() {
     : r === "whatsapp" ? telaArea(r, "WhatsApp", "O que o cliente disse ou fez? Toque para abrir ou copie direto.", true)
     : r === "recuperacao" ? telaArea(r, "Recuperação", "Para chamar de volta quem sumiu, sem parecer cobrança.", true)
     : r === "equipe" ? telaArea(r, "Equipe", "Atendimento na loja, checklists, treinos e guia do gestor.")
+    : r === "google" && !abertaPara("google") ? telaOferta()
     : r === "google" ? telaArea(r, "Google 5 Estrelas + Reclamação sem Crise", (cat("google") || {}).intro || "")
     : r === "buscar" ? telaBuscar() : r === "usados" ? telaUsados() : r === "favoritos" ? telaFavoritos() : r === "dados" ? telaDados() : telaInicio()));
   const aba = s ? areaDe(s) : r;
